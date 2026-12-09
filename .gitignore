@@ -1,0 +1,17 @@
+.env
+.env.*
+!.env.example
+__pycache__/
+*.pyc
+.pytest_cache/
+node_modules/
+.next/
+.evidence/
+.evidence_vault/
+.custody_checkpoints/
+*.db
+*.sqlite
+*.raw
+*.E01
+*.mem
+*.pcap

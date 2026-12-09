@@ -1,0 +1,9 @@
+[project]
+name = "forensicnexus-api"
+version = "0.1.0"
+description = "ForensicNexus FastAPI control plane and vault gateway"
+requires-python = ">=3.12"
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["../../tests"]

@@ -1,0 +1,29 @@
+name: Documentation QA & Portal Build
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "**/*.md"
+      - "docs/**"
+      - "mkdocs.yml"
+      - "contracts/openapi.json"
+      - "scripts/documentation/**"
+  pull_request:
+
+jobs:
+  validate-docs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install MkDocs Material
+        run: pip install -r docs/requirements-docs.txt PyYAML
+      - name: Validate internal Markdown links, images, Mermaid blocks & OpenAPI JSON
+        run: python scripts/documentation/validate_assets.py
+      - name: Static readiness & secret hygiene check
+        run: python tools/verify_readiness.py
+      - name: MkDocs strict build
+        run: mkdocs build --strict

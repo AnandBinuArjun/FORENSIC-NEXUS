@@ -1,0 +1,60 @@
+site_name: ForensicNexus Documentation
+site_description: Acquire. Preserve. Analyse. Reconstruct. Prove. — Open-Source Evidence-First DFIR Platform
+docs_dir: docs
+theme:
+  name: material
+  palette:
+    - scheme: slate
+      primary: custom
+      accent: cyan
+      toggle:
+        icon: material/brightness-4
+        name: Switch to light mode
+    - scheme: default
+      primary: indigo
+      accent: teal
+      toggle:
+        icon: material/brightness-7
+        name: Switch to dark mode
+  features:
+    - navigation.tabs
+    - navigation.sections
+    - navigation.top
+    - search.suggest
+    - search.highlight
+    - content.code.copy
+markdown_extensions:
+  - admonition
+  - tables
+  - toc:
+      permalink: true
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+nav:
+  - Home: README.md
+  - Getting Started:
+      - Quick Start: getting-started/QUICK_START.md
+      - Screenshots: SCREENSHOTS.md
+      - FAQ: FAQ.md
+      - Troubleshooting: TROUBLESHOOTING.md
+      - Glossary: GLOSSARY.md
+  - Architecture & Governance:
+      - Architecture Decision Records: ADRS.md
+      - Gap Inventory: GAP_INVENTORY.md
+      - Threat Model: THREAT_MODEL.md
+      - Security Review Pack: SECURITY_REVIEW_PACK.md
+      - Data Protection & Retention: DATA_PROTECTION_AND_RETENTION.md
+      - Dependency & Licence Matrix: DEPENDENCY_LICENCE_MATRIX.md
+  - Validation & Operations:
+      - Method Register: METHOD_REGISTER.md
+      - Test Traceability: TEST_TRACEABILITY.md
+      - Production Readiness Checklist: PRODUCTION_READINESS_CHECKLIST.md
+      - Recovery Procedure: RECOVERY_PROCEDURE.md
+      - Investigator UAT Protocol: INVESTIGATOR_UAT_PROTOCOL.md
+      - Case Study Template: case-studies/CASE_STUDY_TEMPLATE.md
+  - Audits:
+      - Documentation Audit: audits/DOCUMENTATION_AUDIT.md
+      - Documentation Improvement Report: audits/DOCUMENTATION_IMPROVEMENT_REPORT.md

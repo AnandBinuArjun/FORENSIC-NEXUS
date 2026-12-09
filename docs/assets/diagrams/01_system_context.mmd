@@ -1,0 +1,11 @@
+flowchart LR
+    Owner["Case Owner / Custodian"] --> UI["ForensicNexus Web UI (Next.js)"]
+    Examiner["Forensic Examiner / Reviewer"] --> UI
+    Auditor["Independent Auditor"] --> UI
+    UI --> API["ForensicNexus Control Plane (FastAPI)"]
+    API --> IdP["OIDC Identity Provider (Keycloak / Local JWKS)"]
+    API --> Vault["Immutable Evidence Vault (WORM / S3 Object Lock)"]
+    API --> DB["PostgreSQL 16 (Authoritative Metadata & FORCE RLS)"]
+    API --> Worker["Isolated No-Network Forensic Workers"]
+    Auditor --> Verifier["Offline Manifest Verifier (tools/verify_manifest.py)"]
+    Vault -.-> Verifier

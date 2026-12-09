@@ -1,0 +1,19 @@
+sequenceDiagram
+    participant From as Current Custodian
+    participant API as FastAPI Control Plane
+    participant DB as PostgreSQL Custody Ledger
+    participant To as Recipient Custodian
+
+    From->>API: POST /transfers (to_custodian, reason, Idempotency-Key)
+    API->>DB: Verify recipient is case member
+    API->>DB: Insert custody_transfers(status=offered) + custody(transfer_offered)
+    API-->>From: 201 Created (offered)
+    Note over From,To: If another user attempts accept -> 403 Forbidden
+    To->>API: POST /transfers/{id}/accept (decision=accept|reject)
+    alt Accepted
+        API->>DB: Update transfer=accepted, evidence.current_custodian=To, append custody(transfer_accepted)
+        API-->>To: 200 OK (accepted)
+    else Rejected
+        API->>DB: Update transfer=rejected, current_custodian unchanged, append custody(transfer_rejected)
+        API-->>To: 200 OK (rejected)
+    end

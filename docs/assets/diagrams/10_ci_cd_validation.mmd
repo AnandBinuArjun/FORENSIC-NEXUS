@@ -1,0 +1,11 @@
+flowchart LR
+    Push["Push / Pull Request"] --> CI1["Backend CI: PG 16 Migrations + Live RLS pytest"]
+    Push --> CI2["Web CI: tsc --noEmit + next build"]
+    Push --> CI3["Docs CI: validate_assets.py + MkDocs strict"]
+    CI1 --> SBOM["tools/generate_sbom.py (CycloneDX 1.5)"]
+    CI1 --> Audit["tools/verify_readiness.py (AST & Hygiene)"]
+    SBOM --> Gate{"Human Release & Method Validation Gate"}
+    Audit --> Gate
+    CI2 --> Gate
+    CI3 --> Gate
+    Gate -->|Approved| Rel["Signed Release Artifacts + SHA256SUMS.txt"]

@@ -1,0 +1,110 @@
+services:
+  postgres:
+    image: postgres:16.6-alpine
+    environment:
+      POSTGRES_DB: forensicnexus
+      POSTGRES_USER: fn_admin
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-fn_dev_change_me}
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+      - ../database/migrations:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U fn_admin -d forensicnexus"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  minio:
+    image: minio/minio:RELEASE.2024-11-07T00-52-20Z
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-fn_minio_admin}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-fn_minio_change_me}
+    ports:
+      - "127.0.0.1:9000:9000"
+      - "127.0.0.1:9001:9001"
+    volumes:
+      - minio_data:/data
+
+  rabbitmq:
+    image: rabbitmq:3.13-management-alpine
+    ports:
+      - "127.0.0.1:5672:5672"
+      - "127.0.0.1:15672:15672"
+    volumes:
+      - rabbit_data:/var/lib/rabbitmq
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.0
+    command: start-dev
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KC_ADMIN_PASSWORD:-fn_kc_change_me}
+    ports:
+      - "127.0.0.1:8080:8080"
+
+  api:
+    build:
+      context: ..
+      dockerfile: services/api/Dockerfile
+    environment:
+      ENVIRONMENT: development
+      DATABASE_URL: postgresql+asyncpg://app_runtime:${APP_RUNTIME_PASSWORD:-fn_dev_change_me}@postgres:5432/forensicnexus
+      AUTH_MODE: dev_local_jwks
+      VAULT_BACKEND: local_worm
+      LOCAL_VAULT_DIR: /var/lib/forensicnexus/vault
+      CHECKPOINT_DIR: /var/lib/forensicnexus/checkpoints
+      AI_MODE: local
+      CLOUD_AI_ENABLED: "false"
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - vault_data:/var/lib/forensicnexus/vault
+      - checkpoint_data:/var/lib/forensicnexus/checkpoints
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  worker:
+    build:
+      context: ..
+      dockerfile: services/worker/Dockerfile
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      ENVIRONMENT: development
+      DATABASE_URL: postgresql+asyncpg://app_runtime:${APP_RUNTIME_PASSWORD:-fn_dev_change_me}@postgres:5432/forensicnexus
+      VAULT_BACKEND: local_worm
+      LOCAL_VAULT_DIR: /var/lib/forensicnexus/vault
+      CHECKPOINT_DIR: /var/lib/forensicnexus/checkpoints
+    volumes:
+      - vault_data:/var/lib/forensicnexus/vault:ro
+      - checkpoint_data:/var/lib/forensicnexus/checkpoints
+    tmpfs:
+      - /tmp:noexec,nosuid,size=128m
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  web:
+    build:
+      context: ..
+      dockerfile: apps/web/Dockerfile
+    environment:
+      NEXT_PUBLIC_API_BASE_URL: http://127.0.0.1:8000
+    ports:
+      - "127.0.0.1:3000:3000"
+    depends_on:
+      - api
+
+volumes:
+  pg_data:
+  minio_data:
+  rabbit_data:
+  vault_data:
+  checkpoint_data:

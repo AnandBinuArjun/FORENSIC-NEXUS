@@ -1,0 +1,21 @@
+flowchart TD
+    Start["Written Authorisation & Scope"] --> Acquire["Evidence Acquisition & Reserve Session"]
+    Acquire --> Stream["Streaming SHA-256 into Quarantine"]
+    Stream --> Verify{"Hash & Size Match?"}
+    Verify -->|No| Quarantine["Quarantine Evidence (409) & Log Custody Alert"]
+    Verify -->|Yes| Lock["Apply WORM Retention & Record Version"]
+    Lock --> Custody["Commit Verified State, Ed25519 Custody & Outbox"]
+    Custody --> Method{"Allowlisted & Validated Method?"}
+    Method -->|No| RejectMethod["Reject (422) or Visible tool_unavailable Failure"]
+    Method -->|Yes| Worker["Isolated No-Network Worker (Re-Verify SHA-256)"]
+    Worker --> Parse{"Parse Outcome"}
+    Parse -->|Crash / Unsupported| FailJob["Mark Job Failed/Partial (Visible Warnings)"]
+    Parse -->|Success| Normalise["Append-Only Artefacts, UTC/Original Timeline & Graph"]
+    Normalise --> Finding["Examiner Drafts Cited Finding"]
+    Finding --> Review{"Independent Reviewer != Author?"}
+    Review -->|Same Author| BlockSelf["Block Self-Approval (409)"]
+    Review -->|Rejected| Finding
+    Review -->|Approved| Report["Owner Generates Ed25519-Signed Report"]
+    Report --> Hold{"Active Legal Hold or Retention?"}
+    Hold -->|Yes| BlockDispose["Block Disposition (409)"]
+    Hold -->|No| Dispose["Dual-Approved Disposition & Storage Confirmation"]

@@ -1,0 +1,58 @@
+name: ForensicNexus CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  backend-tests:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16.6-alpine
+        env:
+          POSTGRES_DB: forensicnexus
+          POSTGRES_USER: fn_admin
+          POSTGRES_PASSWORD: fn_ci_password
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r services/api/requirements.txt
+      - name: Apply PostgreSQL migrations & verify RLS
+        env:
+          PGPASSWORD: fn_ci_password
+        run: |
+          psql -h 127.0.0.1 -U fn_admin -d forensicnexus -v ON_ERROR_STOP=1 -f database/migrations/001_core.sql
+          psql -h 127.0.0.1 -U fn_admin -d forensicnexus -v ON_ERROR_STOP=1 -f database/migrations/002_rls_and_governance.sql
+          psql -h 127.0.0.1 -U fn_admin -d forensicnexus -v ON_ERROR_STOP=1 -f database/migrations/003_phases_2_to_5.sql
+          psql -h 127.0.0.1 -U fn_admin -d forensicnexus -c "ALTER ROLE app_runtime WITH PASSWORD 'fn_runtime_pw';"
+      - name: Run pytest suite (including live PostgreSQL RLS)
+        env:
+          POSTGRES_TEST_URL: postgresql+asyncpg://app_runtime:fn_runtime_pw@127.0.0.1:5432/forensicnexus
+        run: python -m pytest tests -v
+      - name: Generate CycloneDX SBOM
+        run: python tools/generate_sbom.py
+
+  web-build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: npm install --no-audit --no-fund
+      - run: npm run typecheck
+      - run: npm run build

@@ -1,0 +1,22 @@
+sequenceDiagram
+    participant C as Custodian
+    participant A as FastAPI Control Plane
+    participant V as Immutable Vault
+    participant DB as PostgreSQL + Outbox
+    participant W as Isolated Worker
+    participant CP as External Checkpoint Store
+
+    C->>A: POST /cases/{id}/evidence (Idempotency-Key)
+    A->>DB: Reserve pending evidence & upload_session_id
+    A-->>C: 201 Created + upload_url
+    C->>A: PUT /upload/{session_id} (Streaming bytes)
+    A->>V: Stream chunks -> Quarantine (SHA-256 + max_bytes)
+    A-->>C: 200 OK (staged_sha256)
+    C->>A: POST /finalize (Idempotency-Key)
+    A->>V: Re-hash & promote to WORM Vault (0444 / Object Lock)
+    A->>DB: Atomic commit: verified + Ed25519 custody events + outbox
+    A-->>C: 200 OK (verified + object_version)
+    W->>DB: Poll outbox (custody.checkpoint)
+    W->>V: Re-verify vault SHA-256 (read-only)
+    W->>CP: Write Ed25519-signed external checkpoint JSON
+    W->>DB: Record custody_checkpoints row & mark published

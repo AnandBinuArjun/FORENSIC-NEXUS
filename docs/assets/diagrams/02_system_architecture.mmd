@@ -1,0 +1,50 @@
+flowchart TB
+    subgraph ClientBoundary["Client Trust Boundary"]
+        Web["Next.js 16.5.1 Investigator UI (Implemented)"]
+        CLI["Offline Manifest Verifier CLI (Implemented)"]
+    end
+
+    subgraph ControlPlane["Control Plane Trust Boundary"]
+        API["FastAPI Modular Monolith (Implemented)"]
+        Auth["OIDC JWT + RBAC + 404 Masking (Implemented)"]
+        Custody["RFC 8785 JCS + Ed25519 Ledger (Implemented)"]
+        AIGW["Local-First AI Gateway + Redaction (Implemented)"]
+        Report["Signed Report Engine (Implemented)"]
+    end
+
+    subgraph DataBoundary["Authoritative Data & Storage Boundary"]
+        PG["PostgreSQL 16 + FORCE RLS + Outbox (Implemented)"]
+        Vault["Immutable WORM Vault / S3 Object Lock (Local Implemented / S3 Configured)"]
+        Checkpoints["External Signed Custody Checkpoints (Implemented)"]
+        Queue["RabbitMQ / Outbox Relay (Outbox Implemented / AMQP Compose)"]
+    end
+
+    subgraph WorkerBoundary["Isolated Worker Boundary (No Network, Read-Only Root)"]
+        Worker["Outbox & Analysis Worker (Implemented)"]
+        Adapters["Allowlisted Adapters: EVTX, Metadata, Cloud, PCAP/EML, Static PE, Mobile/OT (Implemented)"]
+        ExtTools["External CLI Adapters: TSK, libewf, Vol3, Plaso, Dissect, Zeek, TShark, YARA, capa (Wrappers Implemented / Binaries Unvalidated)"]
+    end
+
+    subgraph OptionalProjections["Optional / Proposed Projections"]
+        OpenSearch["OpenSearch Full-Text Projection (Proposed)"]
+        Neo4j["Neo4j Graph Projection (Proposed)"]
+        Ollama["Local Ollama LLM / Approved Cloud AI (Policy-Gated)"]
+    end
+
+    Web --> API
+    API --> Auth
+    API --> Custody
+    API --> AIGW
+    API --> Report
+    API --> PG
+    API --> Vault
+    PG --> Queue --> Worker
+    Worker --> Adapters
+    Worker --> ExtTools
+    Worker -.->|Read-Only| Vault
+    Worker --> Checkpoints
+    Worker --> PG
+    AIGW -.->|Bounded Case Excerpts Only| Ollama
+    PG -.-> OpenSearch
+    PG -.-> Neo4j
+    CLI -.-> Checkpoints

@@ -1,0 +1,10 @@
+flowchart LR
+    Req["HTTP Request + Bearer JWT"] --> Verify["OIDC JWT Check (iss, aud, exp, JWKS sig)"]
+    Verify -->|Invalid| E401["401 Unauthorized (RFC 9457)"]
+    Verify -->|Valid| SetRLS["SET LOCAL app.current_subject & app.current_tenant_id"]
+    SetRLS --> MemberCheck{"Case Member?"}
+    MemberCheck -->|No| E404["404 Not Found (Prevents UUID Enumeration)"]
+    MemberCheck -->|Yes| RoleCheck{"Role Permitted?"}
+    RoleCheck -->|No| E403["403 Forbidden"]
+    RoleCheck -->|Yes| PGRLS["PostgreSQL FORCE RLS Policy (app_runtime non-owner)"]
+    PGRLS --> Allow["Authorised Case-Scoped Result"]

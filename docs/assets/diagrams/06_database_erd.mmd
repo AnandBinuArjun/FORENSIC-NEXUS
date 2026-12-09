@@ -1,0 +1,20 @@
+erDiagram
+    TENANTS ||--o{ CASES : owns
+    CASES ||--o{ MEMBERSHIPS : grants
+    CASES ||--o{ EVIDENCE : contains
+    CASES ||--o{ FINDINGS : records
+    CASES ||--o{ REPORTS : publishes
+    CASES ||--o{ OUTBOX : enqueues
+    EVIDENCE ||--o{ CUSTODY_EVENTS : tracks
+    EVIDENCE ||--o{ CUSTODY_CHECKPOINTS : anchors
+    EVIDENCE ||--o{ CUSTODY_TRANSFERS : transfers
+    EVIDENCE ||--o{ EVIDENCE_HOLDS : locks
+    EVIDENCE ||--o{ RUNS : analysed_by
+    RUNS ||--o{ ARTEFACTS : produces
+    ARTEFACTS ||--o{ EVENTS : emits
+    ARTEFACTS ||--o{ FINDING_SOURCES : supports
+    FINDINGS ||--o{ FINDING_SOURCES : cites
+    ARTEFACTS ||--o{ ENTITY_EDGES : proves
+    ENTITY_NODES ||--o{ ENTITY_EDGES : links
+    CASES ||--o| CASE_AI_POLICIES : governs
+    CASES ||--o{ AI_AUDIT_LOGS : logs

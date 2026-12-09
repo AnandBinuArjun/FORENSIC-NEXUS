@@ -1,0 +1,13 @@
+flowchart TD
+    Query["Examiner AI Query + bounded_source_ids"] --> Policy{"Provider == Cloud?"}
+    Policy -->|Yes| Gate{"Global CLOUD_AI_ENABLED & Case Policy Approved?"}
+    Gate -->|No| Block403["403 Forbidden + Log ai_audit_logs (denied_policy)"]
+    Policy -->|No (Local Default)| Scope["Verify Every Artefact ID Belongs to Case"]
+    Gate -->|Yes| Scope
+    Scope -->|Cross-Case ID Detected| Block404["404 Not Found + Log ai_audit_logs (denied_scope)"]
+    Scope -->|All In-Case| Guard["Prompt-Injection Scan + Secret/PII Redaction"]
+    Guard --> Synth["Grounded Draft Synthesis (No Write/Exec/Approve Tools)"]
+    Synth --> Cite{"Sufficient Cited Evidence?"}
+    Cite -->|No| Abstain["Return abstained=true (draft_unverified)"]
+    Cite -->|Yes| Draft["Return Cited Claims + Redaction Preview (draft_unverified)"]
+    Draft --> Human["Human Investigator Semantic Verification"]

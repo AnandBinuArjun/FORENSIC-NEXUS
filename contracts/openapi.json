@@ -1,0 +1,620 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "ForensicNexus API",
+    "version": "1.0.0",
+    "description": "Typed API contract for ForensicNexus DFIR platform. Enforces OIDC bearer auth, membership-aware case isolation (404 on non-member), Idempotency-Key on mutations, and RFC 9457 Problem Details errors."
+  },
+  "servers": [
+    {
+      "url": "/api/v1"
+    }
+  ],
+  "security": [
+    {
+      "bearerAuth": []
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    },
+    "parameters": {
+      "CaseId": {
+        "name": "case_id",
+        "in": "path",
+        "required": true,
+        "schema": { "type": "string", "format": "uuid" }
+      },
+      "EvidenceId": {
+        "name": "evidence_id",
+        "in": "path",
+        "required": true,
+        "schema": { "type": "string", "format": "uuid" }
+      },
+      "IdempotencyKey": {
+        "name": "Idempotency-Key",
+        "in": "header",
+        "required": true,
+        "schema": { "type": "string", "minLength": 8, "maxLength": 128 }
+      }
+    },
+    "schemas": {
+      "ProblemDetails": {
+        "type": "object",
+        "required": ["type", "title", "status", "detail", "request_id"],
+        "properties": {
+          "type": { "type": "string", "format": "uri" },
+          "title": { "type": "string" },
+          "status": { "type": "integer" },
+          "detail": { "type": "string" },
+          "instance": { "type": "string" },
+          "request_id": { "type": "string" }
+        }
+      },
+      "Role": {
+        "type": "string",
+        "enum": ["owner", "custodian", "examiner", "reviewer", "auditor"]
+      },
+      "CaseCreate": {
+        "type": "object",
+        "required": ["title", "authority", "scope"],
+        "properties": {
+          "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+          "authority": { "type": "string", "minLength": 1, "maxLength": 500 },
+          "scope": { "type": "string", "minLength": 1, "maxLength": 2000 },
+          "retention_days": { "type": "integer", "minimum": 1, "maximum": 36500, "default": 365 }
+        }
+      },
+      "CaseResponse": {
+        "type": "object",
+        "required": ["id", "tenant_id", "title", "authority", "scope", "retention_days", "status", "created_by", "created_at", "request_id"],
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "tenant_id": { "type": "string", "format": "uuid" },
+          "title": { "type": "string" },
+          "authority": { "type": "string" },
+          "scope": { "type": "string" },
+          "retention_days": { "type": "integer" },
+          "status": { "type": "string", "enum": ["open", "closed", "archived"] },
+          "created_by": { "type": "string" },
+          "created_at": { "type": "string", "format": "date-time" },
+          "request_id": { "type": "string" }
+        }
+      },
+      "MembershipCreate": {
+        "type": "object",
+        "required": ["subject", "role"],
+        "properties": {
+          "subject": { "type": "string", "minLength": 1, "maxLength": 255 },
+          "role": { "$ref": "#/components/schemas/Role" }
+        }
+      },
+      "MembershipResponse": {
+        "type": "object",
+        "required": ["tenant_id", "case_id", "subject", "role", "granted_by", "created_at"],
+        "properties": {
+          "tenant_id": { "type": "string", "format": "uuid" },
+          "case_id": { "type": "string", "format": "uuid" },
+          "subject": { "type": "string" },
+          "role": { "$ref": "#/components/schemas/Role" },
+          "granted_by": { "type": "string" },
+          "created_at": { "type": "string", "format": "date-time" }
+        }
+      },
+      "EvidenceSource": {
+        "type": "object",
+        "required": ["source_type", "source_identifier", "acquisition_tool", "acquisition_tool_version", "acquisition_authority"],
+        "properties": {
+          "source_type": { "type": "string", "enum": ["disk_image", "memory_dump", "evtx", "pcap", "archive", "log_export", "binary", "other"] },
+          "source_identifier": { "type": "string", "minLength": 1, "maxLength": 500 },
+          "acquisition_tool": { "type": "string", "minLength": 1, "maxLength": 120 },
+          "acquisition_tool_version": { "type": "string", "minLength": 1, "maxLength": 64 },
+          "acquisition_authority": { "type": "string", "minLength": 1, "maxLength": 500 },
+          "original_clock_time": { "type": ["string", "null"] },
+          "clock_source": { "type": ["string", "null"] },
+          "clock_uncertainty_seconds": { "type": ["number", "null"] }
+        }
+      },
+      "EvidenceReserveRequest": {
+        "type": "object",
+        "required": ["source", "filename"],
+        "properties": {
+          "source": { "$ref": "#/components/schemas/EvidenceSource" },
+          "filename": { "type": "string", "minLength": 1, "maxLength": 255 },
+          "expected_sha256": { "type": ["string", "null"], "pattern": "^[0-9a-f]{64}$" },
+          "expected_size_bytes": { "type": ["integer", "null"], "minimum": 0 },
+          "retention_days": { "type": ["integer", "null"], "minimum": 1, "maximum": 36500 },
+          "legal_hold": { "type": "boolean", "default": false }
+        }
+      },
+      "EvidenceResponse": {
+        "type": "object",
+        "required": ["id", "tenant_id", "case_id", "source", "upload_session_id", "status", "legal_hold", "current_custodian", "created_by", "created_at", "request_id"],
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "tenant_id": { "type": "string", "format": "uuid" },
+          "case_id": { "type": "string", "format": "uuid" },
+          "source": { "$ref": "#/components/schemas/EvidenceSource" },
+          "upload_session_id": { "type": "string", "format": "uuid" },
+          "upload_url": { "type": ["string", "null"] },
+          "expected_sha256": { "type": ["string", "null"] },
+          "expected_size_bytes": { "type": ["integer", "null"] },
+          "sha256": { "type": ["string", "null"] },
+          "size_bytes": { "type": ["integer", "null"] },
+          "object_key": { "type": ["string", "null"] },
+          "object_version": { "type": ["string", "null"] },
+          "status": { "type": "string", "enum": ["pending", "verified", "quarantined", "disposed"] },
+          "legal_hold": { "type": "boolean" },
+          "retain_until": { "type": ["string", "null"], "format": "date-time" },
+          "current_custodian": { "type": "string" },
+          "created_by": { "type": "string" },
+          "created_at": { "type": "string", "format": "date-time" },
+          "verified_at": { "type": ["string", "null"], "format": "date-time" },
+          "request_id": { "type": "string" }
+        }
+      },
+      "EvidenceFinalizeRequest": {
+        "type": "object",
+        "required": ["upload_session_id"],
+        "properties": {
+          "upload_session_id": { "type": "string", "format": "uuid" },
+          "object_version": { "type": ["string", "null"] }
+        }
+      },
+      "CustodyEventResponse": {
+        "type": "object",
+        "required": ["tenant_id", "case_id", "evidence_id", "seq", "schema_version", "payload", "prev_hash", "event_hash", "signature_b64", "key_id", "created_at"],
+        "properties": {
+          "tenant_id": { "type": "string", "format": "uuid" },
+          "case_id": { "type": "string", "format": "uuid" },
+          "evidence_id": { "type": "string", "format": "uuid" },
+          "seq": { "type": "integer", "minimum": 1 },
+          "schema_version": { "type": "string" },
+          "payload": { "type": "object" },
+          "prev_hash": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+          "event_hash": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+          "signature_b64": { "type": "string" },
+          "key_id": { "type": "string" },
+          "created_at": { "type": "string", "format": "date-time" }
+        }
+      },
+      "TransferOfferRequest": {
+        "type": "object",
+        "required": ["to_custodian", "reason"],
+        "properties": {
+          "to_custodian": { "type": "string", "minLength": 1, "maxLength": 255 },
+          "reason": { "type": "string", "minLength": 1, "maxLength": 1000 }
+        }
+      },
+      "TransferAcceptRequest": {
+        "type": "object",
+        "required": ["decision", "reason"],
+        "properties": {
+          "decision": { "type": "string", "enum": ["accept", "reject"] },
+          "reason": { "type": "string", "minLength": 1, "maxLength": 1000 }
+        }
+      },
+      "HoldRequest": {
+        "type": "object",
+        "required": ["reason"],
+        "properties": {
+          "reason": { "type": "string", "minLength": 1, "maxLength": 1000 }
+        }
+      },
+      "DispositionRequest": {
+        "type": "object",
+        "required": ["reason", "action"],
+        "properties": {
+          "action": { "type": "string", "enum": ["request", "approve"] },
+          "disposition_id": { "type": ["string", "null"], "format": "uuid" },
+          "reason": { "type": "string", "minLength": 1, "maxLength": 1000 }
+        }
+      },
+      "RunRequest": {
+        "type": "object",
+        "required": ["evidence_id", "method_id", "method_version", "parameters"],
+        "properties": {
+          "evidence_id": { "type": "string", "format": "uuid" },
+          "method_id": { "type": "string" },
+          "method_version": { "type": "string" },
+          "parameters": { "type": "object" }
+        }
+      },
+      "FindingCreateRequest": {
+        "type": "object",
+        "required": ["claim", "classification", "source_artefact_ids", "rationale"],
+        "properties": {
+          "claim": { "type": "string", "minLength": 1 },
+          "classification": { "type": "string", "enum": ["observed_fact", "inference", "hypothesis", "unknown"] },
+          "source_artefact_ids": { "type": "array", "items": { "type": "string", "format": "uuid" }, "minItems": 1 },
+          "rationale": { "type": "string", "minLength": 1 },
+          "competing_explanations": { "type": "array", "items": { "type": "string" } }
+        }
+      },
+      "FindingReviewRequest": {
+        "type": "object",
+        "required": ["decision", "reason", "revision"],
+        "properties": {
+          "decision": { "type": "string", "enum": ["approved", "rejected"] },
+          "reason": { "type": "string", "minLength": 1 },
+          "revision": { "type": "integer", "minimum": 1 }
+        }
+      },
+      "ReportGenerateRequest": {
+        "type": "object",
+        "required": ["finding_ids", "template_version"],
+        "properties": {
+          "finding_ids": { "type": "array", "items": { "type": "string", "format": "uuid" }, "minItems": 1 },
+          "template_version": { "type": "string" }
+        }
+      },
+      "AIQueryRequest": {
+        "type": "object",
+        "required": ["question", "bounded_source_ids"],
+        "properties": {
+          "question": { "type": "string", "minLength": 1, "maxLength": 2000 },
+          "provider_preference": { "type": "string", "enum": ["local", "cloud"], "default": "local" },
+          "bounded_source_ids": { "type": "array", "items": { "type": "string", "format": "uuid" }, "minItems": 1, "maxItems": 50 }
+        }
+      }
+    }
+  },
+  "paths": {
+    "/cases": {
+      "post": {
+        "summary": "Create case",
+        "x-required-role": "owner",
+        "parameters": [{ "$ref": "#/components/parameters/IdempotencyKey" }],
+        "requestBody": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/CaseCreate" } } } },
+        "responses": {
+          "201": { "description": "Case created", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/CaseResponse" } } } },
+          "401": { "description": "Unauthenticated", "content": { "application/problem+json": { "schema": { "$ref": "#/components/schemas/ProblemDetails" } } } },
+          "409": { "description": "Idempotency conflict", "content": { "application/problem+json": { "schema": { "$ref": "#/components/schemas/ProblemDetails" } } } },
+          "422": { "description": "Validation error", "content": { "application/problem+json": { "schema": { "$ref": "#/components/schemas/ProblemDetails" } } } }
+        }
+      },
+      "get": {
+        "summary": "List authorised cases",
+        "x-required-role": "member",
+        "responses": {
+          "200": { "description": "List of authorised cases" },
+          "401": { "description": "Unauthenticated" }
+        }
+      }
+    },
+    "/cases/{case_id}": {
+      "get": {
+        "summary": "Get case overview",
+        "x-required-role": "member",
+        "parameters": [{ "$ref": "#/components/parameters/CaseId" }],
+        "responses": {
+          "200": { "description": "Case details", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/CaseResponse" } } } },
+          "404": { "description": "Case not found or not authorised" }
+        }
+      }
+    },
+    "/cases/{case_id}/memberships": {
+      "post": {
+        "summary": "Grant case membership",
+        "x-required-role": "owner",
+        "parameters": [
+          { "$ref": "#/components/parameters/CaseId" },
+          { "$ref": "#/components/parameters/IdempotencyKey" }
+        ],
+        "requestBody": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/MembershipCreate" } } } },
+        "responses": {
+          "201": { "description": "Membership granted", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/MembershipResponse" } } } },
+          "403": { "description": "Forbidden" },
+          "404": { "description": "Case not found" }
+        }
+      },
+      "get": {
+        "summary": "List case memberships",
+        "x-required-role": "member",
+        "parameters": [{ "$ref": "#/components/parameters/CaseId" }],
+        "responses": {
+          "200": { "description": "Memberships list" },
+          "404": { "description": "Case not found" }
+        }
+      }
+    },
+    "/cases/{case_id}/evidence": {
+      "post": {
+        "summary": "Reserve evidence upload",
+        "x-required-role": "custodian",
+        "parameters": [
+          { "$ref": "#/components/parameters/CaseId" },
+          { "$ref": "#/components/parameters/IdempotencyKey" }
+        ],
+        "requestBody": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/EvidenceReserveRequest" } } } },
+        "responses": {
+          "201": { "description": "Upload session reserved", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/EvidenceResponse" } } } },
+          "403": { "description": "Forbidden" },
+          "404": { "description": "Case not found" },
+          "409": { "description": "Idempotency conflict" }
+        }
+      },
+      "get": {
+        "summary": "List case evidence",
+        "x-required-role": "member",
+        "parameters": [{ "$ref": "#/components/parameters/CaseId" }],
+        "responses": {
+          "200": { "description": "Evidence list" },
+          "404": { "description": "Case not found" }
+        }
+      }
+    },
+    "/cases/{case_id}/evidence/{evidence_id}": {
+      "get": {
+        "summary": "Get evidence metadata",
+        "x-required-role": "member",
+        "parameters": [
+          { "$ref": "#/components/parameters/CaseId" },
+          { "$ref": "#/components/parameters/EvidenceId" }
+        ],
+        "responses": {
+          "200": { "description": "Evidence metadata", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/EvidenceResponse" } } } },
+          "404": { "description": "Not found" }
+        }
+      }
+    },
+    "/cases/{case_id}/evidence/{evidence_id}/upload/{upload_session_id}": {
+      "put": {
+        "summary": "Stream evidence bytes into quarantine vault",
+        "x-required-role": "custodian",
+        "parameters": [
+          { "$ref": "#/components/parameters/CaseId" },
+          { "$ref": "#/components/parameters/EvidenceId" },
+          { "name": "upload_session_id", "in": "path", "required": true, "schema": { "type": "string", "format": "uuid" } }
+        ],
+        "responses": {
+          "200": { "description": "Bytes staged in quarantine" },
+          "404": { "description": "Not found" },
+          "409": { "description": "Invalid state" }
+        }
+      }
+    },
+    "/cases/{case_id}/evidence/{evidence_id}/finalize": {
+      "post": {
+        "summary": "Verify uploaded object, apply WORM retention, and commit verified custody",
+        "x-required-role": "custodian",
+        "parameters": [
+          { "$ref": "#/components/parameters/CaseId" },
+          { "$ref": "#/components/parameters/EvidenceId" },
+          { "$ref": "#/components/parameters/IdempotencyKey" }
+        ],
+        "requestBody": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/EvidenceFinalizeRequest" } } } },
+        "responses": {
+          "200": { "description": "Evidence verified and locked", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/EvidenceResponse" } } } },
+          "409": { "description": "Hash/size mismatch or invalid state" },
+          "422": { "description": "Validation error" }
+        }
+      }
+    },
+    "/cases/{case_id}/evidence/{evidence_id}/preview": {
+      "get": {
+        "summary": "Read-only bounded hex/text preview of verified evidence",
+        "x-required-role": "examiner",
+        "parameters": [
+          { "$ref": "#/components/parameters/CaseId" },
+          { "$ref": "#/components/parameters/EvidenceId" },
+          { "name": "offset", "in": "query", "schema": { "type": "integer", "minimum": 0, "default": 0 } },
+          { "name": "length", "in": "query", "schema": { "type": "integer", "minimum": 1, "maximum": 4096, "default": 512 } }
+        ],
+        "responses": {
+          "200": { "description": "Read-only bounded preview" },
+          "404": { "description": "Not found" },
+          "409": { "description": "Evidence not verified" }
+        }
+      }
+    },
+    "/cases/{case_id}/evidence/{evidence_id}/custody": {
+      "get": {
+        "summary": "Read custody ledger and checkpoints",
+        "x-required-role": "member",
+        "parameters": [
+          { "$ref": "#/components/parameters/CaseId" },
+          { "$ref": "#/components/parameters/EvidenceId" }
+        ],
+        "responses": {
+          "200": { "description": "Custody events and verification status" },
+          "404": { "description": "Not found" }
+        }
+      }
+    },
+    "/cases/{case_id}/evidence/{evidence_id}/transfers": {
+      "post": {
+        "summary": "Offer custody transfer",
+        "x-required-role": "custodian",
+        "parameters": [
+          { "$ref": "#/components/parameters/CaseId" },
+          { "$ref": "#/components/parameters/EvidenceId" },
+          { "$ref": "#/components/parameters/IdempotencyKey" }
+        ],
+        "requestBody": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/TransferOfferRequest" } } } },
+        "responses": {
+          "201": { "description": "Transfer offered" },
+          "403": { "description": "Forbidden" },
+          "404": { "description": "Not found" }
+        }
+      }
+    },
+    "/cases/{case_id}/evidence/{evidence_id}/transfers/{transfer_id}/accept": {
+      "post": {
+        "summary": "Accept or reject offered custody transfer",
+        "x-required-role": "custodian",
+        "parameters": [
+          { "$ref": "#/components/parameters/CaseId" },
+          { "$ref": "#/components/parameters/EvidenceId" },
+          { "name": "transfer_id", "in": "path", "required": true, "schema": { "type": "string", "format": "uuid" } },
+          { "$ref": "#/components/parameters/IdempotencyKey" }
+        ],
+        "requestBody": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/TransferAcceptRequest" } } } },
+        "responses": {
+          "200": { "description": "Transfer resolved" },
+          "403": { "description": "Only recipient custodian can accept" },
+          "409": { "description": "Transfer not in offered state" }
+        }
+      }
+    },
+    "/cases/{case_id}/evidence/{evidence_id}/export-manifest": {
+      "post": {
+        "summary": "Export signed offline-verifiable evidence manifest",
+        "x-required-role": "member",
+        "parameters": [
+          { "$ref": "#/components/parameters/CaseId" },
+          { "$ref": "#/components/parameters/EvidenceId" },
+          { "$ref": "#/components/parameters/IdempotencyKey" }
+        ],
+        "responses": {
+          "200": { "description": "Signed manifest JSON bundle" },
+          "404": { "description": "Not found" }
+        }
+      }
+    },
+    "/cases/{case_id}/evidence/{evidence_id}/hold": {
+      "post": {
+        "summary": "Place legal hold on evidence",
+        "x-required-role": "owner",
+        "parameters": [
+          { "$ref": "#/components/parameters/CaseId" },
+          { "$ref": "#/components/parameters/EvidenceId" },
+          { "$ref": "#/components/parameters/IdempotencyKey" }
+        ],
+        "requestBody": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/HoldRequest" } } } },
+        "responses": {
+          "201": { "description": "Legal hold active" }
+        }
+      }
+    },
+    "/cases/{case_id}/evidence/{evidence_id}/hold/release": {
+      "post": {
+        "summary": "Request or approve dual-approval legal hold release",
+        "x-required-role": "owner",
+        "parameters": [
+          { "$ref": "#/components/parameters/CaseId" },
+          { "$ref": "#/components/parameters/EvidenceId" },
+          { "$ref": "#/components/parameters/IdempotencyKey" }
+        ],
+        "requestBody": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/HoldRequest" } } } },
+        "responses": {
+          "200": { "description": "Hold release requested or completed" }
+        }
+      }
+    },
+    "/cases/{case_id}/evidence/{evidence_id}/dispose": {
+      "post": {
+        "summary": "Request or dual-approve evidence disposition (blocked by legal hold or active retention)",
+        "x-required-role": "owner",
+        "parameters": [
+          { "$ref": "#/components/parameters/CaseId" },
+          { "$ref": "#/components/parameters/EvidenceId" },
+          { "$ref": "#/components/parameters/IdempotencyKey" }
+        ],
+        "requestBody": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/DispositionRequest" } } } },
+        "responses": {
+          "200": { "description": "Disposition requested or executed" },
+          "409": { "description": "Blocked by legal hold or retention period" }
+        }
+      }
+    },
+    "/cases/{case_id}/audit": {
+      "get": {
+        "summary": "Read case audit history (custody/access/exports without raw evidence)",
+        "x-required-role": "auditor",
+        "parameters": [{ "$ref": "#/components/parameters/CaseId" }],
+        "responses": {
+          "200": { "description": "Audit log entries" },
+          "403": { "description": "Forbidden" },
+          "404": { "description": "Not found" }
+        }
+      }
+    },
+    "/methods": {
+      "get": {
+        "summary": "List forensic method validation register",
+        "responses": {
+          "200": { "description": "Method register entries" }
+        }
+      }
+    },
+    "/cases/{case_id}/runs": {
+      "post": {
+        "summary": "Queue allowlisted method (Phase 2)",
+        "x-required-role": "examiner",
+        "parameters": [
+          { "$ref": "#/components/parameters/CaseId" },
+          { "$ref": "#/components/parameters/IdempotencyKey" }
+        ],
+        "requestBody": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/RunRequest" } } } },
+        "responses": { "501": { "description": "Scheduled for Phase 2" } }
+      }
+    },
+    "/cases/{case_id}/runs/{run_id}": {
+      "get": {
+        "summary": "Read job status (Phase 2)",
+        "x-required-role": "member",
+        "parameters": [
+          { "$ref": "#/components/parameters/CaseId" },
+          { "name": "run_id", "in": "path", "required": true, "schema": { "type": "string", "format": "uuid" } }
+        ],
+        "responses": { "501": { "description": "Scheduled for Phase 2" } }
+      }
+    },
+    "/cases/{case_id}/events": {
+      "get": {
+        "summary": "Query timeline (Phase 2)",
+        "x-required-role": "member",
+        "parameters": [
+          { "$ref": "#/components/parameters/CaseId" },
+          { "name": "limit", "in": "query", "schema": { "type": "integer", "maximum": 500, "default": 100 } }
+        ],
+        "responses": { "501": { "description": "Scheduled for Phase 2" } }
+      }
+    },
+    "/cases/{case_id}/findings": {
+      "post": {
+        "summary": "Draft cited finding (Phase 2)",
+        "x-required-role": "examiner",
+        "parameters": [{ "$ref": "#/components/parameters/CaseId" }],
+        "requestBody": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/FindingCreateRequest" } } } },
+        "responses": { "501": { "description": "Scheduled for Phase 2" } }
+      }
+    },
+    "/cases/{case_id}/findings/{finding_id}/review": {
+      "post": {
+        "summary": "Review finding (Phase 2)",
+        "x-required-role": "reviewer",
+        "parameters": [
+          { "$ref": "#/components/parameters/CaseId" },
+          { "name": "finding_id", "in": "path", "required": true, "schema": { "type": "string", "format": "uuid" } }
+        ],
+        "requestBody": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/FindingReviewRequest" } } } },
+        "responses": { "501": { "description": "Scheduled for Phase 2" } }
+      }
+    },
+    "/cases/{case_id}/reports": {
+      "post": {
+        "summary": "Generate approved report (Phase 2)",
+        "x-required-role": "owner",
+        "parameters": [{ "$ref": "#/components/parameters/CaseId" }],
+        "requestBody": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ReportGenerateRequest" } } } },
+        "responses": { "501": { "description": "Scheduled for Phase 2" } }
+      }
+    },
+    "/cases/{case_id}/ai/query": {
+      "post": {
+        "summary": "Evidence-grounded draft (Phase 4)",
+        "x-required-role": "examiner",
+        "parameters": [{ "$ref": "#/components/parameters/CaseId" }],
+        "requestBody": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/AIQueryRequest" } } } },
+        "responses": { "501": { "description": "Scheduled for Phase 4 (AI disabled by default)" } }
+      }
+    }
+  }
+}
