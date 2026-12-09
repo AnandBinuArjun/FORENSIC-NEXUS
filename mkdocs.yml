@@ -5,7 +5,7 @@ theme:
   name: material
   palette:
     - scheme: slate
-      primary: custom
+      primary: blue grey
       accent: cyan
       toggle:
         icon: material/brightness-4
@@ -48,6 +48,7 @@ nav:
       - Security Review Pack: SECURITY_REVIEW_PACK.md
       - Data Protection & Retention: DATA_PROTECTION_AND_RETENTION.md
       - Dependency & Licence Matrix: DEPENDENCY_LICENCE_MATRIX.md
+      - Milestone Backlog: MILESTONE_BACKLOG.md
   - Validation & Operations:
       - Method Register: METHOD_REGISTER.md
       - Test Traceability: TEST_TRACEABILITY.md

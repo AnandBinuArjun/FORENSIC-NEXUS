@@ -25,13 +25,19 @@ async def test_live_postgres_rls_isolation_and_append_only_triggers() -> None:
         async with engine.begin() as conn:
             await conn.execute(text("SELECT set_config('app.current_tenant_id', :t, true)"), {"t": tenant_id})
             await conn.execute(text("SELECT set_config('app.current_subject', 'alice', true)"))
-            await conn.execute(text("INSERT INTO tenants(id, name) VALUES (:t, 'RLS Tenant')"), {"t": tenant_id})
+            await conn.execute(text("INSERT INTO tenants(id, name) VALUES (CAST(:t AS uuid), 'RLS Tenant')"), {"t": tenant_id})
             await conn.execute(
-                text("INSERT INTO cases(id, tenant_id, title, authority, scope, created_by) VALUES (:c, :t, 'RLS Case', 'Auth', 'Lab', 'alice')"),
+                text(
+                    "INSERT INTO cases(id, tenant_id, title, authority, scope, created_by) "
+                    "VALUES (CAST(:c AS uuid), CAST(:t AS uuid), 'RLS Case', 'Auth', 'Lab', 'alice')"
+                ),
                 {"c": case_id, "t": tenant_id},
             )
             await conn.execute(
-                text("INSERT INTO memberships(tenant_id, case_id, subject, role, granted_by) VALUES (:t, :c, 'alice', 'owner', 'alice')"),
+                text(
+                    "INSERT INTO memberships(tenant_id, case_id, subject, role, granted_by) "
+                    "VALUES (CAST(:t AS uuid), CAST(:c AS uuid), 'alice', 'owner', 'alice')"
+                ),
                 {"t": tenant_id, "c": case_id},
             )
 
@@ -39,14 +45,14 @@ async def test_live_postgres_rls_isolation_and_append_only_triggers() -> None:
         async with engine.begin() as conn:
             await conn.execute(text("SELECT set_config('app.current_tenant_id', :t, true)"), {"t": tenant_id})
             await conn.execute(text("SELECT set_config('app.current_subject', 'bob', true)"))
-            rows = (await conn.execute(text("SELECT id FROM cases WHERE id = :c"), {"c": case_id})).fetchall()
+            rows = (await conn.execute(text("SELECT id FROM cases WHERE id = CAST(:c AS uuid)"), {"c": case_id})).fetchall()
             assert rows == []
 
         # Query as member Alice -> sees 1 row
         async with engine.begin() as conn:
             await conn.execute(text("SELECT set_config('app.current_tenant_id', :t, true)"), {"t": tenant_id})
             await conn.execute(text("SELECT set_config('app.current_subject', 'alice', true)"))
-            rows = (await conn.execute(text("SELECT id FROM cases WHERE id = :c"), {"c": case_id})).fetchall()
+            rows = (await conn.execute(text("SELECT id FROM cases WHERE id = CAST(:c AS uuid)"), {"c": case_id})).fetchall()
             assert len(rows) == 1
     finally:
         await engine.dispose()
