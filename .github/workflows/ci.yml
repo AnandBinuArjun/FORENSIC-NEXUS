@@ -76,7 +76,7 @@ jobs:
         run: |
           docker run -d --name fn_minio_ci -p 127.0.0.1:9000:9000 \
             -e MINIO_ROOT_USER=fn_minio_admin -e MINIO_ROOT_PASSWORD=fn_minio_ci_secret \
-            minio/minio:RELEASE.2024-11-07T00-52-20Z server /data
+            minio/minio:RELEASE.2024-11-07T00-52-20Z server /data1 /data2 /data3 /data4
           for i in $(seq 1 15); do
             curl -sf http://127.0.0.1:9000/minio/health/live && break
             sleep 1
