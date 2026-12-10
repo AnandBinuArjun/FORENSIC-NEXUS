@@ -1,0 +1,35 @@
+{
+  "schema_version": "1.0",
+  "datasets": [
+    {
+      "id": "nist-cfreds-hacking-case",
+      "name": "NIST CFReDS Hacking Case (Reference Disk Image)",
+      "source_url": "https://cfreds.nist.gov/",
+      "licence": "Public Domain (US Government Work — verify current NIST CFReDS terms)",
+      "evidence_type": "disk_image",
+      "expected_sha256": "RECORD_UPON_AUTHORISED_DOWNLOAD",
+      "ground_truth_source": "NIST CFReDS published solution key",
+      "limitations": "External download required; not bundled in public repo."
+    },
+    {
+      "id": "digital-corpora-m57-patents",
+      "name": "Digital Corpora M57-Patents Scenario",
+      "source_url": "https://digitalcorpora.org/corpora/scenarios/m57-patents-scenario/",
+      "licence": "Digital Corpora Open Research Licence",
+      "evidence_type": "disk_image_and_memory",
+      "expected_sha256": "RECORD_UPON_AUTHORISED_DOWNLOAD",
+      "ground_truth_source": "Digital Corpora scenario documentation",
+      "limitations": "Multi-GB archive; requires >=50 GB free lab storage."
+    },
+    {
+      "id": "fn-synthetic-fat12-ci",
+      "name": "ForensicNexus Synthetic 1.44 MiB FAT12 Reference Image",
+      "source_url": "generated:tools/validate_forensic_engines.py",
+      "licence": "Proposed Apache-2.0",
+      "evidence_type": "disk_image",
+      "expected_sha256": "deterministic-per-generator",
+      "ground_truth_source": "Contains known root file EVIDENCE.TXT (35 bytes)",
+      "limitations": "Minimal FAT12 filesystem for CI 3x repeatability; not a substitute for full NTFS/E01 validation."
+    }
+  ]
+}

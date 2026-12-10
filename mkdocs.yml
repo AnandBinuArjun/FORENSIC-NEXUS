@@ -37,6 +37,8 @@ nav:
   - Home: README.md
   - Getting Started:
       - Quick Start: getting-started/QUICK_START.md
+      - Linux Lab Setup: LINUX_LAB_SETUP.md
+      - Windows WSL2 Setup: WINDOWS_WSL_SETUP.md
       - Screenshots: SCREENSHOTS.md
       - FAQ: FAQ.md
       - Troubleshooting: TROUBLESHOOTING.md
@@ -58,12 +60,16 @@ nav:
       - Sandbox Validation: validation/SANDBOX_VALIDATION.md
       - Performance Benchmarks: validation/PERFORMANCE_BENCHMARKS.md
       - Large File & AI Validation: validation/LARGE_FILE_BENCHMARKS.md
+      - Environment Report: validation/ENVIRONMENT_REPORT.md
+      - Cryptographic & DR Validation: validation/CRYPTOGRAPHIC_VALIDATION.md
+      - Release Acceptance Criteria: RELEASE_ACCEPTANCE_CRITERIA.md
       - Test Traceability: TEST_TRACEABILITY.md
       - Production Readiness Checklist: PRODUCTION_READINESS_CHECKLIST.md
       - Recovery Procedure: RECOVERY_PROCEDURE.md
       - Investigator UAT Protocol: INVESTIGATOR_UAT_PROTOCOL.md
       - Case Study Template: case-studies/CASE_STUDY_TEMPLATE.md
   - Audits:
+      - Phase 4 Implementation Report: audits/PHASE_4_IMPLEMENTATION_REPORT.md
       - Phase 3 Implementation Report: audits/PHASE_3_IMPLEMENTATION_REPORT.md
       - Phase 2 Implementation Report: audits/PHASE_2_IMPLEMENTATION_REPORT.md
       - Security Remediation Report: audits/SECURITY_REMEDIATION_REPORT.md

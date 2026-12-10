@@ -24,13 +24,13 @@
 </p>
 
 <p>
+  <a href="https://github.com/AnandBinuArjun/FORENSIC-NEXUS/actions/workflows/ci.yml"><img src="https://github.com/AnandBinuArjun/FORENSIC-NEXUS/actions/workflows/ci.yml/badge.svg" alt="ForensicNexus CI" /></a>
+  <a href="https://github.com/AnandBinuArjun/FORENSIC-NEXUS/actions/workflows/documentation.yml"><img src="https://github.com/AnandBinuArjun/FORENSIC-NEXUS/actions/workflows/documentation.yml/badge.svg" alt="Documentation QA" /></a>
   <img src="https://img.shields.io/badge/Python-3.12-2563EB?style=flat-square&logo=python&logoColor=white" alt="Python 3.12" />
   <img src="https://img.shields.io/badge/FastAPI-0.165.0-14B8A6?style=flat-square&logo=fastapi&logoColor=white" alt="FastAPI 0.165.0" />
   <img src="https://img.shields.io/badge/Next.js-16.5.1-080C14?style=flat-square&logo=next.js&logoColor=white" alt="Next.js 16.5.1" />
-  <img src="https://img.shields.io/badge/TypeScript-5.7-2563EB?style=flat-square&logo=typescript&logoColor=white" alt="TypeScript 5.7" />
   <img src="https://img.shields.io/badge/PostgreSQL-16%20FORCE%20RLS-1E40AF?style=flat-square&logo=postgresql&logoColor=white" alt="PostgreSQL 16 FORCE RLS" />
-  <img src="https://img.shields.io/badge/AI-Local--First%20Grounded-8B5CF6?style=flat-square" alt="Local-First Grounded AI" />
-  <img src="https://img.shields.io/badge/Licence-Apache--2.0%20Proposed-0F766E?style=flat-square" alt="Proposed Apache-2.0 Licence" />
+  <img src="https://img.shields.io/badge/Licence-Apache--2.0%20Proposed-0F766E?style=flat-square" alt="Proposed Apache-2.0 Licence (Pending Approval)" />
 </p>
 
 </div>

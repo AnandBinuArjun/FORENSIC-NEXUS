@@ -85,3 +85,23 @@ def test_docker_sandbox_command_enforces_strict_isolation(tmp_path: Path) -> Non
     assert "--security-opt=no-new-privileges:true" in cmd
     assert any(arg.endswith(":/evidence/input.bin:ro") for arg in cmd)
     assert not any("DATABASE_URL" in arg or "CUSTODY_SIGNING" in arg for arg in cmd)
+
+
+def test_pdf_and_docx_forensic_report_exporters() -> None:
+    """Task 12: Verify pure-Python PDF 1.4 and OOXML DOCX generators produce valid escaped documents."""
+    import io
+    import zipfile
+    from app.report_exporters import build_forensic_docx, build_forensic_pdf
+
+    lines = ["ForensicNexus Report", "Claim: <script>alert(1)</script> & verified", "Manifest: abcdef"]
+    pdf = build_forensic_pdf(lines)
+    assert pdf.startswith(b"%PDF-1.4\n")
+    assert b"%%EOF" in pdf
+
+    docx = build_forensic_docx("Lab Report", lines)
+    with zipfile.ZipFile(io.BytesIO(docx), "r") as zf:
+        names = set(zf.namelist())
+        assert {"[Content_Types].xml", "_rels/.rels", "word/document.xml"} <= names
+        doc_xml = zf.read("word/document.xml").decode("utf-8")
+        assert "&lt;script&gt;" in doc_xml
+        assert "<script>" not in doc_xml
