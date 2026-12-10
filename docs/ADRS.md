@@ -71,3 +71,9 @@
 - **Context:** `DESIGN.md` requires WCAG 2.2 AA accessibility, no raw HTML rendering from artefacts, and zero hardcoded/mock investigation metrics.
 - **Decision:** Next.js UI uses dark graphite palette (`#0f1115` background, `#161a20` surface, `#22d3ee` cyan accent, `#f59e0b` amber warning, `#ef4444` red failure) paired with explicit text/icon badges. All screens render live API responses, explicit loading/empty/error states, and safe `<pre>`/`<code>` text rendering for artefact previews.
 - **Consequences:** Investigators never mistake placeholder UI for real forensic output.
+
+## ADR-009: Read-Only Forensic Engine Validation Image
+- **Status:** Accepted (Validation workflow)
+- **Context:** The forensic validation workflow must inventory pinned engine binaries and execute a synthetic Case 02 investigation without granting network access or writable access to the image filesystem.
+- **Decision:** The validation image installs only the pinned API runtime packages needed by the synthetic integration script alongside worker and forensic-engine dependencies. It sets `HOME=/tmp`; validation containers use `--network=none`, `--read-only`, and a disposable `/tmp` tmpfs for Volatility's cache.
+- **Consequences:** Engine initialization can use ephemeral cache files without weakening the read-only root filesystem or allowing network access. The temporary cache is discarded when the validation container exits.

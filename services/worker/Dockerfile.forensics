@@ -1,5 +1,5 @@
 # Isolated Forensic Worker Image with External DFIR Engines
-# Run with: --network=none --read-only --cap-drop=ALL --security-opt=no-new-privileges:true
+# Run with: --network=none --read-only --tmpfs /tmp:rw --cap-drop=ALL --security-opt=no-new-privileges:true
 # Note: Third-party tools (Sleuth Kit, libewf, YARA, Volatility 3, TShark) are invoked strictly
 # as isolated CLI subprocesses via allowlisted argument arrays (never linked into Apache-2.0 core).
 
@@ -14,8 +14,13 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 RUN useradd --create-home --uid 10002 fnworker
 WORKDIR /app
 
-COPY services/worker/requirements.txt /app/requirements.txt
-RUN pip install --no-cache-dir -r /app/requirements.txt \
+COPY services/worker/requirements.txt /app/worker-requirements.txt
+RUN pip install --no-cache-dir -r /app/worker-requirements.txt \
+    fastapi==0.165.0 \
+    pydantic-settings==2.16.3 \
+    python-jose==3.5.0 \
+    httpx==0.28.1 \
+    python-multipart==0.0.34 \
     volatility3==2.11.0 \
     python-evtx==0.7.4
 
@@ -23,6 +28,7 @@ COPY services/api/app /app/services/api/app
 COPY services/worker /app/services/worker
 RUN chown -R fnworker:fnworker /app
 
+ENV HOME=/tmp
 USER fnworker
 WORKDIR /app/services/worker
 CMD ["python", "worker.py"]
