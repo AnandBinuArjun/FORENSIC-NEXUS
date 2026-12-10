@@ -74,13 +74,18 @@ jobs:
       - run: pip install -r services/api/requirements.txt
       - name: Start MinIO Object Lock container & provision locked bucket
         run: |
+          docker volume create fn_minio_ci_vol
           docker run -d --name fn_minio_ci -p 127.0.0.1:9000:9000 \
+            -v fn_minio_ci_vol:/data \
             -e MINIO_ROOT_USER=fn_minio_admin -e MINIO_ROOT_PASSWORD=fn_minio_ci_secret \
-            minio/minio:RELEASE.2024-11-07T00-52-20Z server /data1 /data2 /data3 /data4
-          for i in $(seq 1 15); do
-            curl -sf http://127.0.0.1:9000/minio/health/live && break
+            minio/minio:RELEASE.2024-11-07T00-52-20Z server /data
+          for i in $(seq 1 20); do
+            if curl -sf http://127.0.0.1:9000/minio/health/live; then
+              break
+            fi
             sleep 1
           done
+          docker logs fn_minio_ci || true
           python tools/provision_s3_object_lock.py
       - name: Execute live MinIO Object Lock compliance & 403 deletion-block test
         env:
