@@ -46,7 +46,8 @@ async def test_live_postgres_rls_isolation_and_append_only_triggers() -> None:
             assert row[0] is False, "app_runtime MUST NOT be superuser"
             assert row[1] is False, "app_runtime MUST NOT have BYPASSRLS"
 
-            with pytest.raises(DBAPIError):
+        with pytest.raises(DBAPIError):
+            async with engine.begin() as conn:
                 await conn.execute(text("SET ROLE fn_admin"))
 
         # 2. Seed Tenant A, Case A, Membership (alice=owner), Evidence A, and Custody Event #1
@@ -79,7 +80,7 @@ async def test_live_postgres_rls_isolation_and_append_only_triggers() -> None:
                 text(
                     "INSERT INTO custody_events(tenant_id, case_id, evidence_id, seq, payload, prev_hash, event_hash, signature, key_id) "
                     "VALUES (CAST(:t AS uuid), CAST(:c AS uuid), CAST(:e AS uuid), 1, '{}'::jsonb, "
-                    "repeat('0', 64), repeat('a', 64), '\\x01'::bytea, 'k1')"
+                    "repeat('0', 64), repeat('a', 64), decode('01', 'hex'), 'k1')"
                 ),
                 {"t": tenant_a, "c": case_a, "e": ev_a},
             )
