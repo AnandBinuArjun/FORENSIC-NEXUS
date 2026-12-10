@@ -1,6 +1,6 @@
 # Release Notes — ForensicNexus `v0.1.0-alpha`
 
-**Status:** Alpha Pre-Release (`v0.1.0-alpha`, licensed under [Apache-2.0](../LICENSE)) — **Not Production-Ready.** Suitable for authorised laboratory testing, evaluation, and contributor review only; independent human security, legal/DPO, and DFIR investigator UAT gates remain pending.
+**Status:** Alpha Pre-Release (`v0.1.0-alpha`, licensed under [Apache-2.0](https://github.com/AnandBinuArjun/FORENSIC-NEXUS/blob/main/LICENSE)) — **Not Production-Ready.** Suitable for authorised laboratory testing, evaluation, and contributor review only; independent human security, legal/DPO, and DFIR investigator UAT gates remain pending.
 
 ## Highlights Verified in CI (`eaf87a8`) & Local Suite (`30 passed, 2 skipped`)
 - **Multi-Tenant Security & PostgreSQL 16 `FORCE RLS`:** Verified live in GitHub Actions CI (`backend-tests`) with 10 adversarial checks (non-superuser/`nobypassrls` `app_runtime`, `SET ROLE` escalation block, unscoped pool fail-closed, cross-case & cross-tenant isolation, append-only `UPDATE`/`DELETE` triggers, finding separation `CHECK`, rollback, duplicate custody seq, cross-case composite FK, worker boundaries).
@@ -13,6 +13,6 @@
 
 ## Explicit Alpha Limitations (Must Disclose)
 1. **Not Production-Ready / No Accreditation Claimed:** Requires independent security architecture review, DPO/GDPR retention review, and DFIR investigator UAT.
-2. **Licence:** Licensed under [Apache License 2.0](../LICENSE) with [NOTICE](../NOTICE) and [THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md).
+2. **Licence:** Licensed under [Apache License 2.0](https://github.com/AnandBinuArjun/FORENSIC-NEXUS/blob/main/LICENSE) with [NOTICE](https://github.com/AnandBinuArjun/FORENSIC-NEXUS/blob/main/NOTICE) and [THIRD_PARTY_NOTICES.md](https://github.com/AnandBinuArjun/FORENSIC-NEXUS/blob/main/THIRD_PARTY_NOTICES.md).
 3. **Storage Provider Scope:** Live Object Lock tested on RustFS `1.0.7-glibc`; AWS S3 and MinIO live compatibility remain unverified in CI.
 4. **Pending External Lab Validations:** Full multi-container Linux production deployment, live Ollama model inference, NIST CFReDS / Digital Corpora disk & memory case studies, and Playwright UI screenshots remain pending a dedicated Linux lab host.
