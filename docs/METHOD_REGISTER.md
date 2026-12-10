@@ -1,6 +1,6 @@
 # Method validation register
 
-Last updated: 2026-12-09 (automated pytest execution on Windows 11 / Python 3.12.10)
+Last updated: 2026-12-10 (API test suite and isolated Docker forensic-engine validation)
 
 | Method | Version | Fixture digest / Vector | Expected | Observed | Reviewer | Status |
 |---|---|---|---|---|---|---|
@@ -13,6 +13,6 @@ Last updated: 2026-12-09 (automated pytest execution on Windows 11 / Python 3.12
 | `network.pcap_email` | `1.0.0` | Minimal libpcap 1-packet fixture | Extracts packet timestamp, lengths, SHA-256 | Passed (`test_phase2_to_5_end_to_end_pipeline`) | Automated Gate (Human review pending) | Validated (Lab fixtures) |
 | `malware.static` | `1.0.0` | Static PE header + URL bytes (zero execution) | Extracts magic, entropy, IPv4/URL IOCs | Passed (`test_phase2_to_5_end_to_end_pipeline`) | Automated Gate (Human review pending) | Validated (Lab fixtures) |
 | `mobile_ot.import` | `1.0.0` | Lab OT Modbus CSV fixture | Extracts event + OT entity edge | Passed (`test_phase2_to_5_end_to_end_pipeline`) | Automated Gate (Human review pending) | Validated (Lab fixtures) |
-| `disk.tsk_fls` / `disk.libewf_info` | `1.0.0` | N/A (`fls`/`ewfinfo` not installed on host) | Fails visibly with `tool_unavailable` | Adapter implemented; binaries absent on host | Pending | **Unvalidated (Dependency unavailable)** |
-| `memory.volatility3` | `1.0.0` | N/A (`vol` not installed on host) | Fails visibly with `tool_unavailable` | Verified `tool_unavailable` failure in `test_phase2_to_5_end_to_end_pipeline` | Pending | **Unvalidated (Dependency unavailable)** |
+| `disk.tsk_fls` / `disk.libewf_info` | `1.0.0` | Synthetic 64 KiB FAT12 image; `tools/run_lab_investigation_02.py` | Tool runs complete in the isolated image; repeat outputs must be compared before validation | Case 02 completed with three Sleuth Kit runs; custody manifest and signed PDF/DOCX verified. Run output digests were not compared. | Pending | **Unvalidated (Determinism not asserted)** |
+| `memory.volatility3` | `1.0.0` | Volatility 3 `2.11.0` image inventory; no memory fixture | CLI starts with cache confined to writable `/tmp` tmpfs; memory analysis requires a validated fixture | `vol --help` passed with a read-only root filesystem and `HOME=/tmp`; no memory fixture was analyzed | Pending | **Unvalidated (No validated memory fixture)** |
 | `timeline.plaso` / `host.dissect` / `network.zeek` / `network.tshark` / `malware.yara` / `malware.capa` | `1.0.0` | N/A (external binaries not installed on host) | Fails visibly with `tool_unavailable` | Allowlisted subprocess adapters implemented; binaries absent on host | Pending | **Unvalidated (Dependency unavailable)** |

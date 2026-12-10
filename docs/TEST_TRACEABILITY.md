@@ -1,6 +1,6 @@
 # Test Traceability Matrix
 
-Last executed: 2026-12-09 — `python -m pytest tests -v` (**15 passed, 1 skipped in 3.79s** — live PG RLS skipped locally due to no PostgreSQL on host; wired in CI), `npm.cmd run typecheck` + `npm.cmd run build` on `next@15.5.12` (**0 errors**), `python tools/generate_sbom.py` (**21 pinned components**).
+Last executed: 2026-12-10 — `PYTHONPATH=services/api:. .venv/bin/python -m pytest -p no:cacheprovider tests -q` (**35 passed, 2 skipped**); isolated forensic image engine inventory and Case 02 validation passed locally.
 
 | Req ID | Requirement | Test Case(s) | Test Type | Observed Outcome | Status |
 |---|---|---|---|---|---|
@@ -14,3 +14,4 @@ Last executed: 2026-12-09 — `python -m pytest tests -v` (**15 passed, 1 skippe
 | **FN-08** | Local-first AI; external disabled by default | `test_phase2_to_5_end_to_end_pipeline` | Integration / Adversarial | Passed (cloud blocked `403`, cross-case blocked `404`, prompt injection flagged, redaction applied, abstention verified). | Passed |
 | **FN-09** | Legal hold blocks deletion; authorised disposition logged | `test_full_ingest_custody_transfer_hold_worker_and_verifier` | Integration / Negative | Passed (active hold returns `409 Conflict` on disposition). | Passed |
 | **FN-10** | Restore drill verifies object versions, hashes, checkpoints | `tests/test_restore_drill.py` (`tools/restore_drill.py`) + `docs/RECOVERY_PROCEDURE.md` | Integration / Negative | Passed (clean restore verified; 1-byte tampered vault file caught and failed). Full PG+MinIO restore drill pending Docker host. | Passed (Local WORM); Live PG+MinIO pending infra |
+| **LAB-01** | Validate isolated forensic-engine image and synthetic disk investigation | `.github/workflows/forensic-validation.yml`; `tools/run_lab_investigation_02.py` | Container integration | Read-only, no-network image reports Sleuth Kit 4.11.1, ewfinfo 20140813, YARA 4.2.3, Volatility 3 2.11.0, and python-evtx. Case 02 completed; three Sleuth Kit runs completed; custody, PDF, and DOCX verification passed. Human sign-off remains pending. | Passed locally; CI rerun pending |
