@@ -52,13 +52,19 @@ nav:
   - Validation & Operations:
       - Method Register: METHOD_REGISTER.md
       - Validation Results: validation/VALIDATION_RESULTS.md
+      - Forensic Engine Validation: validation/FORENSIC_ENGINE_VALIDATION.md
+      - PostgreSQL Security Results: validation/POSTGRESQL_SECURITY_RESULTS.md
+      - Object Lock Validation: validation/OBJECT_LOCK_VALIDATION.md
+      - Sandbox Validation: validation/SANDBOX_VALIDATION.md
       - Performance Benchmarks: validation/PERFORMANCE_BENCHMARKS.md
+      - Large File & AI Validation: validation/LARGE_FILE_BENCHMARKS.md
       - Test Traceability: TEST_TRACEABILITY.md
       - Production Readiness Checklist: PRODUCTION_READINESS_CHECKLIST.md
       - Recovery Procedure: RECOVERY_PROCEDURE.md
       - Investigator UAT Protocol: INVESTIGATOR_UAT_PROTOCOL.md
       - Case Study Template: case-studies/CASE_STUDY_TEMPLATE.md
   - Audits:
+      - Phase 3 Implementation Report: audits/PHASE_3_IMPLEMENTATION_REPORT.md
       - Phase 2 Implementation Report: audits/PHASE_2_IMPLEMENTATION_REPORT.md
       - Security Remediation Report: audits/SECURITY_REMEDIATION_REPORT.md
       - Remaining Blockers: audits/REMAINING_BLOCKERS.md

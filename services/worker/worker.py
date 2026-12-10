@@ -35,6 +35,7 @@ from app.models import (  # noqa: E402
 )
 from app.vault import LocalWormVault  # noqa: E402
 from adapters.registry import get_adapter  # noqa: E402
+from sandbox_runner import execute_adapter_isolated  # noqa: E402
 
 logger = logging.getLogger("forensicnexus.worker")
 MAX_ATTEMPTS = 3
@@ -199,7 +200,12 @@ async def _handle_analysis_run(
     started_at = datetime.now(timezone.utc)
     run.status = "running"
     evidence_path = vault._resolve_under(vault.vault_dir, ev.object_key)
-    result = adapter.run(evidence_path, run.manifest.get("parameters", {}))
+    result, sandbox_mode = execute_adapter_isolated(
+        method_id=run.method_id,
+        evidence_path=evidence_path,
+        expected_sha256=actual_sha,
+        parameters=run.manifest.get("parameters", {}),
+    )
     ended_at = datetime.now(timezone.utc)
 
     artefact_ids: list[str] = []
@@ -288,6 +294,7 @@ async def _handle_analysis_run(
         **run.manifest,
         "input_sha256": actual_sha,
         "input_size_bytes": actual_size,
+        "sandbox_mode": sandbox_mode,
         "tool_name": result.tool_name,
         "tool_version": result.tool_version,
         "started_at": started_at.isoformat(),

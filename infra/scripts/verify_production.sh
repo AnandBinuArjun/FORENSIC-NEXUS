@@ -29,4 +29,11 @@ tools = {t: shutil.which(t) for t in ['fls', 'ewfinfo', 'yara', 'vol']}
 print('Installed external DFIR binaries:', tools)
 assert all(tools.values()), f'Missing binaries: {tools}'
 "
-echo "=== Runtime sandbox verification PASSED ==="
+
+echo "=== 4. Running 3x deterministic YARA + Sleuth Kit (fls) + sandbox_entrypoint validation inside --network=none ==="
+docker run --rm --network=none --read-only --cap-drop=ALL --security-opt=no-new-privileges:true \
+  --tmpfs /tmp:rw,noexec,nosuid,size=128m \
+  -v "$(pwd)/tools/validate_forensic_engines.py:/tmp_val.py:ro" \
+  forensicnexus-worker-forensics:verify python /tmp_val.py
+
+echo "=== Runtime sandbox & external DFIR engine validation PASSED ==="
