@@ -48,6 +48,7 @@ def main() -> int:
     parser.add_argument("--base-url", default="http://127.0.0.1:3000")
     parser.add_argument("--api-url", default="http://127.0.0.1:8000")
     parser.add_argument("--token", default="", help="Optional OIDC Bearer JWT; if omitted in dev mode, issued locally via dev_local_jwks")
+    parser.add_argument("--start-dev-api", action="store_true", help="Start an in-process dev FastAPI server sharing the local JWKS IdP")
     args = parser.parse_args()
 
     try:
@@ -55,6 +56,26 @@ def main() -> int:
     except ImportError:
         print("Playwright is not installed. Run: pip install playwright && playwright install chromium", file=sys.stderr)
         return 1
+
+    api_server = None
+    if args.start_dev_api:
+        import threading
+        import time
+        import uvicorn
+
+        sys.path.insert(0, str(ROOT / "services" / "api"))
+        from app.main import create_app
+
+        config = uvicorn.Config(create_app(), host="127.0.0.1", port=8000, log_level="warning")
+        api_server = uvicorn.Server(config)
+        thread = threading.Thread(target=api_server.run, daemon=True)
+        thread.start()
+        for _ in range(40):
+            try:
+                with urllib.request.urlopen(f"{args.api_url.rstrip('/')}/healthz", timeout=1):
+                    break
+            except Exception:
+                time.sleep(0.25)
 
     token = args.token
     if not token:
@@ -100,6 +121,9 @@ def main() -> int:
         records.append({"file": p3.name, "route": f"/cases/{case_id}", "viewport": "1920x1080", "dataset": f"case:{case_id}", "sha256": hashlib.sha256(p3.read_bytes()).hexdigest(), "captured_at": datetime.now(timezone.utc).isoformat()})
 
         browser.close()
+
+    if api_server is not None:
+        api_server.should_exit = True
 
     commit = subprocess.run(["git", "rev-parse", "--short", "HEAD"], capture_output=True, text=True).stdout.strip() or "uncommitted"
     manifest = {"app_version": "0.1.0-alpha", "git_commit": commit, "page_errors": page_errors, "screenshots": records}

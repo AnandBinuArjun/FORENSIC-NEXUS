@@ -112,29 +112,29 @@ jobs:
         with:
           node-version: "22"
       - name: Install backend, Playwright Chromium, and frontend
+        env:
+          NEXT_PUBLIC_API_BASE_URL: http://127.0.0.1:8000
         run: |
           pip install -r services/api/requirements.txt playwright
           playwright install chromium
           cd apps/web && npm install --no-audit --no-fund && npm run build
-      - name: Start API & Next.js UI and run Playwright E2E + genuine screenshots
+      - name: Start Next.js UI and run in-process dev API + Playwright E2E screenshots
         env:
           FN_ENVIRONMENT: dev
           FN_AUTH_MODE: dev_local_jwks
           FN_DATABASE_URL: sqlite:///./e2e_lab.db
           NEXT_PUBLIC_API_BASE_URL: http://127.0.0.1:8000
         run: |
-          uvicorn app.main:app --app-dir services/api --host 127.0.0.1 --port 8000 &
-          API_PID=$!
           (cd apps/web && npx next start -H 127.0.0.1 -p 3000) &
           WEB_PID=$!
           for i in $(seq 1 30); do
-            if curl -sf http://127.0.0.1:8000/healthz >/dev/null && curl -sf http://127.0.0.1:3000 >/dev/null; then
+            if curl -sf http://127.0.0.1:3000 >/dev/null; then
               break
             fi
             sleep 1
           done
-          python scripts/documentation/capture_screenshots.py --base-url http://127.0.0.1:3000 --api-url http://127.0.0.1:8000
-          kill $API_PID $WEB_PID || true
+          python scripts/documentation/capture_screenshots.py --start-dev-api --base-url http://127.0.0.1:3000 --api-url http://127.0.0.1:8000
+          kill $WEB_PID || true
       - name: Upload genuine Playwright screenshots artifact
         uses: actions/upload-artifact@v4
         with:
