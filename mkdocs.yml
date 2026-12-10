@@ -51,12 +51,17 @@ nav:
       - Milestone Backlog: MILESTONE_BACKLOG.md
   - Validation & Operations:
       - Method Register: METHOD_REGISTER.md
+      - Validation Results: validation/VALIDATION_RESULTS.md
+      - Performance Benchmarks: validation/PERFORMANCE_BENCHMARKS.md
       - Test Traceability: TEST_TRACEABILITY.md
       - Production Readiness Checklist: PRODUCTION_READINESS_CHECKLIST.md
       - Recovery Procedure: RECOVERY_PROCEDURE.md
       - Investigator UAT Protocol: INVESTIGATOR_UAT_PROTOCOL.md
       - Case Study Template: case-studies/CASE_STUDY_TEMPLATE.md
   - Audits:
+      - Phase 2 Implementation Report: audits/PHASE_2_IMPLEMENTATION_REPORT.md
+      - Security Remediation Report: audits/SECURITY_REMEDIATION_REPORT.md
+      - Remaining Blockers: audits/REMAINING_BLOCKERS.md
       - Full Repository Audit: audits/FULL_REPOSITORY_AUDIT.md
       - Security Findings: audits/SECURITY_FINDINGS.md
       - Feature Gap Analysis: audits/FEATURE_GAP_ANALYSIS.md

@@ -1,0 +1,5 @@
+# ForensicNexus Development Compose (localhost-bound, dev_local_jwks, local filesystem vault)
+# Do NOT use in production; use infra/docker-compose.prod.yml instead.
+
+include:
+  - docker-compose.yml

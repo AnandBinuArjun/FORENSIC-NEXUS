@@ -1,0 +1,30 @@
+# ForensicNexus Isolated Forensic Parser Sandbox
+# Strictly separated from the trusted job orchestrator:
+# - network_mode: none (ZERO network access)
+# - read_only: true (immutable rootfs)
+# - cap_drop: [ALL], no-new-privileges: true
+# - ZERO database credentials, ZERO custody signing keys
+# - Evidence mounted strictly read-only (:ro)
+
+services:
+  forensics-sandbox:
+    build:
+      context: ..
+      dockerfile: services/worker/Dockerfile.forensics
+    image: forensicnexus-worker-forensics:pinned
+    network_mode: "none"
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    volumes:
+      - ${EVIDENCE_READONLY_DIR:-../.evidence_vault/vault}:/evidence:ro
+    tmpfs:
+      - /tmp:noexec,nosuid,size=512m
+    deploy:
+      resources:
+        limits:
+          cpus: "2.0"
+          memory: 4G
+          pids: 128

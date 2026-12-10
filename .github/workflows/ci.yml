@@ -56,3 +56,10 @@ jobs:
       - run: npm install --no-audit --no-fund
       - run: npm run typecheck
       - run: npm run build
+
+  forensics-sandbox-validation:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify isolated --network=none forensic worker sandbox & external DFIR binaries
+        run: bash infra/scripts/verify_production.sh

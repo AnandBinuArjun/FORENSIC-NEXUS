@@ -2,11 +2,17 @@
 Immutable Evidence Vault Gateway.
 
 Provides two backends:
-1. S3ObjectLockVault: Genuine S3-compatible Object Lock (COMPLIANCE retention, bucket versioning,
-   legal holds, SSE-AES256, SigV4 signing, version-pinned reads) for production deployments.
+1. S3ObjectLockVault: Production S3-compatible Object Lock backend using bounded-memory streaming
+   and S3 Multipart Uploads (supports evidence larger than system RAM), bucket versioning,
+   COMPLIANCE-mode retention, legal holds, SSE-AES256, SigV4 signing, and storage config verification.
+   Note: Pure-Python SigV4 + httpx is used to avoid heavy transitive SDK dependencies while remaining
+   compatible with AWS S3 and MinIO Object Lock; organisations may swap in boto3 behind VaultBackend.
 2. LocalDevVault: Local filesystem backend for development and restricted offline labs.
-   IMPORTANT: Local POSIX/NTFS 0444 read-only permissions are NOT genuine immutable WORM storage
-   against privileged host administrators; production requires S3ObjectLockVault.
+   - Linux/POSIX: Uses atomic O_CREAT | O_EXCL | O_NOFOLLOW file descriptors and Path.is_relative_to().
+   - Windows: Uses Path.is_relative_to(), pre-open symlink checks, and atomic O_CREAT | O_EXCL (O_NOFOLLOW
+     is unavailable on Win32).
+   IMPORTANT: Local filesystem 0444 permissions are NOT genuine immutable WORM storage against privileged
+   host administrators; production deployments MUST use S3ObjectLockVault.
 """
 
 from __future__ import annotations
@@ -17,15 +23,17 @@ import os
 import re
 import stat
 import uuid
+import xml.etree.ElementTree as ET
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import AsyncIterator, Protocol
+from typing import AsyncIterator, BinaryIO, Protocol
 from urllib.parse import quote, urlparse
 
 import httpx
 
-CHUNK_SIZE = 64 * 1024  # 64 KiB streaming buffer
+CHUNK_SIZE = 64 * 1024  # 64 KiB streaming read/hash chunk
+DEFAULT_MULTIPART_SIZE = 8 * 1024 * 1024  # 8 MiB bounded S3 multipart buffer
 SAFE_SEGMENT_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$")
 
 
@@ -102,18 +110,21 @@ def _validate_version_matches_key(object_key: str, object_version: str) -> None:
         raise ValueError(f"Object version {object_version!r} does not match object_key {object_key!r}")
 
 
+def _open_exclusive_nofollow(path: Path) -> BinaryIO:
+    """Atomically create a new file without following symlinks (O_CREAT|O_EXCL|O_NOFOLLOW on POSIX)."""
+    flags = os.O_WRONLY | os.O_CREAT | os.O_EXCL
+    if hasattr(os, "O_NOFOLLOW"):
+        flags |= os.O_NOFOLLOW
+    if hasattr(os, "O_BINARY"):
+        flags |= os.O_BINARY
+    fd = os.open(str(path), flags, 0o600)
+    return os.fdopen(fd, "wb")
+
+
 class LocalDevVault:
     """
     Development and restricted offline local filesystem vault backend.
-
-    Security controls:
-    - Path-aware containment using Path.is_relative_to() (immune to sibling-prefix bypasses).
-    - Symlink rejection on target and all ancestor directories under the vault root.
-    - Atomic exclusive creation ('xb') preventing concurrent upload overwrite or replacement.
-    - Version-to-key binding preventing storage version substitution.
-
-    Limitation: Local filesystem 0444 permissions are NOT genuine immutable WORM storage
-    against root/Administrator host access. Production deployments MUST use S3ObjectLockVault.
+    NOT genuine immutable WORM storage; production requires S3ObjectLockVault.
     """
 
     def __init__(self, root_dir: Path) -> None:
@@ -139,7 +150,6 @@ class LocalDevVault:
             raise ValueError(f"Path traversal segment rejected: {rel_key!r}")
 
         base_resolved = base.resolve()
-        # Walk each component checking for symlinks before resolving
         cursor = base_resolved
         for part in parts:
             cursor = cursor / part
@@ -174,8 +184,7 @@ class LocalDevVault:
         hasher = hashlib.sha256()
         total = 0
         try:
-            # Atomic exclusive creation prevents concurrent upload overwrite race conditions
-            with open(dest, "xb") as f:
+            with _open_exclusive_nofollow(dest) as f:
                 async for chunk in chunks:
                     if not chunk:
                         continue
@@ -220,7 +229,7 @@ class LocalDevVault:
 
         hasher = hashlib.sha256()
         total = 0
-        with open(src, "rb") as rf, open(dest, "xb") as wf:
+        with open(src, "rb") as rf, _open_exclusive_nofollow(dest) as wf:
             while True:
                 buf = rf.read(CHUNK_SIZE)
                 if not buf:
@@ -291,7 +300,6 @@ class LocalDevVault:
         return f"local-dev-disposed:{object_key}@{object_version}:{now.isoformat()}"
 
 
-# Backwards-compatible alias for existing imports
 LocalWormVault = LocalDevVault
 
 
@@ -324,7 +332,16 @@ def _sign_s3_v4(
     canonical_headers = "".join(f"{k}:{headers[k]}\n" for k in signed_header_names)
     signed_headers_str = ";".join(signed_header_names)
     canonical_uri = quote(parsed.path or "/", safe="/~")
-    canonical_query = parsed.query
+    # Sort query parameters per AWS SigV4 canonical query string specification
+    query_parts = []
+    if parsed.query:
+        for pair in sorted(parsed.query.split("&")):
+            if "=" in pair:
+                qk, qv = pair.split("=", 1)
+                query_parts.append(f"{quote(qk, safe='-_.~')}={quote(qv, safe='-_.~')}")
+            else:
+                query_parts.append(f"{quote(pair, safe='-_.~')}=")
+    canonical_query = "&".join(query_parts)
 
     canonical_request = "\n".join(
         [method.upper(), canonical_uri, canonical_query, canonical_headers, signed_headers_str, payload_sha256]
@@ -357,13 +374,8 @@ def _sign_s3_v4(
 
 class S3ObjectLockVault:
     """
-    Production S3-compatible Object Lock vault backend (AWS S3 / MinIO Object Lock).
-    Enforces:
-    - Bucket versioning & authoritative x-amz-version-id tracking
-    - Object Lock COMPLIANCE retention (x-amz-object-lock-mode / retain-until-date)
-    - Object Lock Legal Hold (x-amz-object-lock-legal-hold)
-    - Server-side encryption (x-amz-server-side-encryption: AES256)
-    - Version-pinned reads and auditable disposition
+    Production S3-compatible Object Lock vault backend using bounded-memory multipart streaming.
+    Supports evidence larger than available system RAM without whole-file buffering.
     """
 
     def __init__(
@@ -374,6 +386,7 @@ class S3ObjectLockVault:
         access_key: str,
         secret_key: str,
         region: str = "us-east-1",
+        part_size_bytes: int = DEFAULT_MULTIPART_SIZE,
         transport: httpx.AsyncBaseTransport | None = None,
     ) -> None:
         self.endpoint = endpoint.rstrip("/")
@@ -381,14 +394,151 @@ class S3ObjectLockVault:
         self.access_key = access_key
         self.secret_key = secret_key
         self.region = region
+        self.part_size_bytes = part_size_bytes
         self._transport = transport
 
     def _client(self) -> httpx.AsyncClient:
-        return httpx.AsyncClient(timeout=60.0, transport=self._transport)
+        return httpx.AsyncClient(timeout=120.0, transport=self._transport)
+
+    def _bucket_url(self, query: str = "") -> str:
+        base = f"{self.endpoint}/{self.bucket}"
+        return f"{base}?{query}" if query else base
 
     def _object_url(self, key: str, query: str = "") -> str:
         base = f"{self.endpoint}/{self.bucket}/{key}"
         return f"{base}?{query}" if query else base
+
+    async def verify_storage_configuration(self) -> dict[str, bool]:
+        """Fail closed unless bucket versioning AND S3 Object Lock are enabled."""
+        empty_sha = hashlib.sha256(b"").hexdigest()
+        async with self._client() as client:
+            v_url = self._bucket_url("versioning")
+            v_resp = await client.get(
+                v_url,
+                headers=_sign_s3_v4("GET", v_url, access_key=self.access_key, secret_key=self.secret_key, region=self.region, payload_sha256=empty_sha),
+            )
+            v_resp.raise_for_status()
+            versioning_ok = "<Status>Enabled</Status>" in v_resp.text
+
+            l_url = self._bucket_url("object-lock")
+            l_resp = await client.get(
+                l_url,
+                headers=_sign_s3_v4("GET", l_url, access_key=self.access_key, secret_key=self.secret_key, region=self.region, payload_sha256=empty_sha),
+            )
+            l_resp.raise_for_status()
+            lock_ok = "<ObjectLockEnabled>Enabled</ObjectLockEnabled>" in l_resp.text
+
+        if not (versioning_ok and lock_ok):
+            raise RuntimeError(
+                f"S3 bucket '{self.bucket}' fails security gate: versioning={versioning_ok}, object_lock={lock_ok}"
+            )
+        return {"versioning_enabled": True, "object_lock_enabled": True}
+
+    async def _multipart_upload_stream(
+        self,
+        key: str,
+        chunks: AsyncIterator[bytes],
+        *,
+        max_bytes: int,
+        extra_init_headers: dict[str, str],
+    ) -> tuple[str, int, str]:
+        """Stream chunks via S3 Multipart Upload keeping RAM bounded to ~part_size_bytes. Returns (sha256, size, version_id)."""
+        empty_sha = hashlib.sha256(b"").hexdigest()
+        init_url = self._object_url(key, "uploads")
+        async with self._client() as client:
+            init_resp = await client.post(
+                init_url,
+                headers=_sign_s3_v4(
+                    "POST",
+                    init_url,
+                    access_key=self.access_key,
+                    secret_key=self.secret_key,
+                    region=self.region,
+                    payload_sha256=empty_sha,
+                    extra_headers=extra_init_headers,
+                ),
+            )
+            init_resp.raise_for_status()
+            root = ET.fromstring(init_resp.text)
+            upload_id = next((e.text for e in root.iter() if e.tag.endswith("UploadId") and e.text), None)
+            if not upload_id:
+                raise RuntimeError("S3 CreateMultipartUpload did not return UploadId")
+
+            full_hasher = hashlib.sha256()
+            total_bytes = 0
+            part_buf = bytearray()
+            part_num = 1
+            etags: list[tuple[int, str]] = []
+
+            async def _flush_part(data: bytes) -> None:
+                nonlocal part_num
+                p_url = self._object_url(key, f"partNumber={part_num}&uploadId={quote(upload_id, safe='')}")
+                p_sha = hashlib.sha256(data).hexdigest()
+                p_resp = await client.put(
+                    p_url,
+                    content=data,
+                    headers=_sign_s3_v4(
+                        "PUT",
+                        p_url,
+                        access_key=self.access_key,
+                        secret_key=self.secret_key,
+                        region=self.region,
+                        payload_sha256=p_sha,
+                    ),
+                )
+                p_resp.raise_for_status()
+                etags.append((part_num, p_resp.headers.get("etag", f'"part-{part_num}"')))
+                part_num += 1
+
+            try:
+                async for chunk in chunks:
+                    if not chunk:
+                        continue
+                    total_bytes += len(chunk)
+                    if total_bytes > max_bytes:
+                        raise ValueError(f"Upload exceeds maximum allowed bytes ({max_bytes})")
+                    full_hasher.update(chunk)
+                    part_buf.extend(chunk)
+                    while len(part_buf) >= self.part_size_bytes:
+                        await _flush_part(bytes(part_buf[: self.part_size_bytes]))
+                        del part_buf[: self.part_size_bytes]
+                if part_buf or part_num == 1:
+                    await _flush_part(bytes(part_buf))
+
+                xml_parts = "".join(f"<Part><PartNumber>{n}</PartNumber><ETag>{et}</ETag></Part>" for n, et in etags)
+                complete_body = f"<CompleteMultipartUpload>{xml_parts}</CompleteMultipartUpload>".encode("utf-8")
+                c_url = self._object_url(key, f"uploadId={quote(upload_id, safe='')}")
+                c_resp = await client.post(
+                    c_url,
+                    content=complete_body,
+                    headers=_sign_s3_v4(
+                        "POST",
+                        c_url,
+                        access_key=self.access_key,
+                        secret_key=self.secret_key,
+                        region=self.region,
+                        payload_sha256=hashlib.sha256(complete_body).hexdigest(),
+                        extra_headers={"content-type": "application/xml"},
+                    ),
+                )
+                c_resp.raise_for_status()
+                version_id = c_resp.headers.get("x-amz-version-id", "")
+                return full_hasher.hexdigest(), total_bytes, version_id
+            except Exception:
+                # Abort incomplete multipart upload so orphaned parts never linger
+                abort_url = self._object_url(key, f"uploadId={quote(upload_id, safe='')}")
+                await client.delete(
+                    abort_url,
+                    headers=_sign_s3_v4(
+                        "DELETE",
+                        abort_url,
+                        access_key=self.access_key,
+                        secret_key=self.secret_key,
+                        region=self.region,
+                        payload_sha256=empty_sha,
+                    ),
+                )
+                raise
 
     async def stage_stream(
         self,
@@ -408,31 +558,13 @@ class S3ObjectLockVault:
                 f"{_safe_segment(session_id)}.part",
             ]
         )
-        buf = bytearray()
-        hasher = hashlib.sha256()
-        async for chunk in chunks:
-            if not chunk:
-                continue
-            if len(buf) + len(chunk) > max_bytes:
-                raise ValueError(f"Upload exceeds maximum allowed bytes ({max_bytes})")
-            buf.extend(chunk)
-            hasher.update(chunk)
-
-        digest = hasher.hexdigest()
-        url = self._object_url(key)
-        headers = _sign_s3_v4(
-            "PUT",
-            url,
-            access_key=self.access_key,
-            secret_key=self.secret_key,
-            region=self.region,
-            payload_sha256=digest,
-            extra_headers={"x-amz-server-side-encryption": "AES256"},
+        digest, total, _ = await self._multipart_upload_stream(
+            key,
+            chunks,
+            max_bytes=max_bytes,
+            extra_init_headers={"x-amz-server-side-encryption": "AES256"},
         )
-        async with self._client() as client:
-            resp = await client.put(url, content=bytes(buf), headers=headers)
-            resp.raise_for_status()
-        return StagedObject(quarantine_key=key, size_bytes=len(buf), sha256=digest)
+        return StagedObject(quarantine_key=key, size_bytes=total, sha256=digest)
 
     async def verify_and_lock(
         self,
@@ -445,17 +577,6 @@ class S3ObjectLockVault:
     ) -> LockedObject:
         q_url = self._object_url(quarantine_key)
         empty_sha = hashlib.sha256(b"").hexdigest()
-        get_headers = _sign_s3_v4(
-            "GET", q_url, access_key=self.access_key, secret_key=self.secret_key, region=self.region, payload_sha256=empty_sha
-        )
-        async with self._client() as client:
-            q_resp = await client.get(q_url, headers=get_headers)
-            if q_resp.status_code == 404:
-                raise FileNotFoundError(f"Quarantined S3 object not found: {quarantine_key}")
-            q_resp.raise_for_status()
-            data = q_resp.content
-
-        sha = hashlib.sha256(data).hexdigest()
         ru = retain_until if retain_until.tzinfo else retain_until.replace(tzinfo=timezone.utc)
         obj_key = "/".join(
             [
@@ -466,42 +587,62 @@ class S3ObjectLockVault:
                 f"{uuid.uuid4()}.bin",
             ]
         )
-        v_url = self._object_url(obj_key)
+
+        async def _stream_quarantine() -> AsyncIterator[bytes]:
+            async with self._client() as client:
+                async with client.stream(
+                    "GET",
+                    q_url,
+                    headers=_sign_s3_v4(
+                        "GET", q_url, access_key=self.access_key, secret_key=self.secret_key, region=self.region, payload_sha256=empty_sha
+                    ),
+                ) as resp:
+                    if resp.status_code == 404:
+                        raise FileNotFoundError(f"Quarantined S3 object not found: {quarantine_key}")
+                    resp.raise_for_status()
+                    async for chunk in resp.aiter_bytes(CHUNK_SIZE):
+                        yield chunk
+
         extra = {
             "x-amz-server-side-encryption": "AES256",
             "x-amz-object-lock-mode": "COMPLIANCE",
             "x-amz-object-lock-retain-until-date": ru.strftime("%Y-%m-%dT%H:%M:%SZ"),
             "x-amz-object-lock-legal-hold": "ON" if legal_hold else "OFF",
         }
-        put_headers = _sign_s3_v4(
-            "PUT", v_url, access_key=self.access_key, secret_key=self.secret_key, region=self.region, payload_sha256=sha, extra_headers=extra
+        sha, total, version_id = await self._multipart_upload_stream(
+            obj_key,
+            _stream_quarantine(),
+            max_bytes=100 * 1024 * 1024 * 1024,  # 100 GiB safety ceiling
+            extra_init_headers=extra,
         )
-        async with self._client() as client:
-            put_resp = await client.put(v_url, content=data, headers=put_headers)
-            put_resp.raise_for_status()
-            version_id = put_resp.headers.get("x-amz-version-id")
-            if not version_id:
-                raise RuntimeError("S3 bucket did not return x-amz-version-id; bucket versioning/Object Lock required")
+        if not version_id:
+            raise RuntimeError("S3 bucket did not return x-amz-version-id; bucket versioning/Object Lock required")
 
         await self.delete_quarantine(quarantine_key)
         return LockedObject(
             object_key=obj_key,
             object_version=version_id,
-            size_bytes=len(data),
+            size_bytes=total,
             sha256=sha,
             retain_until=ru,
         )
 
     async def compute_vault_digest(self, object_key: str, object_version: str) -> tuple[str, int]:
+        """Stream versioned S3 object in 64 KiB chunks to compute SHA-256 without buffering in RAM."""
         url = self._object_url(object_key, query=f"versionId={quote(object_version, safe='')}")
         empty_sha = hashlib.sha256(b"").hexdigest()
         headers = _sign_s3_v4(
             "GET", url, access_key=self.access_key, secret_key=self.secret_key, region=self.region, payload_sha256=empty_sha
         )
+        hasher = hashlib.sha256()
+        total = 0
         async with self._client() as client:
-            resp = await client.get(url, headers=headers)
-            resp.raise_for_status()
-            return hashlib.sha256(resp.content).hexdigest(), len(resp.content)
+            async with client.stream("GET", url, headers=headers) as resp:
+                resp.raise_for_status()
+                async for chunk in resp.aiter_bytes(CHUNK_SIZE):
+                    hasher.update(chunk)
+                    total += len(chunk)
+        return hasher.hexdigest(), total
 
     async def read_slice(self, object_key: str, object_version: str, offset: int, length: int) -> tuple[bytes, int]:
         url = self._object_url(object_key, query=f"versionId={quote(object_version, safe='')}")
@@ -521,6 +662,22 @@ class S3ObjectLockVault:
             content_range = resp.headers.get("content-range", "")
             total = int(content_range.split("/")[-1]) if "/" in content_range else len(resp.content)
             return resp.content, total
+
+    async def set_legal_hold(self, object_key: str, object_version: str, enabled: bool) -> None:
+        url = self._object_url(object_key, query=f"legal-hold&versionId={quote(object_version, safe='')}")
+        body = f'<LegalHold xmlns="http://s3.amazonaws.com/doc/2006-03-01/"><Status>{"ON" if enabled else "OFF"}</Status></LegalHold>'.encode("utf-8")
+        headers = _sign_s3_v4(
+            "PUT",
+            url,
+            access_key=self.access_key,
+            secret_key=self.secret_key,
+            region=self.region,
+            payload_sha256=hashlib.sha256(body).hexdigest(),
+            extra_headers={"content-type": "application/xml"},
+        )
+        async with self._client() as client:
+            resp = await client.put(url, content=body, headers=headers)
+            resp.raise_for_status()
 
     async def delete_quarantine(self, quarantine_key: str) -> None:
         url = self._object_url(quarantine_key)
