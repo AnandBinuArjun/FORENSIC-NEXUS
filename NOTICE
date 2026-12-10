@@ -1,0 +1,11 @@
+ForensicNexus
+Copyright 2026 ForensicNexus Contributors
+
+This product includes software developed by the ForensicNexus project
+(https://github.com/AnandBinuArjun/FORENSIC-NEXUS).
+
+Third-party runtime dependencies, S3-compatible object storage providers,
+and external forensic engine integrations (invoked via isolated subprocess
+boundaries) are licensed under their respective open-source licences.
+See THIRD_PARTY_NOTICES.md and docs/DEPENDENCY_LICENCE_MATRIX.md for full
+attribution, licence terms, and copyleft CLI isolation boundaries.

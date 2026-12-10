@@ -30,7 +30,7 @@
   <img src="https://img.shields.io/badge/FastAPI-0.165.0-14B8A6?style=flat-square&logo=fastapi&logoColor=white" alt="FastAPI 0.165.0" />
   <img src="https://img.shields.io/badge/Next.js-16.5.1-080C14?style=flat-square&logo=next.js&logoColor=white" alt="Next.js 16.5.1" />
   <img src="https://img.shields.io/badge/PostgreSQL-16%20FORCE%20RLS-1E40AF?style=flat-square&logo=postgresql&logoColor=white" alt="PostgreSQL 16 FORCE RLS" />
-  <img src="https://img.shields.io/badge/Licence-Apache--2.0%20Proposed-0F766E?style=flat-square" alt="Proposed Apache-2.0 Licence (Pending Approval)" />
+  <a href="LICENSE"><img src="https://img.shields.io/badge/Licence-Apache--2.0-0F766E?style=flat-square" alt="Apache-2.0 Licence" /></a>
 </p>
 
 </div>
@@ -257,4 +257,4 @@ Please do **not** report security vulnerabilities through public GitHub issues. 
 
 ## Licence & Third-Party Notices
 
-Original ForensicNexus source code is proposed under the **Apache License 2.0** (maintainer approval required prior to adding a root `LICENSE` file). Third-party runtime dependencies and isolated forensic engine licences (including GPL/AGPL CLI isolation boundaries) are documented in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) and [docs/DEPENDENCY_LICENCE_MATRIX.md](docs/DEPENDENCY_LICENCE_MATRIX.md).
+Original ForensicNexus source code is licensed under the **[Apache License 2.0](LICENSE)** (see [NOTICE](NOTICE)). Third-party runtime dependencies and isolated forensic engine licences (including GPL/AGPL CLI isolation boundaries) are documented in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) and [docs/DEPENDENCY_LICENCE_MATRIX.md](docs/DEPENDENCY_LICENCE_MATRIX.md).

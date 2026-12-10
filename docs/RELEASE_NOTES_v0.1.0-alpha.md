@@ -1,8 +1,8 @@
-# Release Notes — ForensicNexus `v0.1.0-alpha` (Draft Candidate)
+# Release Notes — ForensicNexus `v0.1.0-alpha`
 
-**Status:** Draft Release Candidate — **Do NOT publish or claim production readiness until maintainer approves the root Apache-2.0 `LICENSE` and remaining alpha/human gates.**
+**Status:** Alpha Pre-Release (`v0.1.0-alpha`, licensed under [Apache-2.0](../LICENSE)) — **Not Production-Ready.** Suitable for authorised laboratory testing, evaluation, and contributor review only; independent human security, legal/DPO, and DFIR investigator UAT gates remain pending.
 
-## Highlights Verified in CI (`2ce7ce5`) & Local Suite (`30 passed, 2 skipped`)
+## Highlights Verified in CI (`eaf87a8`) & Local Suite (`30 passed, 2 skipped`)
 - **Multi-Tenant Security & PostgreSQL 16 `FORCE RLS`:** Verified live in GitHub Actions CI (`backend-tests`) with 10 adversarial checks (non-superuser/`nobypassrls` `app_runtime`, `SET ROLE` escalation block, unscoped pool fail-closed, cross-case & cross-tenant isolation, append-only `UPDATE`/`DELETE` triggers, finding separation `CHECK`, rollback, duplicate custody seq, cross-case composite FK, worker boundaries).
 - **S3 Object Lock Evidence Storage:** Verified live on Apache-2.0 **RustFS (`rustfs/rustfs:1.0.7-glibc`)** in CI (`object-lock-validation`), confirming `COMPLIANCE` retention, versioning, multipart streaming, SHA-256 verification, and storage-enforced **`403 Forbidden`** on deletion attempts.
 - **Isolated `--network=none` Forensic Sandbox:** Verified live in CI (`forensics-sandbox-validation`) blocking outbound network & rootfs writes, running **3x deterministic YARA** and **3x deterministic Sleuth Kit (`fls`)** on a FAT12 reference image, plus `sandbox_entrypoint.py` SHA-256 enforcement.
@@ -13,6 +13,6 @@
 
 ## Explicit Alpha Limitations (Must Disclose)
 1. **Not Production-Ready / No Accreditation Claimed:** Requires independent security architecture review, DPO/GDPR retention review, and DFIR investigator UAT.
-2. **Root `LICENSE` Pending:** Proposed Apache-2.0; awaiting maintainer approval before committing root `LICENSE` and `NOTICE`.
+2. **Licence:** Licensed under [Apache License 2.0](../LICENSE) with [NOTICE](../NOTICE) and [THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md).
 3. **Storage Provider Scope:** Live Object Lock tested on RustFS `1.0.7-glibc`; AWS S3 and MinIO live compatibility remain unverified in CI.
 4. **Pending External Lab Validations:** Full multi-container Linux production deployment, live Ollama model inference, NIST CFReDS / Digital Corpora disk & memory case studies, and Playwright UI screenshots remain pending a dedicated Linux lab host.
