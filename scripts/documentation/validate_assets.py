@@ -10,6 +10,7 @@ Validate ForensicNexus documentation integrity:
 
 from __future__ import annotations
 
+import hashlib
 import json
 import re
 import sys
@@ -77,14 +78,55 @@ def validate_openapi_and_mkdocs() -> list[str]:
     return errs
 
 
+def validate_screenshot_manifest_and_citation() -> list[str]:
+    errs: list[str] = []
+    shots_dir = ROOT / "docs" / "assets" / "screenshots"
+    manifest_path = shots_dir / "manifest.json"
+    if not manifest_path.exists():
+        errs.append("Missing docs/assets/screenshots/manifest.json")
+    else:
+        try:
+            manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+            shots = manifest.get("screenshots", [])
+            if not shots:
+                errs.append("docs/assets/screenshots/manifest.json lists zero screenshots")
+            for entry in shots:
+                fname = entry.get("file", "")
+                expected_sha = entry.get("sha256", "")
+                fpath = shots_dir / fname
+                if not fpath.is_file():
+                    errs.append(f"Screenshot listed in manifest missing: {fname}")
+                else:
+                    actual_sha = hashlib.sha256(fpath.read_bytes()).hexdigest()
+                    if actual_sha != expected_sha:
+                        errs.append(f"Screenshot SHA-256 mismatch for {fname}: expected {expected_sha}, got {actual_sha}")
+        except Exception as exc:
+            errs.append(f"Invalid screenshot manifest.json: {exc}")
+
+    cff_path = ROOT / "CITATION.cff"
+    if not cff_path.exists():
+        errs.append("Missing CITATION.cff")
+    else:
+        cff_text = cff_path.read_text(encoding="utf-8")
+        for req in ("cff-version:", "title:", "Anand Binu", "license: Apache-2.0", "repository-code:"):
+            if req not in cff_text:
+                errs.append(f"CITATION.cff missing required field/value: {req}")
+    return errs
+
+
 def main() -> int:
-    errors = validate_markdown_links() + validate_mermaid_files() + validate_openapi_and_mkdocs()
+    errors = (
+        validate_markdown_links()
+        + validate_mermaid_files()
+        + validate_openapi_and_mkdocs()
+        + validate_screenshot_manifest_and_citation()
+    )
     if errors:
         print("DOCUMENTATION VALIDATION FAILED:", file=sys.stderr)
         for e in errors:
             print(f"  - {e}", file=sys.stderr)
         return 1
-    print("DOCUMENTATION VALIDATION PASSED: 0 broken internal links/images, valid Mermaid diagrams, valid OpenAPI 3.1 & mkdocs.yml.")
+    print("DOCUMENTATION VALIDATION PASSED: 0 broken internal links/images, valid Mermaid diagrams, valid OpenAPI 3.1, mkdocs.yml, CITATION.cff & verified screenshot SHA-256 manifest.")
     return 0
 
 

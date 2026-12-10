@@ -1,33 +1,41 @@
 # Application Screenshot Gallery
 
 **Creator &amp; Lead Developer:** Anand Binu Arjun ([abarjun.online](https://abarjun.online))  
-**Integrity Policy:** ForensicNexus never fabricates screenshots. Every image below is captured from the live running Next.js `16.5.1` application with zero credentials, personal data, or confidential evidence.
+**Integrity Policy:** ForensicNexus never fabricates screenshots. Every image below is a genuine `1920 × 1080` capture from the live running Next.js `16.5.1` + FastAPI application seeded with authorised synthetic laboratory cases (`LAB-2026-001` &amp; `LAB-2026-002`). SHA-256 hashes are automatically validated on every commit by `scripts/documentation/validate_assets.py` against `docs/assets/screenshots/manifest.json`.
 
-## 01 — OIDC Authentication Portal &amp; Case Creation Workspace
+## 01 — OIDC Authentication Portal &amp; Case Creation
+![ForensicNexus OIDC Authentication Portal](assets/screenshots/01-login.png)
 
-![ForensicNexus OIDC Authentication Portal and Case Creation Workspace](assets/screenshots/01-login.png)
+## 02 — Authenticated Case Dashboard
+![ForensicNexus Authenticated Case Dashboard](assets/screenshots/02-dashboard.png)
 
-- **Route:** `/`
-- **Viewport:** `1920 × 1080`
-- **Git Commit:** `35ec1cb` (`v0.1.0-alpha`)
-- **Capture Method:** Headless Microsoft Edge (`--headless=new`) against live Next.js `16.5.1` production build
-- **SHA-256:** `f98e196532c259ff149532bae3f75e82bec79b99f40069d9e9d49b78a2e163ea`
+## 03 — Evidence Vault, Hex/ASCII Explorer &amp; Chain-of-Custody Ledger
+![ForensicNexus Evidence Vault, Hex Explorer, and Chain of Custody](assets/screenshots/03-case-workspace.png)
 
-## CI Playwright Screenshot Artifacts (`e2e-playwright`)
+## 04 — Allowlisted Forensic Analysis Jobs Console
+![ForensicNexus Forensic Analysis Jobs Console](assets/screenshots/04-jobs-runs.png)
 
-Authenticated workspace captures (`02-dashboard.png`, `03-case-workspace.png`) are automatically generated and verified with zero uncaught page errors by the `e2e-playwright` GitHub Actions job ([Run 48462462748](https://github.com/AnandBinuArjun/FORENSIC-NEXUS/actions/runs/48462462748), artifact `playwright-screenshots`). Full metadata is maintained in `docs/assets/screenshots/manifest.json`.
+## 05 — Interactive Investigation Timeline (UTC / Original Toggle)
+![ForensicNexus Interactive Investigation Timeline](assets/screenshots/05-investigation-timeline.png)
 
-## Screenshot Capture Status Catalogue
+## 06 — Cited Findings, Peer Review &amp; Signed Forensic Reports
+![ForensicNexus Findings and Signed Reports](assets/screenshots/06-findings-reports.png)
 
-| # | Screen | Route / Tab | Status | Provenance |
-|---:|---|---|---|---|
-| 1 | OIDC Authentication Portal &amp; Case Creation | `/` | **Captured &amp; Committed** | `docs/assets/screenshots/01-login.png` |
-| 2 | Authenticated Case Dashboard | `/` | **Captured in CI Artifact** | Run `48462462748` (`02-dashboard.png`) |
-| 3 | Investigation Case Workspace | `/cases/{id}` | **Captured in CI Artifact** | Run `48462462748` (`03-case-workspace.png`) |
-| 4–10 | Evidence Ingest, Explorer/Hex, Custody, Runs, Timeline, Findings, Graph, AI Tabs | `/cases/{id}` (tabs) | **Consolidated in Case Workspace** | Automated Playwright expansion queued |
-| 11–22 | Dedicated Disk, Memory, Threat Intel, Admin Views | Planned / Consolidated | **Planned** | Recorded in `docs/audits/DOCUMENTATION_AUDIT.md` |
+## 07 — Entity Relationship Graph (Accessible Provenance Table)
+![ForensicNexus Entity Relationship Graph](assets/screenshots/07-entity-graph.png)
+
+## 08 — Local-First AI Investigation Assistant &amp; Redaction Panel
+![ForensicNexus Local-First AI Drafting Panel](assets/screenshots/08-ai-assistant.png)
+
+## Unimplemented / Blocked Views (Not Fabricated)
+- **Memory Forensics Workspace:** Pending Volatility 3 (`vol`) + OS symbol tables and an authorised reference memory dump (Case 03 remains `Blocked`).
+- **Dedicated Admin / Audit Views:** Consolidated into API/PostgreSQL append-only audit logs and planned for post-alpha UI milestones.
 
 ## Reproduction
 ```bash
+# Headless Microsoft Edge CDP (Windows)
+python scripts/documentation/capture_edge_cdp_screenshots.py
+
+# Playwright Chromium E2E (Linux / CI)
 python scripts/documentation/capture_screenshots.py --start-dev-api --base-url http://127.0.0.1:3000 --api-url http://127.0.0.1:8000
 ```

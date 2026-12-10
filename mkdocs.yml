@@ -85,6 +85,7 @@ nav:
       - Case 04 Network Forensics: case-studies/CASE_04_NETWORK_FORENSICS.md
       - Case 05 Cloud Forensics: case-studies/CASE_05_CLOUD_FORENSICS.md
   - Audits:
+      - Final Showcase Validation: audits/FINAL_SHOWCASE_VALIDATION.md
       - Final Documentation Review: audits/FINAL_DOCUMENTATION_REVIEW.md
       - Phase 6 Implementation Report: audits/PHASE_6_IMPLEMENTATION_REPORT.md
       - Phase 5 Implementation Report: audits/PHASE_5_IMPLEMENTATION_REPORT.md
