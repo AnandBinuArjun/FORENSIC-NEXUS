@@ -72,20 +72,20 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install -r services/api/requirements.txt
-      - name: Start MinIO Object Lock container & provision locked bucket
+      - name: Start S3 Object Lock container (RustFS Apache-2.0) & provision locked bucket
         run: |
-          docker volume create fn_minio_ci_vol
-          docker run -d --name fn_minio_ci -p 127.0.0.1:9000:9000 \
-            -v fn_minio_ci_vol:/data \
-            -e MINIO_ROOT_USER=fn_minio_admin -e MINIO_ROOT_PASSWORD=fn_minio_ci_secret \
-            minio/minio:RELEASE.2024-11-07T00-52-20Z server /data
+          docker volume create fn_s3_ci_vol
+          docker run -d --name fn_s3_ci -p 127.0.0.1:9000:9000 \
+            -v fn_s3_ci_vol:/data \
+            -e RUSTFS_ACCESS_KEY=fn_minio_admin -e RUSTFS_SECRET_KEY=fn_minio_ci_secret \
+            rustfs/rustfs:1.0.7-glibc /data
           for i in $(seq 1 20); do
-            if curl -sf http://127.0.0.1:9000/minio/health/live; then
+            if curl -sf http://127.0.0.1:9000/health; then
               break
             fi
             sleep 1
           done
-          docker logs fn_minio_ci || true
+          docker logs fn_s3_ci || true
           python tools/provision_s3_object_lock.py
       - name: Execute live MinIO Object Lock compliance & 403 deletion-block test
         env:
