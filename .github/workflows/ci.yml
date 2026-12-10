@@ -77,14 +77,20 @@ jobs:
           docker run -d --name fn_minio_ci -p 127.0.0.1:9000:9000 \
             -e MINIO_ROOT_USER=fn_minio_admin -e MINIO_ROOT_PASSWORD=fn_minio_ci_secret \
             minio/minio:RELEASE.2024-11-07T00-52-20Z server /data
-          sleep 4
-          docker run --rm --network=host \
-            -e S3_ENDPOINT=http://127.0.0.1:9000 \
-            -e S3_ADMIN_USER=fn_minio_admin \
-            -e S3_ADMIN_PASSWORD=fn_minio_ci_secret \
-            -v "$(pwd)/infra/scripts/bootstrap_object_lock.sh:/bootstrap.sh:ro" \
-            --entrypoint /bin/sh \
-            minio/mc:RELEASE.2024-11-05T11-29-45Z /bootstrap.sh
+          for i in $(seq 1 15); do
+            curl -sf http://127.0.0.1:9000/minio/health/live && break
+            sleep 1
+          done
+          python -c "
+          import sys, hashlib, httpx
+          sys.path.insert(0, 'services/api')
+          from app.vault import _sign_s3_v4
+          url = 'http://127.0.0.1:9000/forensicnexus-evidence'
+          hdrs = _sign_s3_v4('PUT', url, access_key='fn_minio_admin', secret_key='fn_minio_ci_secret', payload_sha256=hashlib.sha256(b'').hexdigest(), extra_headers={'x-amz-bucket-object-lock-enabled': 'true'})
+          r = httpx.put(url, headers=hdrs, timeout=15.0)
+          print('Bucket create status:', r.status_code, r.text)
+          assert r.status_code in (200, 204, 409)
+          "
       - name: Execute live MinIO Object Lock compliance & 403 deletion-block test
         env:
           MINIO_TEST_ENDPOINT: http://127.0.0.1:9000
