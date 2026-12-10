@@ -1,0 +1,17 @@
+{
+  "app_version": "0.1.0-alpha",
+  "git_commit": "35ec1cb",
+  "ci_playwright_run_id": "48462462748",
+  "screenshots": [
+    {
+      "file": "01-login.png",
+      "route": "/",
+      "viewport": "1920x1080",
+      "capture_method": "Microsoft Edge Headless (--headless=new) against live Next.js 16.5.1 production build",
+      "dataset": "unauthenticated-portal-view",
+      "sha256": "f98e196532c259ff149532bae3f75e82bec79b99f40069d9e9d49b78a2e163ea",
+      "captured_at": "2026-12-10T03:15:10Z"
+    }
+  ],
+  "ci_artifact_note": "Authenticated dashboard (02-dashboard.png) and case workspace (03-case-workspace.png) are captured automatically by the e2e-playwright GitHub Actions job (run 48462462748, artifact playwright-screenshots)."
+}

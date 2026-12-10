@@ -1,6 +1,13 @@
 {
   "name": "forensicnexus-web",
-  "version": "0.1.0",
+  "version": "0.1.0-alpha",
+  "license": "Apache-2.0",
+  "author": "Anand Binu Arjun <anandbinuarjun@zohomail.eu> (https://abarjun.online)",
+  "homepage": "https://abarjun.online",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/AnandBinuArjun/FORENSIC-NEXUS.git"
+  },
   "private": true,
   "scripts": {
     "dev": "next dev",

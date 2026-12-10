@@ -1,0 +1,24 @@
+cff-version: 1.2.0
+message: "If you use ForensicNexus in research, incident response labs, or digital forensics engineering, please cite it using the metadata below."
+title: "ForensicNexus"
+abstract: "Open-source, evidence-first Digital Forensics and Incident Response (DFIR) platform for cryptographic evidence preservation, PostgreSQL FORCE RLS multi-tenant isolation, reproducible forensic analysis, investigation timelines, local-first AI governance, and independently verifiable reporting."
+type: software
+version: "0.1.0-alpha"
+date-released: "2026-12-10"
+license: Apache-2.0
+repository-code: "https://github.com/AnandBinuArjun/FORENSIC-NEXUS"
+url: "https://abarjun.online"
+authors:
+  - family-names: "Arjun"
+    given-names: "Anand Binu"
+    email: "anandbinuarjun@zohomail.eu"
+    website: "https://abarjun.online"
+keywords:
+  - digital-forensics
+  - dfir
+  - incident-response
+  - chain-of-custody
+  - evidence-preservation
+  - cybersecurity
+  - forensic-reporting
+  - ai-governance

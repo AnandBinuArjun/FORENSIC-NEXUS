@@ -2,8 +2,17 @@
   "openapi": "3.1.0",
   "info": {
     "title": "ForensicNexus API",
-    "version": "1.0.0",
-    "description": "Typed API contract for ForensicNexus DFIR platform. Enforces OIDC bearer auth, membership-aware case isolation (404 on non-member), Idempotency-Key on mutations, and RFC 9457 Problem Details errors."
+    "version": "0.1.0-alpha",
+    "description": "Typed API contract for ForensicNexus DFIR platform. Enforces OIDC bearer auth, membership-aware case isolation (404 on non-member), Idempotency-Key on mutations, and RFC 9457 Problem Details errors.",
+    "contact": {
+      "name": "Anand Binu Arjun",
+      "url": "https://abarjun.online",
+      "email": "anandbinuarjun@zohomail.eu"
+    },
+    "license": {
+      "name": "Apache License 2.0",
+      "url": "https://www.apache.org/licenses/LICENSE-2.0"
+    }
   },
   "servers": [
     {

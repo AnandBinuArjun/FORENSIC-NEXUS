@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 640" width="1280" height="640" role="img" aria-label="ForensicNexus Social Preview — Evidence-First Open-Source DFIR Platform">
+  <defs>
+    <linearGradient id="spBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#080C14" />
+      <stop offset="60%" stop-color="#0F172A" />
+      <stop offset="100%" stop-color="#111827" />
+    </linearGradient>
+    <linearGradient id="spAccent" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#22D3EE" />
+      <stop offset="50%" stop-color="#2563EB" />
+      <stop offset="100%" stop-color="#14B8A6" />
+    </linearGradient>
+  </defs>
+  <rect width="1280" height="640" fill="url(#spBg)" />
+  <rect x="24" y="24" width="1232" height="592" rx="20" fill="none" stroke="#1E293B" stroke-width="2" />
+  <g transform="translate(100, 180) scale(1.4)">
+    <polygon points="74,4 142,42 142,122 74,160 6,122 6,42" fill="#0B1220" stroke="url(#spAccent)" stroke-width="3.5" />
+    <polygon points="74,22 126,51 126,113 74,142 22,113 22,51" fill="none" stroke="#22D3EE" stroke-width="1.2" opacity="0.45" />
+    <line x1="48" y1="68" x2="74" y2="82" stroke="#22D3EE" stroke-width="2.5" />
+    <line x1="74" y1="82" x2="100" y2="68" stroke="#14B8A6" stroke-width="2.5" />
+    <line x1="74" y1="82" x2="74" y2="112" stroke="#2563EB" stroke-width="2.5" />
+    <circle cx="48" cy="68" r="6" fill="#22D3EE" />
+    <circle cx="100" cy="68" r="6" fill="#14B8A6" />
+    <circle cx="74" cy="82" r="7.5" fill="#F8FAFC" stroke="#2563EB" stroke-width="2.5" />
+    <circle cx="74" cy="112" r="6" fill="#8B5CF6" />
+  </g>
+  <text x="360" y="240" fill="#F8FAFC" font-family="ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif" font-size="72" font-weight="700">ForensicNexus</text>
+  <rect x="360" y="264" width="540" height="4" rx="2" fill="url(#spAccent)" />
+  <text x="360" y="318" fill="#22D3EE" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="26" font-weight="600">Acquire. Preserve. Analyse. Reconstruct. Prove.</text>
+  <text x="360" y="368" fill="#CBD5E1" font-family="ui-sans-serif, system-ui, sans-serif" font-size="22">Evidence Before Intelligence. Verification Before Conclusion.</text>
+  <text x="360" y="438" fill="#94A3B8" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="18">Apache-2.0  |  PostgreSQL 16 FORCE RLS  |  S3 Object Lock  |  Ed25519 Custody</text>
+  <text x="360" y="540" fill="#64748B" font-family="ui-sans-serif, system-ui, sans-serif" font-size="18">Created by Anand Binu Arjun  •  abarjun.online  •  github.com/AnandBinuArjun/FORENSIC-NEXUS</text>
+</svg>

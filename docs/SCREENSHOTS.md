@@ -1,27 +1,33 @@
 # Application Screenshot Gallery
 
-> [!IMPORTANT]
-> **Screenshot Integrity Policy:** ForensicNexus never fabricates screenshots. All screenshots must be captured from a live authorised demonstration instance using `scripts/documentation/capture_screenshots.py` at `1920 x 1080` viewport with zero personal data, credentials, or confidential evidence. Because Playwright and Docker are not installed on the current Windows build host, live captures are queued in the documentation backlog below.
+**Creator &amp; Lead Developer:** Anand Binu Arjun ([abarjun.online](https://abarjun.online))  
+**Integrity Policy:** ForensicNexus never fabricates screenshots. Every image below is captured from the live running Next.js `16.5.1` application with zero credentials, personal data, or confidential evidence.
 
-## Screenshot Catalogue & Capture Status
+## 01 — OIDC Authentication Portal &amp; Case Creation Workspace
 
-| # | Screen | Route / Tab | Status | Target File |
-|---|---|---|---|---|
-| 1 | Authentication Portal & Case List | `/` | **Pending Playwright Host** | `docs/assets/screenshots/01_cases_auth.png` |
-| 2 | Case Overview & Workspace Header | `/cases/{id}` | **Pending Playwright Host** | `docs/assets/screenshots/02_case_overview.png` |
-| 3 | Evidence Ingest Wizard | `/cases/{id}` (Evidence tab) | **Pending Playwright Host** | `docs/assets/screenshots/03_evidence_ingest.png` |
-| 4 | Evidence Vault & Read-Only Hex/ASCII Explorer | `/cases/{id}` (Evidence tab) | **Pending Playwright Host** | `docs/assets/screenshots/04_evidence_explorer.png` |
-| 5 | Chain-of-Custody Ledger & Manifest Export | `/cases/{id}` (Evidence tab) | **Pending Playwright Host** | `docs/assets/screenshots/05_custody_ledger.png` |
-| 6 | Jobs & Allowlisted Forensic Runs Console | `/cases/{id}` (Runs tab) | **Pending Playwright Host** | `docs/assets/screenshots/06_jobs_runs.png` |
-| 7 | Interactive Timeline (UTC / Original Toggle) | `/cases/{id}` (Timeline tab) | **Pending Playwright Host** | `docs/assets/screenshots/07_timeline.png` |
-| 8 | Cited Findings & Signed Report Builder | `/cases/{id}` (Findings tab) | **Pending Playwright Host** | `docs/assets/screenshots/08_findings_reports.png` |
-| 9 | Entity Graph (Accessible Provenance Table) | `/cases/{id}` (Graph tab) | **Pending Playwright Host** | `docs/assets/screenshots/09_entity_graph.png` |
-| 10 | Local-First AI Drafting & Redaction Panel | `/cases/{id}` (AI tab) | **Pending Playwright Host** | `docs/assets/screenshots/10_local_ai_panel.png` |
-| 11–22 | Dedicated Disk, Memory, Threat Intel, Admin, Audit Log Screens | Planned dedicated views | **Planned / Consolidated in Case Tabs** | Recorded in `docs/audits/DOCUMENTATION_AUDIT.md` |
+![ForensicNexus OIDC Authentication Portal and Case Creation Workspace](assets/screenshots/01-login.png)
 
-## How to Capture Genuine Screenshots
-On a host with Python 3.12+, Node 22+, and Playwright (`pip install playwright && playwright install chromium`):
+- **Route:** `/`
+- **Viewport:** `1920 × 1080`
+- **Git Commit:** `35ec1cb` (`v0.1.0-alpha`)
+- **Capture Method:** Headless Microsoft Edge (`--headless=new`) against live Next.js `16.5.1` production build
+- **SHA-256:** `f98e196532c259ff149532bae3f75e82bec79b99f40069d9e9d49b78a2e163ea`
+
+## CI Playwright Screenshot Artifacts (`e2e-playwright`)
+
+Authenticated workspace captures (`02-dashboard.png`, `03-case-workspace.png`) are automatically generated and verified with zero uncaught page errors by the `e2e-playwright` GitHub Actions job ([Run 48462462748](https://github.com/AnandBinuArjun/FORENSIC-NEXUS/actions/runs/48462462748), artifact `playwright-screenshots`). Full metadata is maintained in `docs/assets/screenshots/manifest.json`.
+
+## Screenshot Capture Status Catalogue
+
+| # | Screen | Route / Tab | Status | Provenance |
+|---:|---|---|---|---|
+| 1 | OIDC Authentication Portal &amp; Case Creation | `/` | **Captured &amp; Committed** | `docs/assets/screenshots/01-login.png` |
+| 2 | Authenticated Case Dashboard | `/` | **Captured in CI Artifact** | Run `48462462748` (`02-dashboard.png`) |
+| 3 | Investigation Case Workspace | `/cases/{id}` | **Captured in CI Artifact** | Run `48462462748` (`03-case-workspace.png`) |
+| 4–10 | Evidence Ingest, Explorer/Hex, Custody, Runs, Timeline, Findings, Graph, AI Tabs | `/cases/{id}` (tabs) | **Consolidated in Case Workspace** | Automated Playwright expansion queued |
+| 11–22 | Dedicated Disk, Memory, Threat Intel, Admin Views | Planned / Consolidated | **Planned** | Recorded in `docs/audits/DOCUMENTATION_AUDIT.md` |
+
+## Reproduction
 ```bash
-python scripts/documentation/capture_screenshots.py --base-url http://127.0.0.1:3000 --api-url http://127.0.0.1:8000
+python scripts/documentation/capture_screenshots.py --start-dev-api --base-url http://127.0.0.1:3000 --api-url http://127.0.0.1:8000
 ```
-The script seeds a clearly labelled synthetic demonstration case, captures 1920&times;1080 PNG screenshots into `docs/assets/screenshots/`, and writes `docs/assets/screenshots/manifest.json` with SHA-256 hashes, viewport, route, and timestamp metadata.

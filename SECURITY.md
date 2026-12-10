@@ -18,7 +18,7 @@ Full STRIDE analysis (`TM-01` through `TM-10`) is maintained in [docs/THREAT_MOD
 ## 3. Responsible Vulnerability Disclosure
 **Do not report security vulnerabilities via public GitHub issues.**
 
-1. Report suspected vulnerabilities privately via GitHub Private Vulnerability Reporting (Security Advisories) or directly to the repository security maintainers listed in [MAINTAINERS.md](MAINTAINERS.md).
+1. Report suspected vulnerabilities privately via GitHub Private Vulnerability Reporting (Security Advisories) or directly by email to **Anand Binu Arjun** ([anandbinuarjun@zohomail.eu](mailto:anandbinuarjun@zohomail.eu)).
 2. Include reproduction steps, affected component/version, and potential impact. Do **not** attach confidential evidence or live customer data.
 3. Maintainers aim to acknowledge reports within 72 hours, assess scope, prepare a fix, and coordinate responsible disclosure.
 

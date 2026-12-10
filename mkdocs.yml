@@ -1,8 +1,14 @@
 site_name: ForensicNexus Documentation
 site_description: Acquire. Preserve. Analyse. Reconstruct. Prove. — Open-Source Evidence-First DFIR Platform
+site_author: Anand Binu Arjun
+repo_url: https://github.com/AnandBinuArjun/FORENSIC-NEXUS
+repo_name: AnandBinuArjun/FORENSIC-NEXUS
+copyright: "Copyright &copy; 2026 Anand Binu Arjun — Licensed under Apache License 2.0"
 docs_dir: docs
 theme:
   name: material
+  logo: assets/branding/forensicnexus-logo.svg
+  favicon: assets/branding/forensicnexus-logo.svg
   palette:
     - scheme: slate
       primary: blue grey
@@ -20,6 +26,7 @@ theme:
     - navigation.tabs
     - navigation.sections
     - navigation.top
+    - navigation.footer
     - search.suggest
     - search.highlight
     - content.code.copy
@@ -35,6 +42,7 @@ markdown_extensions:
           format: !!python/name:pymdownx.superfences.fence_code_format
 nav:
   - Home: README.md
+  - Capabilities Matrix: CAPABILITIES.md
   - Getting Started:
       - Quick Start: getting-started/QUICK_START.md
       - Linux Lab Setup: LINUX_LAB_SETUP.md
@@ -77,6 +85,7 @@ nav:
       - Case 04 Network Forensics: case-studies/CASE_04_NETWORK_FORENSICS.md
       - Case 05 Cloud Forensics: case-studies/CASE_05_CLOUD_FORENSICS.md
   - Audits:
+      - Final Documentation Review: audits/FINAL_DOCUMENTATION_REVIEW.md
       - Phase 6 Implementation Report: audits/PHASE_6_IMPLEMENTATION_REPORT.md
       - Phase 5 Implementation Report: audits/PHASE_5_IMPLEMENTATION_REPORT.md
       - Phase 4 Implementation Report: audits/PHASE_4_IMPLEMENTATION_REPORT.md
