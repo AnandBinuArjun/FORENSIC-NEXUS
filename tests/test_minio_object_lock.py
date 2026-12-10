@@ -40,6 +40,7 @@ async def test_live_minio_object_lock_compliance_and_deletion_block() -> None:
         bucket=MINIO_BUCKET,
         access_key=MINIO_ACCESS_KEY,
         secret_key=MINIO_SECRET_KEY,
+        sse_mode=None,
     )
 
     # 1. Storage configuration gate

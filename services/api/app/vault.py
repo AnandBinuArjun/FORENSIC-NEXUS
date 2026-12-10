@@ -28,7 +28,7 @@ from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import AsyncIterator, BinaryIO, Protocol
-from urllib.parse import quote, urlparse
+from urllib.parse import parse_qsl, quote, urlparse
 
 import httpx
 
@@ -332,15 +332,11 @@ def _sign_s3_v4(
     canonical_headers = "".join(f"{k}:{headers[k]}\n" for k in signed_header_names)
     signed_headers_str = ";".join(signed_header_names)
     canonical_uri = quote(parsed.path or "/", safe="/~")
-    # Sort query parameters per AWS SigV4 canonical query string specification
-    query_parts = []
-    if parsed.query:
-        for pair in sorted(parsed.query.split("&")):
-            if "=" in pair:
-                qk, qv = pair.split("=", 1)
-                query_parts.append(f"{quote(qk, safe='-_.~')}={quote(qv, safe='-_.~')}")
-            else:
-                query_parts.append(f"{quote(pair, safe='-_.~')}=")
+    # Decode & canonically encode query parameters once per AWS SigV4 (prevents double-encoding)
+    query_parts = [
+        f"{quote(qk, safe='-_.~')}={quote(qv, safe='-_.~')}"
+        for qk, qv in sorted(parse_qsl(parsed.query, keep_blank_values=True))
+    ]
     canonical_query = "&".join(query_parts)
 
     canonical_request = "\n".join(
@@ -387,6 +383,7 @@ class S3ObjectLockVault:
         secret_key: str,
         region: str = "us-east-1",
         part_size_bytes: int = DEFAULT_MULTIPART_SIZE,
+        sse_mode: str | None = "AES256",
         transport: httpx.AsyncBaseTransport | None = None,
     ) -> None:
         self.endpoint = endpoint.rstrip("/")
@@ -395,6 +392,7 @@ class S3ObjectLockVault:
         self.secret_key = secret_key
         self.region = region
         self.part_size_bytes = part_size_bytes
+        self.sse_mode = sse_mode
         self._transport = transport
 
     def _client(self) -> httpx.AsyncClient:
@@ -558,11 +556,14 @@ class S3ObjectLockVault:
                 f"{_safe_segment(session_id)}.part",
             ]
         )
+        init_hdrs: dict[str, str] = {}
+        if self.sse_mode:
+            init_hdrs["x-amz-server-side-encryption"] = self.sse_mode
         digest, total, _ = await self._multipart_upload_stream(
             key,
             chunks,
             max_bytes=max_bytes,
-            extra_init_headers={"x-amz-server-side-encryption": "AES256"},
+            extra_init_headers=init_hdrs,
         )
         return StagedObject(quarantine_key=key, size_bytes=total, sha256=digest)
 
@@ -604,11 +605,12 @@ class S3ObjectLockVault:
                         yield chunk
 
         extra = {
-            "x-amz-server-side-encryption": "AES256",
             "x-amz-object-lock-mode": "COMPLIANCE",
             "x-amz-object-lock-retain-until-date": ru.strftime("%Y-%m-%dT%H:%M:%SZ"),
             "x-amz-object-lock-legal-hold": "ON" if legal_hold else "OFF",
         }
+        if self.sse_mode:
+            extra["x-amz-server-side-encryption"] = self.sse_mode
         sha, total, version_id = await self._multipart_upload_stream(
             obj_key,
             _stream_quarantine(),
