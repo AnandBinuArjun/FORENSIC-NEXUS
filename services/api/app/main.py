@@ -13,7 +13,7 @@ from .crypto import KeyManager
 from .db import create_engine, create_session_factory, init_dev_tables
 from .errors import RequestContextMiddleware, register_exception_handlers
 from .routes import ai, analysis, cases, custody, evidence, graph, health
-from .vault import LocalWormVault
+from .vault import create_vault
 
 
 def create_app(settings_override: Settings | None = None) -> FastAPI:
@@ -26,7 +26,7 @@ def create_app(settings_override: Settings | None = None) -> FastAPI:
         await init_dev_tables(engine)
         app.state.engine = engine
         app.state.session_factory = create_session_factory(engine)
-        app.state.vault = LocalWormVault(settings.local_vault_dir)
+        app.state.vault = create_vault(settings)
         app.state.key_manager = KeyManager(
             active_key_id=settings.kms_key_id,
             private_key_b64=settings.custody_signing_private_key_b64,

@@ -48,6 +48,9 @@ class Settings(BaseSettings):
     # AI Governance (disabled by default)
     ai_mode: Literal["local", "hybrid"] = "local"
     cloud_ai_enabled: bool = False
+    ollama_base_url: str = ""
+    ollama_model: str = "llama3.2:3b"
+    ollama_timeout_seconds: float = 15.0
 
     # CORS
     cors_origins: list[str] = ["http://localhost:3000", "http://127.0.0.1:3000"]

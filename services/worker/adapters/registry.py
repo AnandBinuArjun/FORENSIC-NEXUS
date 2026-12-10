@@ -6,6 +6,7 @@ import shutil
 from typing import Any
 
 from .base import ForensicAdapter
+from .browser_adapter import BrowserSqliteAdapter
 from .cloud_network_malware_mobile_adapters import (
     CloudAuditAdapter,
     ExternalToolAdapter,
@@ -15,10 +16,13 @@ from .cloud_network_malware_mobile_adapters import (
 )
 from .evtx_adapter import EvtxAdapter
 from .file_metadata_adapter import FileMetadataAdapter
+from .windows_artefacts_adapter import WindowsArtefactsAdapter
 
 ADAPTER_REGISTRY: dict[str, ForensicAdapter] = {
     "file.metadata": FileMetadataAdapter(),
     "windows.evtx": EvtxAdapter(),
+    "windows.artefacts": WindowsArtefactsAdapter(),
+    "browser.sqlite": BrowserSqliteAdapter(),
     "cloud.audit": CloudAuditAdapter(),
     "network.pcap_email": NetworkEmailAdapter(),
     "malware.static": MalwareStaticAdapter(),

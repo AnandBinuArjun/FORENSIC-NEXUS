@@ -57,5 +57,10 @@ nav:
       - Investigator UAT Protocol: INVESTIGATOR_UAT_PROTOCOL.md
       - Case Study Template: case-studies/CASE_STUDY_TEMPLATE.md
   - Audits:
+      - Full Repository Audit: audits/FULL_REPOSITORY_AUDIT.md
+      - Security Findings: audits/SECURITY_FINDINGS.md
+      - Feature Gap Analysis: audits/FEATURE_GAP_ANALYSIS.md
+      - Implementation Backlog: audits/IMPLEMENTATION_BACKLOG.md
+      - Final Implementation Report: audits/FINAL_IMPLEMENTATION_REPORT.md
       - Documentation Audit: audits/DOCUMENTATION_AUDIT.md
       - Documentation Improvement Report: audits/DOCUMENTATION_IMPROVEMENT_REPORT.md

@@ -24,6 +24,8 @@ router = APIRouter(prefix="/api/v1/cases/{case_id}", tags=["analysis"])
 ALLOWLISTED_METHODS = {
     "file.metadata",
     "windows.evtx",
+    "windows.artefacts",
+    "browser.sqlite",
     "cloud.audit",
     "network.pcap_email",
     "malware.static",
