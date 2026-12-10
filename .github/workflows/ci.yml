@@ -40,6 +40,12 @@ jobs:
         env:
           POSTGRES_TEST_URL: postgresql+asyncpg://app_runtime:fn_runtime_pw@127.0.0.1:5432/forensicnexus
         run: python -m pytest tests -v
+      - name: Run reproducible lab investigations (Cases 01, 02, 04, 05)
+        run: |
+          python tools/run_lab_investigation_01.py
+          python tools/run_lab_investigation_02.py
+          python tools/run_lab_investigation_04.py
+          python tools/run_lab_investigation_05.py
       - name: Generate CycloneDX SBOM
         run: python tools/generate_sbom.py
 
@@ -94,3 +100,43 @@ jobs:
           MINIO_TEST_ACCESS_KEY: fn_minio_admin
           MINIO_TEST_SECRET_KEY: fn_minio_ci_secret
         run: python -m pytest tests/test_minio_object_lock.py -v
+
+  e2e-playwright:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install backend, Playwright Chromium, and frontend
+        run: |
+          pip install -r services/api/requirements.txt playwright
+          playwright install chromium
+          cd apps/web && npm install --no-audit --no-fund && npm run build
+      - name: Start API & Next.js UI and run Playwright E2E + genuine screenshots
+        env:
+          FN_ENVIRONMENT: dev
+          FN_AUTH_MODE: dev_local_jwks
+          FN_DATABASE_URL: sqlite:///./e2e_lab.db
+          NEXT_PUBLIC_API_BASE_URL: http://127.0.0.1:8000
+        run: |
+          uvicorn app.main:app --app-dir services/api --host 127.0.0.1 --port 8000 &
+          API_PID=$!
+          (cd apps/web && npx next start -H 127.0.0.1 -p 3000) &
+          WEB_PID=$!
+          for i in $(seq 1 30); do
+            if curl -sf http://127.0.0.1:8000/healthz >/dev/null && curl -sf http://127.0.0.1:3000 >/dev/null; then
+              break
+            fi
+            sleep 1
+          done
+          python scripts/documentation/capture_screenshots.py --base-url http://127.0.0.1:3000 --api-url http://127.0.0.1:8000
+          kill $API_PID $WEB_PID || true
+      - name: Upload genuine Playwright screenshots artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-screenshots
+          path: docs/assets/screenshots/

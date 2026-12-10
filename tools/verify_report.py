@@ -30,6 +30,9 @@ def verify_report_dict(report: dict[str, Any], document_path: Path | None = None
         errors.append(f"Report manifest_hash mismatch: expected {report.get('manifest_hash')}, got {recomputed}")
 
     key_id = str(report.get("key_id", ""))
+    revoked_keys = set(report.get("revoked_key_ids") or [])
+    if key_id in revoked_keys:
+        errors.append(f"Report signing key_id={key_id!r} is revoked")
     pub_b64 = report.get("public_keys", {}).get(key_id)
     if not pub_b64:
         errors.append(f"Missing public key for key_id={key_id!r}")
@@ -53,6 +56,8 @@ def verify_report_dict(report: dict[str, Any], document_path: Path | None = None
             if b_recomputed != export_binding.get("binding_hash"):
                 errors.append("Export binding_hash mismatch")
             b_key_id = str(export_binding.get("key_id", ""))
+            if b_key_id in revoked_keys or b_key_id in set(export_binding.get("revoked_key_ids") or []):
+                errors.append(f"Export binding signing key_id={b_key_id!r} is revoked")
             b_pub = export_binding.get("public_keys", {}).get(b_key_id)
             if not b_pub or not verify_ed25519(b_pub, str(export_binding.get("binding_hash")), str(export_binding.get("signature_b64"))):
                 errors.append("Invalid Ed25519 signature on export_binding")

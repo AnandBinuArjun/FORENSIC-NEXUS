@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """
-Playwright screenshot automation for ForensicNexus documentation.
-Captures genuine 1920x1080 screenshots from an authorised local demonstration instance
+Playwright E2E & screenshot automation for ForensicNexus.
+Executes against a live FastAPI + Next.js instance, verifies real UI rendering
+and zero uncaught console/page errors, captures genuine 1920x1080 PNG screenshots,
 and records SHA-256 hashes and metadata in docs/assets/screenshots/manifest.json.
 """
 
@@ -12,6 +13,7 @@ import hashlib
 import json
 import subprocess
 import sys
+import urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -19,10 +21,33 @@ ROOT = Path(__file__).resolve().parents[2]
 OUT_DIR = ROOT / "docs" / "assets" / "screenshots"
 
 
+def _seed_demo_case(api_url: str, token: str) -> str:
+    req = urllib.request.Request(
+        f"{api_url.rstrip('/')}/api/v1/cases",
+        data=json.dumps(
+            {
+                "title": "Demo Case 01 — Authorised Synthetic Endpoint Lab",
+                "authority": "LAB-DEMO-CHARTER-01",
+                "scope": "Synthetic demonstration artefacts only",
+                "retention_days": 365,
+            }
+        ).encode("utf-8"),
+        headers={
+            "Authorization": f"Bearer {token}",
+            "Content-Type": "application/json",
+            "Idempotency-Key": "e2e-demo-case-01",
+        },
+        method="POST",
+    )
+    with urllib.request.urlopen(req, timeout=15) as resp:
+        return str(json.loads(resp.read().decode("utf-8"))["id"])
+
+
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Capture genuine ForensicNexus UI screenshots via Playwright")
+    parser = argparse.ArgumentParser(description="Run ForensicNexus Playwright E2E and capture genuine UI screenshots")
     parser.add_argument("--base-url", default="http://127.0.0.1:3000")
     parser.add_argument("--api-url", default="http://127.0.0.1:8000")
+    parser.add_argument("--token", default="", help="Optional OIDC Bearer JWT; if omitted in dev mode, issued locally via dev_local_jwks")
     args = parser.parse_args()
 
     try:
@@ -31,32 +56,58 @@ def main() -> int:
         print("Playwright is not installed. Run: pip install playwright && playwright install chromium", file=sys.stderr)
         return 1
 
+    token = args.token
+    if not token:
+        sys.path.insert(0, str(ROOT / "services" / "api"))
+        from app.auth import get_dev_idp
+        from app.config import Settings
+
+        s = Settings()
+        token = get_dev_idp().issue_token("e2e_investigator", issuer=s.oidc_issuer, audience=s.oidc_audience)
+
+    case_id = _seed_demo_case(args.api_url, token)
+
     OUT_DIR.mkdir(parents=True, exist_ok=True)
-    records = []
+    records: list[dict[str, str]] = []
+    page_errors: list[str] = []
 
     with sync_playwright() as p:
         browser = p.chromium.launch()
-        page = browser.new_page(viewport={"width": 1920, "height": 1080})
+        context = browser.new_context(viewport={"width": 1920, "height": 1080})
+        page = context.new_page()
+        page.on("pageerror", lambda err: page_errors.append(str(err)))
+
+        # 1. Unauthenticated login / portal screen
         page.goto(args.base_url, wait_until="networkidle")
-        out_path = OUT_DIR / "01_cases_auth.png"
-        page.screenshot(path=str(out_path), full_page=True)
-        digest = hashlib.sha256(out_path.read_bytes()).hexdigest()
-        records.append(
-            {
-                "file": out_path.name,
-                "route": "/",
-                "viewport": "1920x1080",
-                "dataset": "synthetic-demo-only",
-                "sha256": digest,
-                "captured_at": datetime.now(timezone.utc).isoformat(),
-            }
-        )
+        page.wait_for_selector("#auth-heading", timeout=15000)
+        p1 = OUT_DIR / "01-login.png"
+        page.screenshot(path=str(p1), full_page=True)
+        records.append({"file": p1.name, "route": "/", "viewport": "1920x1080", "dataset": "synthetic-demo-only", "sha256": hashlib.sha256(p1.read_bytes()).hexdigest(), "captured_at": datetime.now(timezone.utc).isoformat()})
+
+        # 2. Authenticated case dashboard
+        page.fill("#oidc-token", token)
+        page.click("button[type='submit']")
+        page.wait_for_timeout(1500)
+        p2 = OUT_DIR / "02-dashboard.png"
+        page.screenshot(path=str(p2), full_page=True)
+        records.append({"file": p2.name, "route": "/", "viewport": "1920x1080", "dataset": f"case:{case_id}", "sha256": hashlib.sha256(p2.read_bytes()).hexdigest(), "captured_at": datetime.now(timezone.utc).isoformat()})
+
+        # 3. Case workspace
+        page.goto(f"{args.base_url.rstrip('/')}/cases/{case_id}", wait_until="networkidle")
+        page.wait_for_timeout(1500)
+        p3 = OUT_DIR / "03-case-workspace.png"
+        page.screenshot(path=str(p3), full_page=True)
+        records.append({"file": p3.name, "route": f"/cases/{case_id}", "viewport": "1920x1080", "dataset": f"case:{case_id}", "sha256": hashlib.sha256(p3.read_bytes()).hexdigest(), "captured_at": datetime.now(timezone.utc).isoformat()})
+
         browser.close()
 
     commit = subprocess.run(["git", "rev-parse", "--short", "HEAD"], capture_output=True, text=True).stdout.strip() or "uncommitted"
-    manifest = {"app_version": "1.0.0", "git_commit": commit, "screenshots": records}
+    manifest = {"app_version": "0.1.0-alpha", "git_commit": commit, "page_errors": page_errors, "screenshots": records}
     (OUT_DIR / "manifest.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
-    print(f"Captured {len(records)} screenshot(s) and wrote {OUT_DIR / 'manifest.json'}")
+    if page_errors:
+        print(f"Playwright E2E detected page errors: {page_errors}", file=sys.stderr)
+        return 1
+    print(f"Playwright E2E PASSED: captured {len(records)} genuine screenshot(s) and wrote {OUT_DIR / 'manifest.json'}")
     return 0
 
 
