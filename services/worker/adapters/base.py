@@ -129,14 +129,17 @@ def run_allowlisted_command(
     resolved = shutil.which(binary_name)
     if not resolved:
         return False, -1, "", f"Allowlisted binary '{binary_name}' is not installed on this worker host"
-    proc = subprocess.run(
-        [resolved, *args],
-        shell=False,
-        capture_output=True,
-        text=True,
-        timeout=timeout_seconds,
-        check=False,
-    )
+    try:
+        proc = subprocess.run(
+            [resolved, *args],
+            shell=False,
+            capture_output=True,
+            text=True,
+            timeout=timeout_seconds,
+            check=False,
+        )
+    except subprocess.TimeoutExpired:
+        return True, -1, "", f"Allowlisted binary '{binary_name}' timed out after {timeout_seconds}s"
     return True, proc.returncode, proc.stdout, proc.stderr
 
 

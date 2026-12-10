@@ -55,7 +55,7 @@
 
 > [!IMPORTANT]
 > **Project Maturity & Transparency (`v0.1.0-alpha` — Not Production-Ready):**
-> - **Verified in Local & Live CI (`a533843`):** `31 passed, 2 skipped` locally; **6/6 GitHub Actions CI jobs passing** ([Run 48463598766](https://github.com/AnandBinuArjun/FORENSIC-NEXUS/actions/runs/48463598766) &amp; [Docs Run 48463599014](https://github.com/AnandBinuArjun/FORENSIC-NEXUS/actions/runs/48463599014)) — live PostgreSQL 16 `FORCE ROW LEVEL SECURITY` (10 adversarial checks), live Apache-2.0 **RustFS `1.0.7-glibc`** S3 Object Lock (`403 Forbidden` deletion block), `--network=none --read-only` forensic sandbox (3&times; deterministic YARA &amp; Sleuth Kit `fls`), live Playwright Chromium E2E against FastAPI + Next.js 16.5.1, Next.js build (`0` npm audit vulnerabilities), and MkDocs `--strict` portal build (`0` broken links).
+> - **Verified in Local & Live CI (`434644f`):** `35 passed, 2 skipped` locally; **6/6 GitHub Actions CI jobs passing** ([Run 48465546547](https://github.com/AnandBinuArjun/FORENSIC-NEXUS/actions/runs/48465546547) &amp; [Docs Run 48465546599](https://github.com/AnandBinuArjun/FORENSIC-NEXUS/actions/runs/48465546599)) — live PostgreSQL 16 `FORCE ROW LEVEL SECURITY` (10 adversarial checks + `pg_dump`/`pg_restore` DR drill), live Apache-2.0 **RustFS `1.0.7-glibc`** S3 Object Lock (`403 Forbidden` deletion block), `--network=none --read-only` forensic sandbox (3&times; deterministic YARA &amp; Sleuth Kit `fls`), live Playwright Chromium E2E against FastAPI + Next.js 16.5.1, Next.js build (`0` npm audit vulnerabilities), and MkDocs `--strict` portal build (`0` broken links).
 > - **Outstanding Gates:** Live AWS S3 / MinIO compatibility testing, external NIST CFReDS / Digital Corpora multi-GB reference datasets, Case 03 Volatility 3 memory forensics, live Ollama model inference evaluation, full Linux multi-container production deployment drill, and independent human security / DPO / DFIR investigator acceptance (`G-11`) remain pending. **No forensic laboratory accreditation or automatic legal admissibility is claimed.**
 
 ---
@@ -78,8 +78,8 @@ ForensicNexus enforces strict separation between four distinct analytical layers
 
 | Verified Metric | Observed Value | Supporting Evidence |
 | :--- | :--- | :--- |
-| **Automated Python Suite (Local)** | `31 passed, 2 skipped` (`0` failures) | [tests/](tests/) &middot; [VALIDATION_SUMMARY.md](docs/validation/VALIDATION_SUMMARY.md) |
-| **Live GitHub Actions CI (`a533843`)** | **6 / 6 jobs passing** (`backend-tests`, `object-lock-validation`, `forensics-sandbox-validation`, `e2e-playwright`, `web-build`, `validate-docs`) | [Run 48463598766](https://github.com/AnandBinuArjun/FORENSIC-NEXUS/actions/runs/48463598766) |
+| **Automated Python Suite (Local)** | `35 passed, 2 skipped` (`0` failures) | [tests/](tests/) &middot; [FINAL_TECHNICAL_VALIDATION_REPORT.md](docs/validation/FINAL_TECHNICAL_VALIDATION_REPORT.md) |
+| **Live GitHub Actions CI (`434644f`)** | **6 / 6 jobs passing** (`backend-tests`, `object-lock-validation`, `forensics-sandbox-validation`, `e2e-playwright`, `web-build`, `validate-docs`) | [Run 48465546547](https://github.com/AnandBinuArjun/FORENSIC-NEXUS/actions/runs/48465546547) |
 | **Laboratory Investigations** | **4 executed** (Cases 01, 02, 04, 05) &middot; **1 blocked** (Case 03 Memory / Volatility 3) | [docs/case-studies/](docs/case-studies/) |
 | **Benchmarked Evidence Size** | **1,024 MiB (1 GiB)** at `318.03 MiB/s` staging with **`1.01 MiB` peak Python heap** (`O(1)`) | [LARGE_FILE_BENCHMARKS.md](docs/validation/LARGE_FILE_BENCHMARKS.md) |
 | **Signed Report Export Formats** | **5 formats** (JSON, Markdown, HTML, multi-page PDF 1.4, Unicode OOXML DOCX) + offline Ed25519 verifier | [report_exporters.py](services/api/app/report_exporters.py) &middot; [verify_report.py](tools/verify_report.py) |

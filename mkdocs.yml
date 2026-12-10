@@ -71,6 +71,7 @@ nav:
       - Environment Report: validation/ENVIRONMENT_REPORT.md
       - Cryptographic & DR Validation: validation/CRYPTOGRAPHIC_VALIDATION.md
       - Disaster Recovery Results: validation/DISASTER_RECOVERY_RESULTS.md
+      - Final Technical Validation Report: validation/FINAL_TECHNICAL_VALIDATION_REPORT.md
       - Validation Summary: validation/VALIDATION_SUMMARY.md
       - Release Acceptance Criteria: RELEASE_ACCEPTANCE_CRITERIA.md
       - Release Notes v0.1.0-alpha: RELEASE_NOTES_v0.1.0-alpha.md
