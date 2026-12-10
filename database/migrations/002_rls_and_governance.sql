@@ -144,6 +144,9 @@ BEGIN
     IF current_setting('app.service_role', true) = 'worker' THEN
         RETURN true;
     END IF;
+    IF p_tenant_id::text IS DISTINCT FROM current_setting('app.current_tenant_id', true) THEN
+        RETURN false;
+    END IF;
     RETURN EXISTS (
         SELECT 1
         FROM memberships m
