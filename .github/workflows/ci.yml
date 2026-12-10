@@ -47,16 +47,19 @@ jobs:
           python tools/run_lab_investigation_04.py
           python tools/run_lab_investigation_05.py
       - name: Run live PostgreSQL 16 pg_dump / pg_restore DR drill & verify FORCE RLS survival
-        env:
-          PGPASSWORD: fn_ci_password
         run: |
-          pg_dump -h 127.0.0.1 -U fn_admin -Fc -f /tmp/fn_dr_backup.dump forensicnexus
-          psql -h 127.0.0.1 -U fn_admin -d postgres -v ON_ERROR_STOP=1 -c "CREATE DATABASE forensicnexus_dr_restore;"
-          pg_restore -h 127.0.0.1 -U fn_admin -d forensicnexus_dr_restore --no-owner /tmp/fn_dr_backup.dump
-          FORCED_COUNT=$(psql -h 127.0.0.1 -U fn_admin -d forensicnexus_dr_restore -tAc "SELECT count(*) FROM pg_class WHERE relrowsecurity AND relforcerowsecurity;")
+          docker run --rm --network host -e PGPASSWORD=fn_ci_password -v /tmp:/tmp postgres:16.6-alpine \
+            pg_dump -h 127.0.0.1 -U fn_admin -Fp -f /tmp/fn_dr_backup.sql forensicnexus
+          docker run --rm --network host -e PGPASSWORD=fn_ci_password postgres:16.6-alpine \
+            psql -h 127.0.0.1 -U fn_admin -d postgres -v ON_ERROR_STOP=1 -c "CREATE DATABASE forensicnexus_dr_restore;"
+          docker run --rm --network host -e PGPASSWORD=fn_ci_password -v /tmp:/tmp postgres:16.6-alpine \
+            psql -h 127.0.0.1 -U fn_admin -d forensicnexus_dr_restore -v ON_ERROR_STOP=1 -f /tmp/fn_dr_backup.sql >/dev/null
+          FORCED_COUNT=$(docker run --rm --network host -e PGPASSWORD=fn_ci_password postgres:16.6-alpine \
+            psql -h 127.0.0.1 -U fn_admin -d forensicnexus_dr_restore -tAc "SELECT count(*) FROM pg_class WHERE relrowsecurity AND relforcerowsecurity;")
           echo "Restored tables with FORCE ROW LEVEL SECURITY: $FORCED_COUNT"
           test "$FORCED_COUNT" -ge 10
-          psql -h 127.0.0.1 -U fn_admin -d postgres -v ON_ERROR_STOP=1 -c "DROP DATABASE forensicnexus_dr_restore;"
+          docker run --rm --network host -e PGPASSWORD=fn_ci_password postgres:16.6-alpine \
+            psql -h 127.0.0.1 -U fn_admin -d postgres -v ON_ERROR_STOP=1 -c "DROP DATABASE forensicnexus_dr_restore;"
       - name: Generate CycloneDX SBOM
         run: python tools/generate_sbom.py
 
