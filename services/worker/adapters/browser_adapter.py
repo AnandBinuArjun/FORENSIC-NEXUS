@@ -63,7 +63,10 @@ class BrowserSqliteAdapter:
         edges: list[ExtractedEdge] = []
         warnings: list[str] = []
 
-        uri = f"file:{evidence_path.as_posix()}?mode=ro&immutable=1"
+        clean_path = str(evidence_path)
+        if clean_path.startswith("\\\\?\\"):
+            clean_path = clean_path[4:]
+        uri = f"file:{Path(clean_path).as_posix()}?mode=ro&immutable=1"
         try:
             conn = sqlite3.connect(uri, uri=True)
         except sqlite3.Error as exc:

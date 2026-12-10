@@ -63,12 +63,15 @@ nav:
       - Environment Report: validation/ENVIRONMENT_REPORT.md
       - Cryptographic & DR Validation: validation/CRYPTOGRAPHIC_VALIDATION.md
       - Release Acceptance Criteria: RELEASE_ACCEPTANCE_CRITERIA.md
+      - Release Notes v0.1.0-alpha: RELEASE_NOTES_v0.1.0-alpha.md
       - Test Traceability: TEST_TRACEABILITY.md
       - Production Readiness Checklist: PRODUCTION_READINESS_CHECKLIST.md
       - Recovery Procedure: RECOVERY_PROCEDURE.md
       - Investigator UAT Protocol: INVESTIGATOR_UAT_PROTOCOL.md
       - Case Study Template: case-studies/CASE_STUDY_TEMPLATE.md
+      - Case 01 Windows Endpoint Lab: case-studies/CASE_01_WINDOWS_ENDPOINT_LAB.md
   - Audits:
+      - Phase 5 Implementation Report: audits/PHASE_5_IMPLEMENTATION_REPORT.md
       - Phase 4 Implementation Report: audits/PHASE_4_IMPLEMENTATION_REPORT.md
       - Phase 3 Implementation Report: audits/PHASE_3_IMPLEMENTATION_REPORT.md
       - Phase 2 Implementation Report: audits/PHASE_2_IMPLEMENTATION_REPORT.md
