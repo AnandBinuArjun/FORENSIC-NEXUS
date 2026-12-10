@@ -400,6 +400,7 @@ Creator &amp; Lead Developer — **ForensicNexus**
   <a href="https://abarjun.online"><img src="https://img.shields.io/badge/Portfolio-abarjun.online-2563EB?style=flat-square&logo=googlechrome&logoColor=white" alt="Portfolio: abarjun.online" /></a>
   <a href="mailto:anandbinuarjun@zohomail.eu"><img src="https://img.shields.io/badge/Email-anandbinuarjun%40zohomail.eu-14B8A6?style=flat-square&logo=maildotru&logoColor=white" alt="Email Anand Binu Arjun" /></a>
   <a href="https://github.com/AnandBinuArjun"><img src="https://img.shields.io/badge/GitHub-AnandBinuArjun-181717?style=flat-square&logo=github&logoColor=white" alt="GitHub: AnandBinuArjun" /></a>
+  <a href="https://buymeacoffee.com/anandbinuarjun"><img src="https://img.shields.io/badge/Support-Buy%20Me%20a%20Coffee-FFDD00?style=flat-square&logo=buymeacoffee&logoColor=000000" alt="Support Anand Binu Arjun on Buy Me a Coffee" /></a>
 </p>
 
 See [AUTHORS.md](AUTHORS.md) and [CITATION.cff](CITATION.cff) for attribution and citation metadata.

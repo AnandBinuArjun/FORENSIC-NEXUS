@@ -7,6 +7,7 @@
   - **Website:** https://abarjun.online
   - **Email:** [anandbinuarjun@zohomail.eu](mailto:anandbinuarjun@zohomail.eu)
   - **GitHub:** https://github.com/AnandBinuArjun
+  - **Support / Sponsorship:** https://buymeacoffee.com/anandbinuarjun
 
 ## Contributor Attribution Policy
 
