@@ -1,0 +1,64 @@
+name: ForensicNexus Live Lab Validation (Ollama & DFIR Engines)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/forensic-validation.yml"
+      - "tools/eval_live_ollama.py"
+      - "tools/run_lab_investigation_02.py"
+      - "services/worker/Dockerfile.forensics"
+      - "services/api/app/routes/ai.py"
+
+jobs:
+  live-ollama-evaluation:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install Python dependencies
+        run: pip install -r services/api/requirements.txt
+      - name: Install and start live Ollama daemon (CPU) & pull qwen2.5:0.5b
+        run: |
+          curl -fsSL https://ollama.com/install.sh | sh
+          ollama serve >/tmp/ollama.log 2>&1 &
+          for i in $(seq 1 30); do
+            if curl -sf http://127.0.0.1:11434/api/tags >/dev/null; then
+              break
+            fi
+            sleep 1
+          done
+          ollama pull qwen2.5:0.5b
+      - name: Execute live Ollama grounded AI evaluation harness
+        run: python tools/eval_live_ollama.py --model qwen2.5:0.5b --timeout 90 --output /tmp/ollama_eval_results.json
+      - name: Upload live Ollama evaluation JSON artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: live-ollama-eval-results
+          path: /tmp/ollama_eval_results.json
+
+  forensic-engines-inventory:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build Dockerfile.forensics & verify pinned DFIR engine binaries + 3x Case 02 Sleuth Kit
+        run: |
+          docker build -f services/worker/Dockerfile.forensics -t forensicnexus-forensics:val .
+          docker run --rm --network=none --read-only --tmpfs /tmp:rw,size=256m \
+            --cap-drop=ALL --security-opt=no-new-privileges:true \
+            forensicnexus-forensics:val bash -c '
+              set -euo pipefail
+              echo "=== Sleuth Kit ===" && fls -V
+              echo "=== libewf ===" && ewfinfo -V
+              echo "=== YARA ===" && yara --version
+              echo "=== Volatility 3 ===" && vol --help | head -n 5
+              echo "=== python-evtx ===" && python3 -c "import Evtx; print(\"python-evtx import OK\")"
+            '
+          docker run --rm --network=none --read-only --tmpfs /tmp:rw,size=256m \
+            --cap-drop=ALL --security-opt=no-new-privileges:true \
+            -v "$PWD/tools:/app/tools:ro" \
+            -e PYTHONPATH=/app/services/api:/app/services/worker:/app/tools \
+            forensicnexus-forensics:val python3 /app/tools/run_lab_investigation_02.py
