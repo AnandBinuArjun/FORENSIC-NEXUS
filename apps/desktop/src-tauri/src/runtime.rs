@@ -51,6 +51,7 @@ struct BackendManifest {
 pub struct RuntimeManager {
     snapshot: Mutex<RuntimeSnapshot>,
     child: Mutex<Option<Child>>,
+    ipc_token: Mutex<Option<String>>,
 }
 
 impl RuntimeManager {
@@ -63,6 +64,7 @@ impl RuntimeManager {
                 detail: "Select Mode A, B, or C to initialise ForensicNexus Desktop.".into(),
             }),
             child: Mutex::new(None),
+            ipc_token: Mutex::new(None),
         }
     }
 
@@ -191,6 +193,9 @@ impl RuntimeManager {
         if let Ok(mut guard) = self.child.lock() {
             *guard = Some(child);
         }
+        if let Ok(mut tok_guard) = self.ipc_token.lock() {
+            *tok_guard = Some(ipc_token);
+        }
 
         let endpoint = format!("http://127.0.0.1:{port}");
         let health_url = format!("{endpoint}/healthz");
@@ -224,6 +229,72 @@ impl RuntimeManager {
                 let _ = proc.wait();
             }
         }
+        if let Ok(mut tok_guard) = self.ipc_token.lock() {
+            *tok_guard = None;
+        }
         self.update("unconfigured", None, RuntimeState::Stopped, "Managed local backend stopped cleanly.".into())
+    }
+
+    /// Execute an allowlisted API request against the active local or enterprise backend.
+    /// The per-launch 256-bit X-Desktop-IPC-Token never leaves Rust memory.
+    pub fn proxy_api_request(
+        &self,
+        method: &str,
+        path: &str,
+        body_json: Option<&str>,
+    ) -> Result<serde_json::Value, String> {
+        let allowed_prefix = path.starts_with("/api/v1/") || path == "/healthz" || path == "/readyz";
+        if !allowed_prefix
+            || path.contains("..")
+            || path.contains('\\')
+            || path.contains("://")
+            || path.chars().any(|c| c.is_whitespace())
+        {
+            return Err(format!("Disallowed API path: {path}"));
+        }
+        let snap = self.snapshot();
+        let endpoint = snap
+            .endpoint
+            .ok_or_else(|| "No active backend endpoint configured. Start Local Workstation or connect to an Enterprise server.".to_string())?;
+        let url = format!("{endpoint}{path}");
+        let client = Client::builder()
+            .timeout(Duration::from_secs(10))
+            .build()
+            .map_err(|e| format!("HTTP client error: {e}"))?;
+
+        let mut req = match method.to_uppercase().as_str() {
+            "GET" => client.get(&url),
+            "POST" => {
+                let b = client.post(&url).header("Content-Type", "application/json");
+                if let Some(payload) = body_json {
+                    b.body(payload.to_string())
+                } else {
+                    b.body("{}")
+                }
+            }
+            other => return Err(format!("Unsupported HTTP method for desktop proxy: {other}")),
+        };
+
+        req = req.header("Origin", "http://tauri.localhost");
+        if snap.mode == "local_workstation" {
+            if let Ok(tok_guard) = self.ipc_token.lock() {
+                if let Some(ref token) = *tok_guard {
+                    req = req.header("X-Desktop-IPC-Token", token);
+                }
+            }
+        }
+
+        let resp = req.send().map_err(|e| format!("Backend request failed: {e}"))?;
+        let status = resp.status().as_u16();
+        let ok = resp.status().is_success();
+        let text = resp.text().unwrap_or_default();
+        let parsed: serde_json::Value = serde_json::from_str(&text)
+            .unwrap_or_else(|_| serde_json::json!({ "raw": text }));
+
+        Ok(serde_json::json!({
+            "status": status,
+            "ok": ok,
+            "body": parsed,
+        }))
     }
 }

@@ -258,3 +258,34 @@ def test_desktop_ci_windows_staging_uses_valid_pwsh_syntax_and_rejects_backslash
     )
     assert res["verified"] is False
     assert any("Unsafe relative path" in e for e in res["errors"])
+
+
+def test_desktop_investigation_workspace_has_zero_innerhtml_and_rust_held_ipc_proxy() -> None:
+    """Sprint 2 regression test: full NEXUS desktop views, zero innerHTML, Rust-held IPC token proxy."""
+    main_ts = (ROOT / "apps" / "desktop" / "src" / "main.ts").read_text(encoding="utf-8")
+    index_html = (ROOT / "apps" / "desktop" / "index.html").read_text(encoding="utf-8")
+    runtime_rs = (ROOT / "apps" / "desktop" / "src-tauri" / "src" / "runtime.rs").read_text(encoding="utf-8")
+
+    assert "innerHTML" not in main_ts
+    assert "dangerouslySetInnerHTML" not in main_ts
+    assert "FORENSICNEXUS_DESKTOP_IPC_TOKEN" not in main_ts
+    assert 'invoke<ProxyApiResponse>("desktop_api_request"' in main_ts
+
+    for view_id in (
+        "view-setup",
+        "view-command",
+        "view-cases",
+        "view-evidence",
+        "view-timeline",
+        "view-findings",
+        "view-custody",
+        "view-reports",
+        "view-studios",
+        "view-copilot",
+        "view-diagnostics",
+    ):
+        assert f'id="{view_id}"' in index_html, f"Missing desktop view {view_id}"
+
+    assert "pub fn proxy_api_request" in runtime_rs
+    assert 'path.starts_with("/api/v1/")' in runtime_rs
+    assert 'X-Desktop-IPC-Token' in runtime_rs

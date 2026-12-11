@@ -7,81 +7,242 @@
   <link rel="stylesheet" href="/src/styles.css" />
 </head>
 <body>
-  <div class="desktop-shell">
-    <header class="topbar">
-      <div class="brand">
+  <div class="app-layout">
+    <aside class="sidebar" aria-label="Workstation Navigation">
+      <div class="sidebar-brand">
         <span class="brand-mark" aria-hidden="true">N</span>
         <div>
-          <div class="brand-title">FORENSICNEXUS DESKTOP</div>
-          <div class="brand-sub">NEXUS — Evidence Intelligence Studio · v0.1.0-alpha</div>
+          <div class="brand-title">FORENSICNEXUS</div>
+          <div class="brand-sub">Desktop Studio · v0.1.0-1</div>
         </div>
       </div>
-      <div class="status-strip">
-        <span id="runtime-badge" class="badge badge-pending">NOT_CONFIGURED</span>
-        <span class="badge badge-info">CLOUD AI: DISABLED</span>
+
+      <nav class="sidebar-nav">
+        <div class="nav-group-label">Workstation</div>
+        <button class="nav-item active" data-view="setup" type="button">Deployment &amp; Modes</button>
+        <button class="nav-item" data-view="command" type="button">Command Centre</button>
+
+        <div class="nav-group-label">Investigation</div>
+        <button class="nav-item" data-view="cases" type="button">Case Explorer</button>
+        <button class="nav-item" data-view="evidence" type="button">Evidence Vault &amp; DNA</button>
+        <button class="nav-item" data-view="timeline" type="button">Temporal Intelligence</button>
+        <button class="nav-item" data-view="findings" type="button">Findings &amp; Entities</button>
+        <button class="nav-item" data-view="custody" type="button">Chain of Custody</button>
+        <button class="nav-item" data-view="reports" type="button">Report Studio</button>
+
+        <div class="nav-group-label">Engines &amp; AI</div>
+        <button class="nav-item" data-view="studios" type="button">Forensic Studios</button>
+        <button class="nav-item" data-view="copilot" type="button">Nexus Copilot</button>
+        <button class="nav-item" data-view="diagnostics" type="button">Health &amp; Diagnostics</button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div id="active-case-pill" class="case-pill">Active Case: None</div>
+        <button id="btn-theme-toggle" class="btn btn-secondary btn-sm" type="button">Toggle High Contrast</button>
       </div>
-    </header>
+    </aside>
 
-    <main class="workspace">
-      <section class="panel hero">
-        <h1>Acquire. Preserve. Analyse. Reconstruct. Prove.</h1>
-        <p class="subtitle">Evidence Before Intelligence. Verification Before Conclusion. Select an operating mode to initialise your workstation.</p>
-      </section>
+    <div class="main-column">
+      <header class="topbar">
+        <div class="topbar-left">
+          <span id="view-title" class="view-title">Deployment &amp; Operating Modes</span>
+          <span class="shortcut-hint">Ctrl+K Command Palette</span>
+        </div>
+        <div class="status-strip">
+          <span id="runtime-badge" class="badge badge-pending">NOT_CONFIGURED</span>
+          <span class="badge badge-info">CLOUD AI: DISABLED</span>
+        </div>
+      </header>
 
-      <section class="mode-grid" aria-label="Operating Modes">
-        <article class="card">
-          <div class="card-kicker">MODE A · ENTERPRISE CLIENT</div>
-          <h2>Remote Enterprise Server</h2>
-          <p>Probes HTTPS TLS connectivity, <code>/healthz</code>, and <code>/readyz</code> against an enterprise ForensicNexus deployment (PostgreSQL 16 FORCE RLS + S3 Object Lock COMPLIANCE).</p>
-          <label class="field-label" for="enterprise-url">Enterprise HTTPS Endpoint</label>
-          <input id="enterprise-url" class="input" type="url" placeholder="https://forensics.example.org" autocomplete="off" />
-          <button id="btn-connect-enterprise" class="btn btn-primary" type="button">Probe &amp; Connect (HTTPS)</button>
-          <p id="enterprise-feedback" class="feedback" role="status"></p>
-        </article>
-
-        <article class="card">
-          <div class="card-kicker">MODE B · SINGLE-USER OFFLINE</div>
-          <h2>Local Investigator Workstation</h2>
-          <p>Verifies bundled PyInstaller sidecar SHA-256 manifest and launches the managed FastAPI backend strictly on <code>127.0.0.1</code> with a per-launch 256-bit IPC token.</p>
-          <p class="notice-warn"><strong>Profile Disclosure:</strong> Uses local SQLite and <code>LocalDevVault</code> (0444). Not equivalent to PostgreSQL RLS or compliance-mode WORM storage.</p>
-          <div class="btn-row">
-            <button id="btn-start-local" class="btn btn-primary" type="button">Launch Local Backend</button>
-            <button id="btn-stop-local" class="btn btn-secondary" type="button">Stop Backend</button>
+      <main class="workspace">
+        <!-- VIEW 1: DEPLOYMENT & MODES -->
+        <section id="view-setup" class="view-section active">
+          <div class="panel hero">
+            <h1>Acquire. Preserve. Analyse. Reconstruct. Prove.</h1>
+            <p class="subtitle">Evidence Before Intelligence. Verification Before Conclusion. Select an operating mode to connect your NEXUS investigation workstation.</p>
           </div>
-          <p id="local-feedback" class="feedback" role="status"></p>
-        </article>
 
-        <article class="card">
-          <div class="card-kicker">MODE C · MANAGED LAB</div>
-          <h2>Managed Forensic Lab (Docker)</h2>
-          <p>Checks Docker Engine &amp; Docker Compose prerequisites for isolated <code>--network=none</code> DFIR containers without silently installing system components.</p>
-          <button id="btn-check-lab" class="btn btn-secondary" type="button">Check Lab Prerequisites</button>
-          <p id="lab-feedback" class="feedback" role="status"></p>
-        </article>
-      </section>
+          <div class="mode-grid" aria-label="Operating Modes">
+            <article class="card">
+              <div class="card-kicker">MODE A · REMOTE ENTERPRISE</div>
+              <h2>Remote Enterprise Server</h2>
+              <p>Probes HTTPS TLS connectivity, <code>/healthz</code>, and <code>/readyz</code> against an enterprise ForensicNexus deployment (PostgreSQL 16 FORCE RLS + S3 Object Lock COMPLIANCE).</p>
+              <label class="field-label" for="enterprise-url">Enterprise HTTPS Endpoint</label>
+              <input id="enterprise-url" class="input" type="url" placeholder="https://forensics.example.org" autocomplete="off" />
+              <button id="btn-connect-enterprise" class="btn btn-primary" type="button">Probe &amp; Connect (HTTPS)</button>
+              <p id="enterprise-feedback" class="feedback" role="status"></p>
+            </article>
 
-      <section class="panel">
-        <div class="panel-header">
-          <h2>Native Evidence SHA-256 Verification (Authorised Dialog Only)</h2>
-          <button id="btn-hash-evidence" class="btn btn-secondary" type="button">Select Evidence File…</button>
-        </div>
-        <pre id="hash-output" class="code-box">Select a local evidence file via the native OS dialog to compute its streaming 64 KiB SHA-256 digest without modifying original bytes.</pre>
-      </section>
+            <article class="card">
+              <div class="card-kicker">MODE B · LOCAL WORKSTATION</div>
+              <h2>Local Investigator Workstation</h2>
+              <p>Verifies bundled PyInstaller sidecar SHA-256 manifest and launches the managed FastAPI backend strictly on <code>127.0.0.1</code> with a Rust-held 256-bit IPC token.</p>
+              <p class="notice-warn"><strong>Profile Disclosure:</strong> Single-user SQLite + <code>LocalDevVault</code> (0444). Not equivalent to enterprise PostgreSQL RLS or compliance-mode WORM storage.</p>
+              <div class="btn-row">
+                <button id="btn-start-local" class="btn btn-primary" type="button">Launch Local Backend</button>
+                <button id="btn-stop-local" class="btn btn-secondary" type="button">Stop Backend</button>
+              </div>
+              <p id="local-feedback" class="feedback" role="status"></p>
+            </article>
 
-      <section class="panel">
-        <div class="panel-header">
-          <h2>Forensic Engine Inventory &amp; Sanitised Diagnostics</h2>
-          <button id="btn-refresh-diag" class="btn btn-secondary" type="button">Refresh Diagnostics</button>
-        </div>
-        <pre id="diagnostics-output" class="code-box">Initialising runtime diagnostics...</pre>
-      </section>
-    </main>
+            <article class="card">
+              <div class="card-kicker">MODE C · MANAGED LAB</div>
+              <h2>Managed Forensic Lab (Docker)</h2>
+              <p>Detects Docker Engine &amp; Compose prerequisites for isolated <code>--network=none</code> DFIR containers without silently installing privileged system software.</p>
+              <button id="btn-check-lab" class="btn btn-secondary" type="button">Check Lab Prerequisites</button>
+              <p id="lab-feedback" class="feedback" role="status"></p>
+            </article>
+          </div>
+        </section>
 
-    <footer class="footer">
-      <span>Designed &amp; Developed by ANAND BINU ARJUN (ABARJUN.ONLINE) · Apache-2.0</span>
-      <span>Alpha Pre-Release — Not Production-Ready</span>
-    </footer>
+        <!-- VIEW 2: COMMAND CENTRE -->
+        <section id="view-command" class="view-section">
+          <div class="panel">
+            <div class="panel-header">
+              <h2>NEXUS Command Centre</h2>
+              <button id="btn-refresh-command" class="btn btn-secondary" type="button">Sync Live State</button>
+            </div>
+            <div class="kpi-grid">
+              <div class="kpi-box"><span class="kpi-label">Runtime State</span><strong id="kpi-state" class="kpi-val">NOT_CONFIGURED</strong></div>
+              <div class="kpi-box"><span class="kpi-label">Operating Mode</span><strong id="kpi-mode" class="kpi-val">unconfigured</strong></div>
+              <div class="kpi-box"><span class="kpi-label">Loaded Cases</span><strong id="kpi-cases" class="kpi-val">0</strong></div>
+              <div class="kpi-box"><span class="kpi-label">Local AI Egress</span><strong class="kpi-val">DISABLED</strong></div>
+            </div>
+            <pre id="command-output" class="code-box">Launch Local Workstation (Mode B) or connect to an Enterprise server (Mode A), then click Sync Live State.</pre>
+          </div>
+        </section>
+
+        <!-- VIEW 3: CASE EXPLORER -->
+        <section id="view-cases" class="view-section">
+          <div class="panel">
+            <div class="panel-header">
+              <h2>Case Explorer &amp; Creation</h2>
+              <button id="btn-load-cases" class="btn btn-secondary" type="button">Refresh Cases</button>
+            </div>
+            <div class="form-row">
+              <input id="new-case-title" class="input" type="text" placeholder="New case title (e.g. Lab Endpoint Triage)" />
+              <input id="new-case-desc" class="input" type="text" placeholder="Scope &amp; authorisation notes" />
+              <button id="btn-create-case" class="btn btn-primary" type="button">Create Case</button>
+            </div>
+            <p id="cases-feedback" class="feedback" role="status"></p>
+            <div id="cases-list" class="list-stack"></div>
+          </div>
+        </section>
+
+        <!-- VIEW 4: EVIDENCE VAULT & DNA -->
+        <section id="view-evidence" class="view-section">
+          <div class="panel">
+            <div class="panel-header">
+              <h2>Native Evidence SHA-256 &amp; Evidence DNA (Dialog-Authorised Only)</h2>
+              <div class="btn-row">
+                <button id="btn-hash-evidence" class="btn btn-primary" type="button">Select Local File (SHA-256)…</button>
+                <button id="btn-load-evidence" class="btn btn-secondary" type="button">Load Case Evidence</button>
+              </div>
+            </div>
+            <div id="evidence-dna-card" class="dna-banner">Evidence DNA: Select a local evidence file via OS dialog to compute its streaming 64 KiB SHA-256 fingerprint without modifying original bytes.</div>
+            <pre id="hash-output" class="code-box">No file hashed in this session yet.</pre>
+            <pre id="case-evidence-output" class="code-box">Select an active case in Case Explorer and click Load Case Evidence.</pre>
+          </div>
+        </section>
+
+        <!-- VIEW 5: TEMPORAL INTELLIGENCE -->
+        <section id="view-timeline" class="view-section">
+          <div class="panel">
+            <div class="panel-header">
+              <h2>Temporal Intelligence (UTC Timeline)</h2>
+              <button id="btn-load-timeline" class="btn btn-secondary" type="button">Load Case Timeline</button>
+            </div>
+            <pre id="timeline-output" class="code-box">Select an active case to query chronological UTC events from /api/v1/cases/{id}/timeline.</pre>
+          </div>
+        </section>
+
+        <!-- VIEW 6: FINDINGS & ENTITIES -->
+        <section id="view-findings" class="view-section">
+          <div class="panel">
+            <div class="panel-header">
+              <h2>Findings Studio &amp; Evidence-Backed Entities</h2>
+              <button id="btn-load-findings" class="btn btn-secondary" type="button">Load Case Findings</button>
+            </div>
+            <pre id="findings-output" class="code-box">Select an active case to inspect investigator-reviewed findings from /api/v1/cases/{id}/findings.</pre>
+          </div>
+        </section>
+
+        <!-- VIEW 7: CHAIN OF CUSTODY -->
+        <section id="view-custody" class="view-section">
+          <div class="panel">
+            <div class="panel-header">
+              <h2>Cryptographic Chain-of-Custody Ledger</h2>
+              <button id="btn-load-custody" class="btn btn-secondary" type="button">Load Custody Ledger</button>
+            </div>
+            <pre id="custody-output" class="code-box">Select an active case to inspect append-only Ed25519 custody records from /api/v1/cases/{id}/custody.</pre>
+          </div>
+        </section>
+
+        <!-- VIEW 8: REPORT STUDIO -->
+        <section id="view-reports" class="view-section">
+          <div class="panel">
+            <div class="panel-header">
+              <h2>Signed Report Studio (PDF · DOCX · JSON · HTML · Markdown)</h2>
+              <button id="btn-load-reports" class="btn btn-secondary" type="button">Load Case Reports</button>
+            </div>
+            <p class="notice-warn"><strong>Verification Notice:</strong> Digital signatures verify report integrity and provenance after export; they do not by themselves establish automatic legal admissibility.</p>
+            <pre id="reports-output" class="code-box">Select an active case to inspect exported reports from /api/v1/cases/{id}/reports.</pre>
+          </div>
+        </section>
+
+        <!-- VIEW 9: FORENSIC STUDIOS & ENGINES -->
+        <section id="view-studios" class="view-section">
+          <div class="panel">
+            <div class="panel-header">
+              <h2>Forensic Engine Registry &amp; Method Readiness</h2>
+              <button id="btn-load-engines" class="btn btn-secondary" type="button">Detect Local Engines</button>
+            </div>
+            <pre id="engines-output" class="code-box">Click Detect Local Engines to inspect installed forensic adapters and availability states.</pre>
+          </div>
+        </section>
+
+        <!-- VIEW 10: NEXUS COPILOT -->
+        <section id="view-copilot" class="view-section">
+          <div class="panel">
+            <div class="panel-header">
+              <h2>Nexus Copilot (Local-First Read-Only AI)</h2>
+              <span class="badge badge-info">CLOUD_AI_ENABLED=false</span>
+            </div>
+            <p class="subtitle">AI assistance is strictly read-only, case-scoped, and citation-bound. It cannot modify evidence, execute commands, or approve forensic findings. Full 100-scenario evaluation remains pending.</p>
+            <pre class="code-box">Local AI Policy:
+- Default Egress: Disabled (CLOUD_AI_ENABLED=false)
+- Write / Execution / Approval Authority: Zero
+- Grounding Guardrails: Mandatory artefact citation + abstention when evidence is absent</pre>
+          </div>
+        </section>
+
+        <!-- VIEW 11: DIAGNOSTICS -->
+        <section id="view-diagnostics" class="view-section">
+          <div class="panel">
+            <div class="panel-header">
+              <h2>System Health &amp; Sanitised Diagnostics</h2>
+              <button id="btn-refresh-diag" class="btn btn-secondary" type="button">Refresh Diagnostics</button>
+            </div>
+            <pre id="diagnostics-output" class="code-box">Initialising runtime diagnostics...</pre>
+          </div>
+        </section>
+      </main>
+
+      <footer class="footer">
+        <span>Designed &amp; Developed by ANAND BINU ARJUN (ABARJUN.ONLINE) · Apache-2.0</span>
+        <span>v0.1.0-alpha · Pre-Release Alpha — Not Production-Ready</span>
+      </footer>
+    </div>
   </div>
+
+  <!-- Ctrl+K Command Palette Modal -->
+  <div id="cmd-palette" class="cmd-overlay" hidden role="dialog" aria-modal="true" aria-label="Nexus Command Palette">
+    <div class="cmd-dialog">
+      <input id="cmd-input" class="input" type="text" placeholder="Jump to workstation view (e.g. cases, evidence, custody, reports)…" />
+      <div id="cmd-results" class="cmd-results"></div>
+    </div>
+  </div>
+
   <script type="module" src="/src/main.ts"></script>
 </body>
 </html>

@@ -109,3 +109,13 @@ pub fn store_credential_secure(account: String, secret: String) -> Result<(), St
     }
     store_os_credential(account.trim(), &secret)
 }
+
+#[tauri::command]
+pub async fn desktop_api_request(
+    method: String,
+    path: String,
+    body_json: Option<String>,
+    runtime: State<'_, RuntimeManager>,
+) -> Result<serde_json::Value, String> {
+    runtime.proxy_api_request(&method, &path, body_json.as_deref())
+}

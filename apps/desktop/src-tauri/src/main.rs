@@ -24,6 +24,7 @@ fn main() {
             commands::get_sanitised_diagnostics,
             commands::select_and_hash_evidence,
             commands::store_credential_secure,
+            commands::desktop_api_request,
         ])
         .build(tauri::generate_context!())
         .expect("Failed to initialise ForensicNexus Desktop runtime");
