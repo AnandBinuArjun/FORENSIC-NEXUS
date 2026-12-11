@@ -85,11 +85,11 @@ jobs:
           name: desktop-sidecar-windows-latest
           path: apps/desktop/src-tauri/resources_raw
       - name: Stage & verify every backend resource SHA-256, platform & commit before Tauri bundle
-        shell: pwsh
+        shell: bash
         run: |
-          New-Item -ItemType Directory -Force apps/desktop/src-tauri/resources/backend | Out-Null
-          Copy-Item apps/desktop/src-tauri/resources_raw/manifests/backend-manifest.json apps/desktop/src-tauri/resources/backend-manifest.json
-          Copy-Item -Recurse apps/desktop/src-tauri/resources_raw/dist/forensicnexus-backend/* apps/desktop/src-tauri/resources/backend/
+          mkdir -p apps/desktop/src-tauri/resources/backend
+          cp apps/desktop/src-tauri/resources_raw/manifests/backend-manifest.json apps/desktop/src-tauri/resources/backend-manifest.json
+          cp -r apps/desktop/src-tauri/resources_raw/dist/forensicnexus-backend/* apps/desktop/src-tauri/resources/backend/
           python - <<'PY'
           import hashlib, json, os
           from pathlib import Path

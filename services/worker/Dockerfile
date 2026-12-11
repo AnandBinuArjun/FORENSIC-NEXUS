@@ -1,6 +1,9 @@
 FROM python:3.12-slim-bookworm
 
-RUN useradd --create-home --uid 10002 fnworker
+RUN apt-get update && apt-get upgrade -y --no-install-recommends \
+    && rm -rf /var/lib/apt/lists/* \
+    && pip install --no-cache-dir --upgrade pip setuptools wheel \
+    && useradd --create-home --uid 10002 fnworker
 WORKDIR /app
 
 COPY services/worker/requirements.txt /app/requirements.txt
