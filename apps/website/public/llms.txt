@@ -1,0 +1,44 @@
+# ForensicNexus — NEXUS Evidence Intelligence Studio
+
+> Open-source, evidence-first Digital Forensics & Incident Response (DFIR) platform with cryptographic chain of custody, forensic investigation workflows, immutable evidence preservation, and local-first AI assistance.
+
+- Official Website: https://forensicnexus.abarjun.online
+- GitHub Repository: https://github.com/AnandBinuArjun/FORENSIC-NEXUS
+- GitHub Wiki: https://github.com/AnandBinuArjun/FORENSIC-NEXUS/wiki
+- Creator & Maintainer: Anand Binu Arjun (https://abarjun.online, anandbinuarjun@zohomail.eu)
+- Licence: Apache-2.0
+- Current Maturity: v0.1.0-alpha (Pre-release alpha — Not Production-Ready)
+- Engineering Philosophy: Evidence Before Intelligence. Verification Before Conclusion.
+
+## Core Capabilities (Implemented & Verified in Laboratory / CI Scope)
+- Immutable evidence preservation with streaming SHA-256 verification and S3 Object Lock (WORM) support in enterprise deployments.
+- Append-only cryptographic chain-of-custody ledger with Ed25519 signing and independent CLI verification (`tools/verify_report.py`).
+- Multi-tenant PostgreSQL Row-Level Security (`FORCE ROW LEVEL SECURITY`) with fail-closed non-member masking.
+- Isolated forensic worker architecture (`--network none`, read-only evidence mounts, no shell interpolation).
+- Five signed report export formats (JSON, HTML, Markdown, CSV, PDF) bound to evidence hashes.
+- Local-first AI assistance (`CLOUD_AI_ENABLED=false` by default) with citation grounding and abstention guardrails.
+- ForensicNexus Desktop (Tauri 2 + Rust + packaged Python FastAPI sidecar) in alpha development.
+
+## Current Limitations & Honest Disclosure
+- Zero published GitHub Releases exist yet; temporary CI build artefacts are not distributed as public downloads.
+- Windows Authenticode and macOS Apple Developer code-signing certificates are not yet configured.
+- Volatility 3 external reference memory validation and independent third-party forensic/security review remain pending.
+- ForensicNexus does not claim forensic accreditation or automatic legal admissibility.
+
+## Key Website Routes
+- / — Product Overview & NEXUS Studio Showcase
+- /download — Official Release Downloads & Status
+- /download/verify — Checksum (SHA-256), Sigstore Cosign & Authenticode Verification Guide
+- /features — Forensic Capabilities & Evidence-First Workflow
+- /desktop — ForensicNexus Desktop (Remote Enterprise, Local Workstation, Managed Lab)
+- /enterprise — Self-Hosted Multi-User Enterprise Deployment
+- /security — Security Architecture, Trust Boundaries & Supply-Chain Integrity
+- /trust — Validation Evidence, Release Gates & Honest Limitations
+- /screenshots — Genuine NEXUS Evidence Intelligence Studio Screenshots
+- /system-requirements — Workstation & Enterprise Requirements
+- /knowledge-base — Technical Documentation & Investigation Guides
+- /faq — Direct Answers on DFIR, Chain of Custody, Licensing & AI Boundaries
+- /roadmap — Release Milestones & Open Engineering Blockers
+- /about — Maintainer Attribution & Engineering Philosophy
+- /privacy — Website & Platform Privacy Notice
+- /license — Apache-2.0 Licence & Third-Party Notices

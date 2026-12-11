@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 180" width="180" height="180" role="img" aria-label="ForensicNexus Official Emblem">
+  <defs>
+    <linearGradient id="fnLogoAccent" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#22D3EE" />
+      <stop offset="50%" stop-color="#2563EB" />
+      <stop offset="100%" stop-color="#14B8A6" />
+    </linearGradient>
+  </defs>
+  <rect x="4" y="4" width="172" height="172" rx="28" fill="#080C14" stroke="#1E293B" stroke-width="2" />
+  <g transform="translate(16, 8)">
+    <polygon points="74,4 142,42 142,122 74,160 6,122 6,42" fill="#0B1220" stroke="url(#fnLogoAccent)" stroke-width="3.5" />
+    <polygon points="74,22 126,51 126,113 74,142 22,113 22,51" fill="none" stroke="#22D3EE" stroke-width="1.2" opacity="0.45" />
+    <line x1="48" y1="68" x2="74" y2="82" stroke="#22D3EE" stroke-width="2.5" />
+    <line x1="74" y1="82" x2="100" y2="68" stroke="#14B8A6" stroke-width="2.5" />
+    <line x1="74" y1="82" x2="74" y2="112" stroke="#2563EB" stroke-width="2.5" />
+    <circle cx="48" cy="68" r="6" fill="#22D3EE" />
+    <circle cx="100" cy="68" r="6" fill="#14B8A6" />
+    <circle cx="74" cy="82" r="7.5" fill="#F8FAFC" stroke="#2563EB" stroke-width="2.5" />
+    <circle cx="74" cy="112" r="6" fill="#8B5CF6" />
+  </g>
+</svg>

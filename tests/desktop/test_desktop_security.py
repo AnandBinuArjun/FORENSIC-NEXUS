@@ -212,3 +212,45 @@ def test_desktop_installer_verifier_detects_tampering_and_bad_extensions(tmp_pat
     res_ext = verify_installer_artifact(bad_ext)
     assert res_ext["verified"] is False
     assert any("Unsupported desktop installer extension" in e for e in res_ext["errors"])
+
+
+def test_desktop_ci_windows_staging_uses_valid_pwsh_syntax_and_rejects_backslashes(tmp_path: Path) -> None:
+    """Regression test for Desktop CI run 48863742114 / 48864758044 Windows staging failure."""
+    from stage_backend import stage_backend_resources
+
+    ci_yml = (Path(__file__).resolve().parents[2] / ".github" / "workflows" / "desktop-ci.yml").read_text(encoding="utf-8")
+    assert "--expected-commit $env:SOURCE_COMMIT" in ci_yml
+    assert "python scripts/desktop/stage_backend.py \\" not in ci_yml
+
+    src_dir = tmp_path / "backend"
+    src_dir.mkdir()
+    (src_dir / "app.exe").write_bytes(b"MZ")
+    bad_manifest = tmp_path / "backend-manifest.json"
+    bad_manifest.write_text(
+        json.dumps(
+            {
+                "schema_version": "2.0.0",
+                "platform": "windows",
+                "backend_version": "0.1.0-alpha.1",
+                "source_commit": "b" * 40,
+                "files": [
+                    {
+                        "path": "sub\\app.exe",
+                        "size_bytes": 2,
+                        "sha256": hashlib.sha256(b"MZ").hexdigest(),
+                    }
+                ],
+            }
+        ),
+        encoding="utf-8",
+    )
+    res = stage_backend_resources(
+        manifest_src=bad_manifest,
+        backend_src_dir=src_dir,
+        target_resources_dir=tmp_path / "out",
+        expected_platform="windows",
+        expected_version="0.1.0-alpha.1",
+        expected_commit="b" * 40,
+    )
+    assert res["verified"] is False
+    assert any("Unsafe relative path" in e for e in res["errors"])

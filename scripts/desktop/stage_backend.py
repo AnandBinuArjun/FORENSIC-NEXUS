@@ -71,7 +71,7 @@ def stage_backend_resources(
 
     for entry in files:
         rel = str(entry.get("path", ""))
-        if not rel or "\x00" in rel or ".." in rel.split("/") or Path(rel).is_absolute() or rel.startswith(("/", "\\")):
+        if not rel or "\x00" in rel or "\\" in rel or ".." in rel.split("/") or Path(rel).is_absolute() or rel.startswith("/"):
             errors.append(f"Unsafe relative path in backend manifest: {rel!r}")
             continue
         if rel in listed_paths:

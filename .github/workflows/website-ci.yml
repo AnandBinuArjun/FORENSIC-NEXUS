@@ -1,0 +1,55 @@
+name: ForensicNexus Official Website CI (Build, Audit & Release Manifest)
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "apps/website/**"
+      - "scripts/website/**"
+      - ".github/workflows/website-ci.yml"
+  pull_request:
+    paths:
+      - "apps/website/**"
+      - "scripts/website/**"
+      - ".github/workflows/website-ci.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: website-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  website-build-and-validate:
+    name: Website Typecheck, Security Audit, Build & Manifest Verification
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: apps/website/package-lock.json
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: "3.12"
+      - name: Validate public release manifest & allowlisted hosts
+        run: python scripts/website/validate_release_manifest.py
+      - name: Install locked dependencies & run npm security audit
+        working-directory: apps/website
+        run: |
+          npm ci --no-audit --no-fund
+          npm audit --audit-level=high
+      - name: TypeScript typecheck & Next.js production build
+        working-directory: apps/website
+        run: |
+          npm run typecheck
+          npm run build
+      - name: Verify llms.txt & verified assets exist
+        run: |
+          test -f apps/website/public/llms.txt
+          test -f apps/website/public/branding/forensicnexus-social-preview.png
+          test -f apps/website/public/screenshots/02-dashboard.png

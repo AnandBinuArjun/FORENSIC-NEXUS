@@ -85,16 +85,21 @@ jobs:
           name: desktop-sidecar-windows-latest
           path: apps/desktop/src-tauri/resources_raw
       - name: Stage & verify every backend resource SHA-256, platform & commit via stage_backend.py
+        shell: pwsh
         env:
           SOURCE_COMMIT: ${{ github.sha }}
         run: |
-          python scripts/desktop/stage_backend.py \
-            --manifest apps/desktop/src-tauri/resources_raw/manifests/backend-manifest.json \
-            --backend-dir apps/desktop/src-tauri/resources_raw/dist/forensicnexus-backend \
-            --target-dir apps/desktop/src-tauri/resources \
-            --expected-platform windows \
-            --expected-version 0.1.0-alpha.1 \
-            --expected-commit "$SOURCE_COMMIT"
+          $manifestPath = "apps/desktop/src-tauri/resources_raw/manifests/backend-manifest.json"
+          $backendDir = "apps/desktop/src-tauri/resources_raw/dist/forensicnexus-backend"
+          if (-not (Test-Path $manifestPath)) {
+            $foundManifest = Get-ChildItem -Path "apps/desktop/src-tauri/resources_raw" -Recurse -Filter "backend-manifest.json" | Select-Object -First 1
+            if ($foundManifest) { $manifestPath = $foundManifest.FullName }
+          }
+          if (-not (Test-Path $backendDir)) {
+            $foundBackend = Get-ChildItem -Path "apps/desktop/src-tauri/resources_raw" -Recurse -Directory -Filter "forensicnexus-backend" | Select-Object -First 1
+            if ($foundBackend) { $backendDir = $foundBackend.FullName }
+          }
+          python scripts/desktop/stage_backend.py --manifest $manifestPath --backend-dir $backendDir --target-dir "apps/desktop/src-tauri/resources" --expected-platform windows --expected-version "0.1.0-alpha.1" --expected-commit $env:SOURCE_COMMIT
       - name: Install locked desktop frontend deps & build
         working-directory: apps/desktop
         run: |
