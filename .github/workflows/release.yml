@@ -237,7 +237,7 @@ jobs:
             --check-gates docs/validation/validation-register.json \
             --json
       - name: Generate GitHub Build Provenance Attestation
-        uses: actions/attest-build-provenance@e8998f949152b193b063cb0ec769d69d929409be # v2
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
         with:
           subject-path: |
             release_bundle/SHA256SUMS.txt
@@ -344,7 +344,7 @@ jobs:
           echo "$DIGEST" > "digest-${IMG_NAME}.txt"
           echo "digest=${DIGEST}" >> "$GITHUB_OUTPUT"
       - name: Generate GitHub Build Provenance Attestation for verified digest
-        uses: actions/attest-build-provenance@e8998f949152b193b063cb0ec769d69d929409be # v2
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
         with:
           subject-name: ghcr.io/anandbinuarjun/${{ matrix.name }}
           subject-digest: ${{ steps.stage.outputs.digest }}
