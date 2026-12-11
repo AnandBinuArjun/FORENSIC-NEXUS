@@ -10,7 +10,7 @@
 | **Implementation Status** | Implemented (Draft Only) |
 | **Validation Level** | Unit & CI Smoke Tested |
 | **Last Verified** | 2026-12-11 |
-| **Reference Commit** | `571742c` |
+| **Reference Commit** | `3d7220a` |
 
 ---
 

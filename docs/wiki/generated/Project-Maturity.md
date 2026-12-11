@@ -10,15 +10,15 @@
 | **Implementation Status** | v0.1.0-alpha |
 | **Validation Level** | Not Production-Ready |
 | **Last Verified** | 2026-12-11 |
-| **Reference Commit** | `571742c` |
+| **Reference Commit** | `3d7220a` |
 
 ---
 
 ## Current Release Classification
 
 - **Version:** `v0.1.0-alpha` (`Alpha`)
-- **Local Backend Suite:** `56 passed, 2 skipped`
-- **Live CI Runs:** Main CI `48836411759 (PASSED — 7/7 jobs: backend-tests, web-build, object-lock-validation, forensics-sandbox-validation, Chromium, Firefox, WebKit)`, Docs QA `48834950791 (PASSED — validate_assets, verify_readiness, mkdocs build --strict)`, Live Lab `48836411911 (PASSED — forensic-engines-inventory PASSED & live-ollama-evaluation PASSED on qwen2.5:3b 4-scenario smoke test)`
+- **Local Backend Suite:** `71 passed, 2 skipped`
+- **Live CI Runs:** Main CI `48845396615 (PASSED — 7/7 jobs on 39c157f; 3d7220a CI triggered)`, Docs QA `48845396809 (PASSED — validate_assets, validate_wiki, validate_repo_health, mkdocs build --strict)`, Live Lab `48836411911 (PASSED — forensic-engines-inventory & live-ollama-evaluation qwen2.5:3b 4-scenario smoke test)`
 - **Live Browser Session Isolation Regression:** **PASSED (`8/8` checks)**
 - **Frontend Supply Chain (`npm audit`):** **`0` vulnerabilities**, `22` pinned SBOM components
 
