@@ -266,17 +266,29 @@ impl RuntimeManager {
         if matches!(path, "/healthz" | "/readyz" | "/api/v1/cases" | "/api/v1/methods") {
             return true;
         }
+        let is_safe_id = |s: &str| {
+            !s.is_empty()
+                && s.len() <= 64
+                && s.chars().all(|c| c.is_ascii_alphanumeric() || c == '-' || c == '_')
+        };
         if let Some(rest) = path.strip_prefix("/api/v1/cases/") {
             let parts: Vec<&str> = rest.split('/').collect();
-            if parts.len() == 2 {
-                let case_id = parts[0];
-                let sub = parts[1];
-                let valid_id = !case_id.is_empty()
-                    && case_id.len() <= 64
-                    && case_id.chars().all(|c| c.is_ascii_alphanumeric() || c == '-' || c == '_');
-                let valid_sub = matches!(sub, "evidence" | "timeline" | "findings" | "custody" | "reports");
-                return valid_id && valid_sub;
-            }
+            return match parts.as_slice() {
+                [case_id] => is_safe_id(case_id),
+                [case_id, sub] => {
+                    is_safe_id(case_id)
+                        && matches!(
+                            *sub,
+                            "evidence" | "events" | "timeline" | "findings" | "audit" | "custody" | "runs" | "reports"
+                        )
+                }
+                [case_id, "ai", "query"] => is_safe_id(case_id),
+                [case_id, "evidence", ev_id] => is_safe_id(case_id) && is_safe_id(ev_id),
+                [case_id, "evidence", ev_id, "custody"] => is_safe_id(case_id) && is_safe_id(ev_id),
+                [case_id, "evidence", ev_id, "finalize"] => is_safe_id(case_id) && is_safe_id(ev_id),
+                [case_id, "runs", run_id] => is_safe_id(case_id) && is_safe_id(run_id),
+                _ => false,
+            };
         }
         false
     }
@@ -314,7 +326,14 @@ impl RuntimeManager {
         let mut req = match method.to_uppercase().as_str() {
             "GET" => client.get(&url),
             "POST" => {
-                if path != "/api/v1/cases" {
+                let post_allowed = path == "/api/v1/cases"
+                    || path.ends_with("/evidence")
+                    || path.ends_with("/finalize")
+                    || path.ends_with("/runs")
+                    || path.ends_with("/findings")
+                    || path.ends_with("/reports")
+                    || path.ends_with("/ai/query");
+                if !post_allowed {
                     return Err(format!("POST not permitted on desktop proxy path: {path}"));
                 }
                 let b = client.post(&url).header("Content-Type", "application/json");

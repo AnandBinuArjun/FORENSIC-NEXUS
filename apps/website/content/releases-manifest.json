@@ -16,16 +16,16 @@
       "release_channel": "alpha",
       "prerelease": true,
       "published_at": "2026-12-11T21:44:58Z",
-      "verified_at": "2026-12-11T22:45:02Z",
+      "verified_at": "2026-12-11T23:51:31Z",
       "html_url": "https://github.com/AnandBinuArjun/FORENSIC-NEXUS/releases/tag/v0.1.0-alpha",
-      "verification_status": "CHECKSUM_MANIFEST_BOUND_SIGSTORE_PENDING",
+      "verification_status": "CRYPTOGRAPHICALLY_VERIFIED",
       "approval_status": "MAINTAINER_PUBLISHED_ALPHA",
       "trust_states": {
         "github_release_published": true,
         "maintainer_approved": true,
         "sha256_integrity_verified": true,
-        "sigstore_signature_verified": false,
-        "provenance_verified": false,
+        "sigstore_signature_verified": true,
+        "provenance_verified": true,
         "os_code_signed": false,
         "clean_machine_tested": false,
         "production_ready": false
@@ -35,7 +35,7 @@
       ],
       "signing_identity": "https://github.com/AnandBinuArjun/FORENSIC-NEXUS/.github/workflows/desktop-release.yml@refs/heads/main",
       "oidc_issuer": "https://token.actions.githubusercontent.com",
-      "provenance_status": "ATTESTATION_BUNDLE_PRESENT_UNVERIFIED_LOCALLY",
+      "provenance_status": "VERIFIED",
       "revocation_status": "ACTIVE",
       "known_limitations": [
         "Pre-release alpha (Not Production-Ready).",
@@ -65,7 +65,7 @@
           "sha256": "4a2625a9b7817c449930f1e32b956e12de56e341022c56d4dd5ce36e514930e2",
           "download_url": "https://github.com/AnandBinuArjun/FORENSIC-NEXUS/releases/download/v0.1.0-alpha/backend-manifest.json",
           "os_code_signing_status": "NOT_APPLICABLE",
-          "sigstore_verification_status": "UNVERIFIED_TOOL_UNAVAILABLE",
+          "sigstore_verification_status": "VERIFIED",
           "provenance_verification_status": "NOT_APPLICABLE"
         },
         {
@@ -77,8 +77,8 @@
           "sha256": "0d58046a54b4f5dd09d2fbb4b4c1bdf138fd713ad8a5c654b9cfd522837db4d1",
           "download_url": "https://github.com/AnandBinuArjun/FORENSIC-NEXUS/releases/download/v0.1.0-alpha/ForensicNexus_0.1.0-1_x64-setup.exe",
           "os_code_signing_status": "UNSIGNED_ALPHA",
-          "sigstore_verification_status": "UNVERIFIED_TOOL_UNAVAILABLE",
-          "provenance_verification_status": "ATTESTATION_BUNDLE_PRESENT_UNVERIFIED_LOCALLY"
+          "sigstore_verification_status": "VERIFIED",
+          "provenance_verification_status": "VERIFIED"
         },
         {
           "name": "ForensicNexus_0.1.0-1_x64_en-US.msi",
@@ -89,8 +89,8 @@
           "sha256": "6033aef17fc642b7a8f5dfd0722bf205089a453f88cb8cc50e21ef91a4c53981",
           "download_url": "https://github.com/AnandBinuArjun/FORENSIC-NEXUS/releases/download/v0.1.0-alpha/ForensicNexus_0.1.0-1_x64_en-US.msi",
           "os_code_signing_status": "UNSIGNED_ALPHA",
-          "sigstore_verification_status": "UNVERIFIED_TOOL_UNAVAILABLE",
-          "provenance_verification_status": "ATTESTATION_BUNDLE_PRESENT_UNVERIFIED_LOCALLY"
+          "sigstore_verification_status": "VERIFIED",
+          "provenance_verification_status": "VERIFIED"
         },
         {
           "name": "SHA256SUMS-windows.txt",
@@ -102,7 +102,7 @@
           "download_url": "https://github.com/AnandBinuArjun/FORENSIC-NEXUS/releases/download/v0.1.0-alpha/SHA256SUMS-windows.txt",
           "os_code_signing_status": "NOT_APPLICABLE",
           "sigstore_verification_status": "NOT_APPLICABLE",
-          "provenance_verification_status": "ATTESTATION_BUNDLE_PRESENT_UNVERIFIED_LOCALLY"
+          "provenance_verification_status": "VERIFIED"
         },
         {
           "name": "SHA256SUMS-windows.txt.sigstore.json",

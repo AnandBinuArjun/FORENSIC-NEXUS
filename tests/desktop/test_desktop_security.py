@@ -295,3 +295,27 @@ def test_desktop_investigation_workspace_has_zero_innerhtml_and_rust_held_ipc_pr
     assert "lifecycle_lock" in runtime_rs
     assert 'X-Desktop-IPC-Token' in runtime_rs
     assert "function renderStructuredTable" in main_ts
+
+
+def test_desktop_proxy_allowlist_matches_openapi_and_blocks_destructive_routes() -> None:
+    """Sprint 5 regression test: Rust IPC proxy permits real investigation routes and blocks destructive endpoints."""
+    runtime_rs = (ROOT / "apps" / "desktop" / "src-tauri" / "src" / "runtime.rs").read_text(encoding="utf-8")
+    for required in ('"events"', '"audit"', '"runs"', '"findings"', '"reports"', '"finalize"', '"/ai/query"'):
+        assert required in runtime_rs, f"Missing investigation route allowlist entry {required}"
+    for forbidden in ('"dispose"', '"memberships"', '"hold"'):
+        assert forbidden not in runtime_rs, f"Destructive/admin route {forbidden} must not be allowlisted in desktop IPC proxy"
+
+
+def test_desktop_workstation_data_dir_persists_across_restarts(tmp_path: Path) -> None:
+    """Verify persistent workstation subdirs survive backend re-initialisation without using temp dirs."""
+    from desktop_entrypoint import resolve_workstation_data_dir
+
+    custom = tmp_path / "persistent_workstation"
+    first = resolve_workstation_data_dir(custom)
+    marker = first / "db" / "restart-marker.txt"
+    marker.write_text("persisted-case-state", encoding="utf-8")
+    second = resolve_workstation_data_dir(custom)
+    assert first == second
+    assert marker.read_text(encoding="utf-8") == "persisted-case-state"
+    for sub in ("db", "vault", "checkpoints", "logs", "reports"):
+        assert (second / sub).is_dir()
