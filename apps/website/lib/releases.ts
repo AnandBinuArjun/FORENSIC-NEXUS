@@ -1,22 +1,46 @@
 import manifestData from "@/content/releases-manifest.json";
 
+export type ArtifactType =
+  | "installer"
+  | "checksum"
+  | "signature"
+  | "provenance"
+  | "manifest"
+  | "sbom"
+  | "other";
+
 export interface ReleaseAsset {
   name: string;
+  platform: string;
+  architecture: string;
+  artifact_type: ArtifactType;
   size_bytes: number;
-  content_type: string;
+  sha256: string | null;
   download_url: string;
+  os_code_signing_status: string;
+  sigstore_verification_status: string;
+  provenance_verification_status: string;
 }
 
 export interface PublishedRelease {
-  tag_name: string;
+  release_id: number;
+  release_tag: string;
   name: string;
-  classification: string;
+  application_version: string;
+  source_commit: string;
+  release_channel: string;
   prerelease: boolean;
   published_at: string;
+  verified_at: string;
   html_url: string;
-  has_checksums: boolean;
-  has_sigstore_signature: boolean;
-  os_code_signed: boolean;
+  verification_status: string;
+  approval_status: string;
+  supported_platforms: string[];
+  signing_identity: string | null;
+  oidc_issuer: string | null;
+  provenance_status: string;
+  revocation_status: string;
+  known_limitations: string[];
   assets: ReleaseAsset[];
 }
 
@@ -33,6 +57,11 @@ export interface ReleasesManifest {
 
 export function getReleasesManifest(): ReleasesManifest {
   return manifestData as ReleasesManifest;
+}
+
+export function getLatestRelease(): PublishedRelease | null {
+  const manifest = getReleasesManifest();
+  return manifest.releases.length > 0 ? manifest.releases[0] : null;
 }
 
 export function formatBytes(bytes: number): string {

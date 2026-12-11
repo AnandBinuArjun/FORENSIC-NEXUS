@@ -1,16 +1,36 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { ChecksumCopy } from "@/components/ChecksumCopy";
+import { Breadcrumbs } from "@/components/EditorialPrimitives";
 import { JsonLd } from "@/components/JsonLd";
+import { getLatestRelease } from "@/lib/releases";
 import { buildBreadcrumbSchema } from "@/lib/schema";
 
 export const metadata: Metadata = {
   title: "Verify Downloads & Cryptographic Signatures",
   description:
-    "How to verify ForensicNexus release artefacts using SHA-256 checksums, Sigstore Cosign bundles, GitHub Build Provenance attestations, and Authenticode status.",
+    "Verify ForensicNexus release artefacts using exact SHA-256 checksums, Sigstore Cosign bundles, and GitHub CLI SLSA Build Provenance attestations.",
   alternates: { canonical: "/download/verify" },
 };
 
 export default function VerifyDownloadPage() {
+  const latest = getLatestRelease();
+  const exe =
+    latest?.assets.find((a) => a.name.toLowerCase().endsWith(".exe"))?.name ??
+    "ForensicNexus_0.1.0-1_x64-setup.exe";
+  const msi =
+    latest?.assets.find((a) => a.name.toLowerCase().endsWith(".msi"))?.name ??
+    "ForensicNexus_0.1.0-1_x64_en-US.msi";
+  const checksumFile =
+    latest?.assets.find((a) => a.artifact_type === "checksum")?.name ?? "SHA256SUMS-windows.txt";
+  const sigBundle =
+    latest?.assets.find((a) => a.artifact_type === "signature")?.name ??
+    "SHA256SUMS-windows.txt.sigstore.json";
+  const signingIdentity =
+    latest?.signing_identity ??
+    "https://github.com/AnandBinuArjun/FORENSIC-NEXUS/.github/workflows/desktop-release.yml@refs/heads/main";
+  const oidcIssuer = latest?.oidc_issuer ?? "https://token.actions.githubusercontent.com";
+
   return (
     <>
       <JsonLd
@@ -23,54 +43,79 @@ export default function VerifyDownloadPage() {
 
       <section className="section">
         <div className="container">
-          <p className="eyebrow">Supply-Chain Integrity</p>
+          <Breadcrumbs
+            items={[
+              { label: "Home", href: "/" },
+              { label: "Download", href: "/download" },
+              { label: "Verify" },
+            ]}
+          />
+          <p className="eyebrow">SUPPLY-CHAIN VERIFICATION · {latest?.release_tag ?? "v0.1.0-alpha"}</p>
           <h1 className="page-title">Verify ForensicNexus Releases &amp; Signatures</h1>
           <p className="lead">
-            Every published ForensicNexus release is accompanied by a SHA-256 checksum manifest,
-            Sigstore keyless signature bundle, and GitHub Build Provenance attestation. Never run an
-            installer without verifying its digest first.
+            All commands below are generated directly from the active release manifest so filenames,
+            signing identities, and OIDC issuers match the published GitHub Release.
           </p>
 
-          <div className="notice-banner" style={{ marginBottom: "2rem" }}>
-            <strong>Sigstore vs. OS Code Signing (Authenticode / Apple Notarisation):</strong>{" "}
-            Sigstore Cosign proves that a release manifest was built by the official GitHub Actions
-            workflow from the verified repository commit. It is <em>not</em> a substitute for
-            Windows Authenticode or macOS Apple Developer notarisation. Unsigned alpha installers
-            will trigger Windows SmartScreen warnings until an Authenticode certificate is
-            configured.
+          <div className="callout" style={{ marginBottom: "2rem" }}>
+            <strong>Sigstore vs. Windows Authenticode:</strong> Sigstore Cosign and GitHub Build
+            Provenance prove that the artefact was built by the official GitHub Actions workflow from
+            the repository. They do <em>not</em> replace Windows Authenticode or Apple Developer
+            notarisation. Never bypass OS warnings blindly—verify cryptographic hashes and
+            provenance first.
           </div>
 
-          <h2 className="section-title">1. Verify SHA-256 Checksum</h2>
-          <pre className="code-block">{`# Windows (PowerShell)
-Get-FileHash .\ForensicNexus-Setup-x64.exe -Algorithm SHA256
-Get-Content .\SHA256SUMS-windows.txt
+          <div style={{ display: "grid", gap: "1.75rem", marginBottom: "2rem" }}>
+            <div>
+              <h2 className="section-title" style={{ fontSize: "1.45rem" }}>
+                1. Verify SHA-256 Checksums (PowerShell / Linux / macOS)
+              </h2>
+              <ChecksumCopy
+                label="Windows PowerShell"
+                value={`Get-FileHash .\\${exe} -Algorithm SHA256
+Get-FileHash .\\${msi} -Algorithm SHA256
+Get-Content .\\${checksumFile}`}
+              />
+              <div style={{ marginTop: "1rem" }}>
+                <ChecksumCopy
+                  label="Linux / macOS Shell"
+                  value={`sha256sum -c ${checksumFile}
+# macOS alternative:
+shasum -a 256 -c ${checksumFile}`}
+                />
+              </div>
+            </div>
 
-# Linux / macOS
-sha256sum -c SHA256SUMS.txt`}</pre>
+            <div>
+              <h2 className="section-title" style={{ fontSize: "1.45rem" }}>
+                2. Verify Sigstore Cosign Signature Bundle
+              </h2>
+              <ChecksumCopy
+                label="Cosign Blob Verification"
+                value={`cosign verify-blob \\
+  --bundle ${sigBundle} \\
+  --certificate-identity "${signingIdentity}" \\
+  --certificate-oidc-issuer "${oidcIssuer}" \\
+  ${checksumFile}`}
+              />
+            </div>
 
-          <h2 className="section-title" style={{ marginTop: "2rem" }}>
-            2. Verify Sigstore Cosign Signature Bundle
-          </h2>
-          <pre className="code-block">{`cosign verify-blob \\
-  --bundle SHA256SUMS-windows.txt.sigstore.json \\
-  --certificate-identity "https://github.com/AnandBinuArjun/FORENSIC-NEXUS/.github/workflows/desktop-release.yml@refs/tags/v0.1.0-alpha.1" \\
-  --certificate-oidc-issuer "https://token.actions.githubusercontent.com" \\
-  SHA256SUMS-windows.txt`}</pre>
-
-          <h2 className="section-title" style={{ marginTop: "2rem" }}>
-            3. Verify GitHub Build Provenance &amp; Release Verifier CLI
-          </h2>
-          <pre className="code-block">{`# Verify SLSA provenance attestation via GitHub CLI
-gh attestation verify SHA256SUMS-windows.txt --repo AnandBinuArjun/FORENSIC-NEXUS
-
-# Run ForensicNexus fail-closed release verifier
-python tools/verify_release.py --help`}</pre>
-
-          <div style={{ marginTop: "2rem" }}>
-            <Link href="/download" className="btn btn-secondary">
-              ← Back to Download Centre
-            </Link>
+            <div>
+              <h2 className="section-title" style={{ fontSize: "1.45rem" }}>
+                3. Verify GitHub SLSA Build Provenance Attestation
+              </h2>
+              <ChecksumCopy
+                label="GitHub CLI Attestation Verification"
+                value={`gh attestation verify .\\${exe} --repo AnandBinuArjun/FORENSIC-NEXUS
+gh attestation verify .\\${msi} --repo AnandBinuArjun/FORENSIC-NEXUS
+gh attestation verify .\\${checksumFile} --repo AnandBinuArjun/FORENSIC-NEXUS`}
+              />
+            </div>
           </div>
+
+          <Link href="/download" className="btn btn-secondary">
+            ← Back to Download Centre
+          </Link>
         </div>
       </section>
     </>

@@ -1,36 +1,35 @@
 import type { MetadataRoute } from "next";
 import { SITE } from "@/lib/site";
 
-const ROUTES = [
-  "",
-  "/download",
-  "/download/verify",
-  "/features",
-  "/features/evidence-management",
-  "/features/investigation-intelligence",
-  "/features/reporting",
-  "/desktop",
-  "/enterprise",
-  "/security",
-  "/trust",
-  "/docs",
-  "/case-studies",
-  "/screenshots",
-  "/system-requirements",
-  "/knowledge-base",
-  "/faq",
-  "/roadmap",
-  "/about",
-  "/privacy",
-  "/license",
+const ROUTE_ENTRIES: Array<{ path: string; lastModified: string; changeFrequency: "weekly" | "monthly"; priority: number }> = [
+  { path: "", lastModified: "2026-12-11", changeFrequency: "weekly", priority: 1.0 },
+  { path: "/download", lastModified: "2026-12-11", changeFrequency: "weekly", priority: 0.95 },
+  { path: "/download/verify", lastModified: "2026-12-11", changeFrequency: "weekly", priority: 0.9 },
+  { path: "/features", lastModified: "2026-12-11", changeFrequency: "monthly", priority: 0.9 },
+  { path: "/features/evidence-management", lastModified: "2026-12-11", changeFrequency: "monthly", priority: 0.85 },
+  { path: "/features/investigation-intelligence", lastModified: "2026-12-11", changeFrequency: "monthly", priority: 0.85 },
+  { path: "/features/reporting", lastModified: "2026-12-11", changeFrequency: "monthly", priority: 0.85 },
+  { path: "/desktop", lastModified: "2026-12-11", changeFrequency: "monthly", priority: 0.85 },
+  { path: "/enterprise", lastModified: "2026-12-11", changeFrequency: "monthly", priority: 0.85 },
+  { path: "/security", lastModified: "2026-12-11", changeFrequency: "monthly", priority: 0.85 },
+  { path: "/trust", lastModified: "2026-12-11", changeFrequency: "weekly", priority: 0.9 },
+  { path: "/docs", lastModified: "2026-12-11", changeFrequency: "weekly", priority: 0.9 },
+  { path: "/case-studies", lastModified: "2026-12-11", changeFrequency: "monthly", priority: 0.8 },
+  { path: "/screenshots", lastModified: "2026-12-11", changeFrequency: "monthly", priority: 0.75 },
+  { path: "/system-requirements", lastModified: "2026-12-11", changeFrequency: "monthly", priority: 0.75 },
+  { path: "/knowledge-base", lastModified: "2026-12-11", changeFrequency: "monthly", priority: 0.8 },
+  { path: "/faq", lastModified: "2026-12-11", changeFrequency: "monthly", priority: 0.8 },
+  { path: "/roadmap", lastModified: "2026-12-11", changeFrequency: "monthly", priority: 0.75 },
+  { path: "/about", lastModified: "2026-12-11", changeFrequency: "monthly", priority: 0.75 },
+  { path: "/privacy", lastModified: "2026-12-11", changeFrequency: "monthly", priority: 0.6 },
+  { path: "/license", lastModified: "2026-12-11", changeFrequency: "monthly", priority: 0.6 },
 ];
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const now = new Date();
-  return ROUTES.map((route) => ({
-    url: `${SITE.url}${route}`,
-    lastModified: now,
-    changeFrequency: route === "" || route === "/download" ? "weekly" : "monthly",
-    priority: route === "" ? 1.0 : route === "/download" || route === "/features" || route === "/docs" ? 0.9 : 0.75,
+  return ROUTE_ENTRIES.map((entry) => ({
+    url: `${SITE.url}${entry.path}`,
+    lastModified: new Date(entry.lastModified),
+    changeFrequency: entry.changeFrequency,
+    priority: entry.priority,
   }));
 }

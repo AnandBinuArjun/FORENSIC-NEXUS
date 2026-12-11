@@ -105,6 +105,7 @@ nav:
       - Case 04 Network Forensics: case-studies/CASE_04_NETWORK_FORENSICS.md
       - Case 05 Cloud Forensics: case-studies/CASE_05_CLOUD_FORENSICS.md
   - Audits:
+      - Complete Repository Audit: audits/COMPLETE_REPOSITORY_AUDIT.md
       - Website Redesign Validation: audits/WEBSITE_REDESIGN_VALIDATION.md
       - Final Website Validation Report: audits/FINAL_WEBSITE_VALIDATION_REPORT.md
       - Complete Repository Baseline: audits/COMPLETE_REPOSITORY_BASELINE.md

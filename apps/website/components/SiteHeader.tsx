@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { ChevronDown, Menu, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { getReleasesManifest } from "@/lib/releases";
 import { PRODUCT_MENU, RESOURCES_MENU, SITE, SOLUTIONS_MENU } from "@/lib/site";
 
 type MenuKey = "product" | "solutions" | "resources" | null;
@@ -17,6 +18,7 @@ export function SiteHeader() {
   const [openMenu, setOpenMenu] = useState<MenuKey>(null);
   const [mobileOpen, setMobileOpen] = useState(false);
   const headerRef = useRef<HTMLElement>(null);
+  const releases = getReleasesManifest();
 
   useEffect(() => {
     function handleKeyDown(event: KeyboardEvent) {
@@ -47,10 +49,14 @@ export function SiteHeader() {
       <div className="announcement-bar" role="region" aria-label="Release classification notice">
         <div className="container announcement-inner">
           <span>
-            <strong>{SITE.maturityLabel}</strong> — Free &amp; Open-Source (Apache-2.0). Public
-            installers await release approval.
+            <strong>{SITE.maturityLabel}</strong> — Free &amp; Open-Source (Apache-2.0).{" "}
+            {releases.published_release_count > 0 && releases.latest_release
+              ? `Pre-release ${releases.latest_release} (Windows x64 unsigned alpha) published on GitHub Releases.`
+              : "Public installers await release approval."}
           </span>
-          <Link href="/trust">Inspect Trust Centre →</Link>
+          <Link href={releases.published_release_count > 0 ? "/download" : "/trust"}>
+            {releases.published_release_count > 0 ? "Download & Verify →" : "Inspect Trust Centre →"}
+          </Link>
         </div>
       </div>
 

@@ -1,0 +1,9 @@
+{
+  "schema_version": "1.0.0",
+  "product": "ForensicNexus",
+  "canonical_version": "0.1.0-alpha",
+  "release_tag": "v0.1.0-alpha",
+  "release_channel": "alpha",
+  "desktop_wix_version": "0.1.0-1",
+  "desktop_wix_note": "WiX 3 / Tauri 2 MSI requires optional SemVer pre-release identifiers to be numeric-only (<= 65535); 0.1.0-1 maps to canonical v0.1.0-alpha."
+}
