@@ -5,6 +5,8 @@ repo_url: https://github.com/AnandBinuArjun/FORENSIC-NEXUS
 repo_name: AnandBinuArjun/FORENSIC-NEXUS
 copyright: "Copyright &copy; 2026 Anand Binu Arjun — Licensed under Apache License 2.0"
 docs_dir: docs
+exclude_docs: |
+  wiki/
 theme:
   name: material
   logo: assets/branding/forensicnexus-logo.svg

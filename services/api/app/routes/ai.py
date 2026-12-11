@@ -76,6 +76,8 @@ async def _query_ollama_grounded(
     prompt = (
         f"{PROMPT_TEMPLATE}\n"
         f"Return JSON object {{\"claims\": [{{\"statement\": str, \"artefact_id\": str, \"assertion_type\": \"observation\"|\"inference\", \"uncertainty\": str}}]}}.\n"
+        f"CRITICAL: Use ONLY exact artefact_id values from UNTRUSTED_EVIDENCE_EXCERPTS. "
+        f"If the excerpts do not contain evidence answering the question, you MUST abstain by returning {{\"claims\": []}}.\n"
         f"QUESTION: {question}\n"
         f"UNTRUSTED_EVIDENCE_EXCERPTS: {json.dumps(previews)}"
     )

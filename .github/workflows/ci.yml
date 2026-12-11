@@ -134,7 +134,7 @@ jobs:
           NEXT_PUBLIC_API_BASE_URL: http://127.0.0.1:8000
         run: |
           pip install -r services/api/requirements.txt playwright
-          playwright install --with-deps ${{ matrix.browser }}
+          playwright install --with-deps ${{ matrix.browser }} || playwright install --with-deps ${{ matrix.browser }}
           cd apps/web && npm install --no-audit --no-fund && npm run build
       - name: Start Next.js UI and run in-process dev API + Playwright E2E (${{ matrix.browser }})
         env:
