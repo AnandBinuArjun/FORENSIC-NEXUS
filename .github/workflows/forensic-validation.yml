@@ -29,7 +29,7 @@ jobs:
   live-ollama-evaluation:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -68,7 +68,7 @@ jobs:
   forensic-engines-inventory:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Build Dockerfile.forensics & verify pinned DFIR engine binaries + 3x Sleuth Kit adapter
         run: |
           docker build -f services/worker/Dockerfile.forensics -t forensicnexus-forensics:val .
