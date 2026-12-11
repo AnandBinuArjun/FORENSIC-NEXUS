@@ -59,30 +59,5 @@ jobs:
             '
           docker run --rm --network=none --read-only --tmpfs /tmp:rw,size=256m \
             --cap-drop=ALL --security-opt=no-new-privileges:true \
-            -e PYTHONPATH=/app/services/worker \
-            forensicnexus-forensics:val python3 -c '
-              import hashlib, struct
-              from pathlib import Path
-              from adapters.registry import ADAPTER_REGISTRY
-              img = bytearray(512 * 128)
-              img[0:3] = b"\xeb\x3c\x90"
-              img[3:11] = b"FNEXLAB "
-              struct.pack_into("<HBHBHHBHHHII", img, 11, 512, 1, 1, 2, 16, 128, 0xF0, 1, 18, 2, 0, 0)
-              img[38] = 0x29
-              img[54:62] = b"FAT12   "
-              img[510:512] = b"\x55\xaa"
-              img[512:515] = b"\xf0\xff\xff"
-              img[1024:1027] = b"\xf0\xff\xff"
-              e0 = bytearray(32); e0[0:11] = b"NOTES   TXT"; e0[11] = 0x20; struct.pack_into("<HHI", e0, 26, 2, 0, 12)
-              img[1536:1568] = e0
-              p = Path("/tmp/fat12_ci.dd")
-              p.write_bytes(bytes(img))
-              adapter = ADAPTER_REGISTRY["disk.tsk_fls"]
-              digests = []
-              for i in range(3):
-                  res = adapter.run(p, {})
-                  assert res.status == "completed", res
-                  digests.append(hashlib.sha256(str([a.payload for a in res.artefacts]).encode()).hexdigest())
-              assert len(set(digests)) == 1, f"Non-deterministic fls output: {digests}"
-              print(f"3x disk.tsk_fls adapter PASSED deterministically (sha256={digests[0][:16]}...)")
-            '
+            -v "$PWD/tools:/app/tools:ro" \
+            forensicnexus-forensics:val python3 /app/tools/verify_forensics_container_3x.py
