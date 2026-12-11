@@ -28,7 +28,7 @@ concurrency:
 jobs:
   website-build-and-validate:
     name: Website Typecheck, Security Audit, Build & Manifest Verification
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
@@ -67,7 +67,7 @@ jobs:
       - name: Run Playwright browser E2E checks (Homepage, Download, Docs, API, Learn, Help, Matrix, TCO, Mobile)
         working-directory: apps/website
         run: |
-          npm install --no-save playwright@1.51.1
+          npm install --no-save --no-audit --no-fund playwright@latest
           npx playwright install --with-deps chromium
           npm run start &
           SERVER_PID=$!
