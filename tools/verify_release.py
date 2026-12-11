@@ -33,7 +33,7 @@ from cryptography.exceptions import InvalidSignature
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
 
 SEMVER_TAG_RE = re.compile(
-    r"^v(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-(alpha|beta|rc)(?:\.([1-9]\d*))?)?$"
+    r"^v(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-(?:(alpha|beta|rc)(?:\.([1-9]\d*))?|([1-9]\d*)))?$"
 )
 SHA256_HEX_RE = re.compile(r"^[0-9a-f]{64}$")
 DIGEST_RE = re.compile(r"^sha256:[0-9a-f]{64}$")
@@ -63,9 +63,16 @@ def validate_release_version(version_tag: str) -> tuple[str, str]:
     if not m:
         raise ValueError(
             f"Invalid release version_tag {version_tag!r}: must match SemVer "
-            "(e.g. v0.1.0-alpha, v0.2.0-beta.1, v1.0.0-rc.1, v1.0.0)"
+            "(e.g. v0.1.0-alpha, v0.1.0-1, v0.2.0-beta.1, v1.0.0-rc.1, v1.0.0)"
         )
     pre = m.group(4)
+    numeric_pre = m.group(6)
+    if numeric_pre is not None:
+        if int(numeric_pre) > 65535:
+            raise ValueError(
+                f"Invalid numeric pre-release in {version_tag!r}: WiX MSI requires <= 65535"
+            )
+        return version_tag, "alpha"
     classification = pre if pre in ("alpha", "beta", "rc") else "production"
     return version_tag, classification
 
