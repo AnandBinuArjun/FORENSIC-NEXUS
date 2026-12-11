@@ -380,3 +380,18 @@ def test_trivy_policy_enforces_unfixed_critical_fixable_high_and_rejects_expired
     )
     exp_errs = evaluate_trivy_report(trivy_rep, exp_file)
     assert any("Expired vulnerability exception rejected" in e for e in exp_errs)
+
+
+def test_web_container_updates_alpine_packages_before_blocking_scan() -> None:
+    """Keep the web runtime patched while preserving the blocking Trivy policy."""
+    dockerfile = (ROOT / "apps" / "web" / "Dockerfile").read_text(encoding="utf-8")
+    runner_stage = dockerfile.split("FROM node:22-alpine AS runner", maxsplit=1)[1]
+    assert "RUN apk upgrade --no-cache" in runner_stage
+
+    workflow = (ROOT / ".github" / "workflows" / "release.yml").read_text(encoding="utf-8")
+    scan_job = workflow.split("build-and-scan-containers:", maxsplit=1)[1].split(
+        "\n  prepare-and-sign-release:", maxsplit=1
+    )[0]
+    assert 'exit-code: "0"' in scan_job
+    assert "python tools/verify_release.py" in scan_job
+    assert "if: always()" in scan_job

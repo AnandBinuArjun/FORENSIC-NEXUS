@@ -77,3 +77,9 @@
 - **Context:** The forensic validation workflow must inventory pinned engine binaries and execute a synthetic Case 02 investigation without granting network access or writable access to the image filesystem.
 - **Decision:** The validation image installs only the pinned API runtime packages needed by the synthetic integration script alongside worker and forensic-engine dependencies. It sets `HOME=/tmp`; validation containers use `--network=none`, `--read-only`, and a disposable `/tmp` tmpfs for Volatility's cache.
 - **Consequences:** Engine initialization can use ephemeral cache files without weakening the read-only root filesystem or allowing network access. The temporary cache is discarded when the validation container exits.
+
+## ADR-010: Patch Web Runtime Packages Before Vulnerability Gating
+- **Status:** Accepted (Release workflow)
+- **Context:** The release Trivy gate reported a blocking CRITICAL vulnerability in the built web image.
+- **Decision:** Upgrade Alpine packages in the final web runtime stage before scanning. Keep Trivy report generation non-blocking at the action level, then enforce the repository's fail-closed vulnerability policy with `tools/verify_release.py`; always retain the scan reports for diagnosis.
+- **Consequences:** Image OS fixes are applied before the security gate without weakening the blocking vulnerability policy, and a failed gate leaves its evidence available for investigation.

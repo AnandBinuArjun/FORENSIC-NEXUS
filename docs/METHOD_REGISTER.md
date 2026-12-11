@@ -2,6 +2,8 @@
 
 Last updated: 2026-12-10 (API test suite and isolated Docker forensic-engine validation)
 
+Container-image SBOM and vulnerability checks are release-engineering controls, not forensic methods; they do not alter the validation status of the methods listed here.
+
 | Method | Version | Fixture digest / Vector | Expected | Observed | Reviewer | Status |
 |---|---|---|---|---|---|---|
 | `ingest.sha256` | `1.0.0` | NIST SHA-256 vectors (`""`, `"abc"`) + corrupt 1-byte upload | Exact SHA-256 & byte count; corrupt byte quarantined (`409`) | Passed (`test_sha256_known_vectors`, `test_corrupt_upload_quarantined_and_stale_reconciled`) | Automated Gate (Human review pending) | Validated (Lab fixtures) |
