@@ -100,7 +100,7 @@ def classify_asset(name: str) -> tuple[str, str, str]:
     return ("multi", "all", "other")
 
 
-def _curl_get_text(url: str, *, accept: str | None = None) -> str:
+def _curl_get_bytes(url: str, *, accept: str | None = None) -> bytes:
     cmd = ["curl", "-fsSL", "-H", "User-Agent: ForensicNexus-Website-Release-Sync/2.0"]
     if accept:
         cmd.extend(["-H", f"Accept: {accept}"])
@@ -108,8 +108,12 @@ def _curl_get_text(url: str, *, accept: str | None = None) -> str:
     if token and url.startswith("https://api.github.com/"):
         cmd.extend(["-H", f"Authorization: Bearer {token}"])
     cmd.append(url)
-    proc = subprocess.run(cmd, capture_output=True, text=True, check=True, timeout=25)
+    proc = subprocess.run(cmd, capture_output=True, check=True, timeout=25)
     return proc.stdout
+
+
+def _curl_get_text(url: str, *, accept: str | None = None) -> str:
+    return _curl_get_bytes(url, accept=accept).decode("utf-8")
 
 
 def fetch_github_releases(repo: str) -> list[dict[str, Any]]:
@@ -137,15 +141,15 @@ def parse_sha256sums_text(text: str) -> dict[str, str]:
     return digests
 
 
-def try_verify_sigstore_bundle(checksum_text: str, bundle_text: str) -> str:
+def try_verify_sigstore_bundle(checksum_bytes: bytes, bundle_bytes: bytes) -> str:
     cosign = shutil.which("cosign")
     if not cosign:
         return "UNVERIFIED_TOOL_UNAVAILABLE"
     with tempfile.TemporaryDirectory() as tmp:
         c_path = Path(tmp) / "SHA256SUMS-windows.txt"
         b_path = Path(tmp) / "SHA256SUMS-windows.txt.sigstore.json"
-        c_path.write_text(checksum_text, encoding="utf-8")
-        b_path.write_text(bundle_text, encoding="utf-8")
+        c_path.write_bytes(checksum_bytes)
+        b_path.write_bytes(bundle_bytes)
         proc = subprocess.run(
             [
                 cosign,
@@ -157,6 +161,33 @@ def try_verify_sigstore_bundle(checksum_text: str, bundle_text: str) -> str:
                 "--certificate-oidc-issuer",
                 TRUSTED_OIDC_ISSUER,
                 str(c_path),
+            ],
+            capture_output=True,
+            text=True,
+            timeout=30,
+        )
+        return "VERIFIED" if proc.returncode == 0 else "FAILED"
+
+
+def try_verify_gh_attestation(subject_bytes: bytes, bundle_bytes: bytes, repo: str = DEFAULT_REPO) -> str:
+    gh = shutil.which("gh")
+    if not gh:
+        return "ATTESTATION_BUNDLE_PRESENT_UNVERIFIED_LOCALLY"
+    with tempfile.TemporaryDirectory() as tmp:
+        s_path = Path(tmp) / "SHA256SUMS-windows.txt"
+        b_path = Path(tmp) / "attestation.sigstore.json"
+        s_path.write_bytes(subject_bytes)
+        b_path.write_bytes(bundle_bytes)
+        proc = subprocess.run(
+            [
+                gh,
+                "attestation",
+                "verify",
+                str(s_path),
+                "--bundle",
+                str(b_path),
+                "--repo",
+                repo,
             ],
             capture_output=True,
             text=True,
@@ -230,9 +261,9 @@ def build_manifest(
         raw_assets = rel.get("assets") or []
         seen_names: set[str] = set()
         checksum_map: dict[str, str] = {}
-        checksum_text_raw: str | None = None
-        sigstore_bundle_raw: str | None = None
-        has_provenance_file = False
+        checksum_bytes_raw: bytes | None = None
+        sigstore_bundle_raw: bytes | None = None
+        provenance_bundle_raw: bytes | None = None
 
         if fetch_checksums:
             for asset in raw_assets:
@@ -242,20 +273,25 @@ def build_manifest(
                     continue
                 lower_a = aname.lower()
                 if "sha256sums" in lower_a and lower_a.endswith(".txt"):
-                    checksum_text_raw = _curl_get_text(adl)
-                    checksum_map.update(parse_sha256sums_text(checksum_text_raw))
+                    checksum_bytes_raw = _curl_get_bytes(adl)
+                    checksum_map.update(parse_sha256sums_text(checksum_bytes_raw.decode("utf-8")))
                 elif "sha256sums" in lower_a and lower_a.endswith(".sigstore.json"):
-                    sigstore_bundle_raw = _curl_get_text(adl)
+                    sigstore_bundle_raw = _curl_get_bytes(adl)
                 elif "attestation" in lower_a and lower_a.endswith(".sigstore.json"):
-                    has_provenance_file = True
+                    provenance_bundle_raw = _curl_get_bytes(adl)
 
         sigstore_status = "MISSING"
-        if checksum_text_raw and sigstore_bundle_raw:
-            sigstore_status = try_verify_sigstore_bundle(checksum_text_raw, sigstore_bundle_raw)
+        if checksum_bytes_raw and sigstore_bundle_raw:
+            sigstore_status = try_verify_sigstore_bundle(checksum_bytes_raw, sigstore_bundle_raw)
         elif sigstore_bundle_raw:
             sigstore_status = "UNVERIFIED_MISSING_CHECKSUMS"
 
-        provenance_status = "ATTESTATION_BUNDLE_PRESENT_UNVERIFIED_LOCALLY" if has_provenance_file else "MISSING"
+        if checksum_bytes_raw and provenance_bundle_raw:
+            provenance_status = try_verify_gh_attestation(checksum_bytes_raw, provenance_bundle_raw, repo)
+        elif provenance_bundle_raw:
+            provenance_status = "ATTESTATION_BUNDLE_PRESENT_UNVERIFIED_LOCALLY"
+        else:
+            provenance_status = "MISSING"
 
         source_commit = str(rel.get("target_commitish") or "")
         if fetch_checksums and not re.fullmatch(r"[0-9a-f]{40}", source_commit):

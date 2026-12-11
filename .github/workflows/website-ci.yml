@@ -50,7 +50,7 @@ jobs:
       - name: Live cryptographic verification of published installers & Sigstore bundle
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: python scripts/website/sync_releases.py --verify-binaries --check-only
+        run: python scripts/website/sync_releases.py --verify-binaries --require-sigstore --check-only
       - name: Install locked dependencies & run npm security audit
         working-directory: apps/website
         run: |

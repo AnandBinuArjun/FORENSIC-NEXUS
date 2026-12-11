@@ -80,3 +80,21 @@ def test_validator_rejects_substituted_manifest_host_and_forged_crypto_verified(
     p2.write_text(json.dumps(forged), encoding="utf-8")
     r2 = subprocess.run([sys.executable, str(VALIDATOR_PATH), "--manifest", str(p2)], capture_output=True, text=True)
     assert r2.returncode != 0
+
+
+def test_try_verify_sigstore_bundle_preserves_exact_crlf_bytes() -> None:
+    mod = _load_sync_module()
+    observed: dict[str, bytes] = {}
+
+    def _fake_cosign(cmd: list[str], **_kwargs):
+        blob_path = Path(cmd[-1])
+        observed["blob"] = blob_path.read_bytes()
+        return subprocess.CompletedProcess(cmd, 0, stdout="Verified OK", stderr="")
+
+    crlf_payload = b"4a2625a9b7817c449930f1e32b956e12de56e341022c56d4dd5ce36e514930e2  backend-manifest.json\r\n"
+    with mock.patch.object(mod.shutil, "which", return_value="/usr/bin/cosign"):
+        with mock.patch.object(mod.subprocess, "run", side_effect=_fake_cosign):
+            status = mod.try_verify_sigstore_bundle(crlf_payload, b'{"cert":"test"}')
+    assert status == "VERIFIED"
+    assert observed["blob"] == crlf_payload
+    assert b"\r\n" in observed["blob"]
