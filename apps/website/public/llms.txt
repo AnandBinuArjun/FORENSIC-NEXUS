@@ -20,15 +20,20 @@
 - ForensicNexus Desktop (Tauri 2 + Rust + packaged Python FastAPI sidecar) in alpha development.
 
 ## Current Limitations & Honest Disclosure
-- Zero published GitHub Releases exist yet; temporary CI build artefacts are not distributed as public downloads.
-- Windows Authenticode and macOS Apple Developer code-signing certificates are not yet configured.
+- Pre-release `v0.1.0-alpha` publishes unsigned Windows 11 x64 EXE/MSI installers accompanied by SHA-256 checksums, a Sigstore Cosign bundle, and GitHub SLSA Build Provenance attestations.
+- Windows Authenticode and macOS Apple Developer code-signing certificates are not yet configured; Linux (.deb/.AppImage) and macOS (.dmg) desktop packages are not yet published.
 - Volatility 3 external reference memory validation and independent third-party forensic/security review remain pending.
 - ForensicNexus does not claim forensic accreditation or automatic legal admissibility.
 
 ## Key Website Routes
 - / — Product Overview & NEXUS Studio Showcase
+- /docs — Searchable Documentation Centre (15 Published Guides across Getting Started, User Guide, Desktop, AI, Deployment, Security, Developers, Contributing & Glossary)
+- /docs/api — Interactive OpenAPI Reference (27 Verified FastAPI Endpoints from contracts/openapi.json)
+- /learn — ForensicNexus Learning Academy (5 Progressive DFIR Pathways & Synthetic Lab Cases 01–05)
+- /help — Help & Troubleshooting Centre (SmartScreen, Runtime Integrity, SHA-256, Ollama & PostgreSQL RLS)
+- /compare — Competitor Comparison & Market Intelligence Centre (20 Researched Tools, Matrix, TCO, Benchmarks & Interop)
 - /download — Official Release Downloads & Status
-- /download/verify — Checksum (SHA-256), Sigstore Cosign & Authenticode Verification Guide
+- /download/verify — Checksum (SHA-256), Sigstore Cosign & SLSA Provenance Verification Guide
 - /features — Forensic Capabilities & Evidence-First Workflow
 - /desktop — ForensicNexus Desktop (Remote Enterprise, Local Workstation, Managed Lab)
 - /enterprise — Self-Hosted Multi-User Enterprise Deployment

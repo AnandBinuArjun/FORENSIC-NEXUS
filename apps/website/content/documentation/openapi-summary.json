@@ -1,0 +1,706 @@
+{
+  "schema_version": "1.0.0",
+  "source_file": "contracts/openapi.json",
+  "openapi_version": "3.1.0",
+  "api_title": "ForensicNexus API",
+  "api_version": "0.1.0-alpha",
+  "endpoint_count": 27,
+  "endpoints": [
+    {
+      "method": "GET",
+      "path": "/cases",
+      "summary": "List authorised cases",
+      "description": "",
+      "tags": [
+        "General"
+      ],
+      "parameters": [],
+      "responses": [
+        "200",
+        "401"
+      ],
+      "requires_auth": true
+    },
+    {
+      "method": "POST",
+      "path": "/cases",
+      "summary": "Create case",
+      "description": "",
+      "tags": [
+        "General"
+      ],
+      "parameters": [
+        {
+          "name": "",
+          "in": "",
+          "required": false
+        }
+      ],
+      "responses": [
+        "201",
+        "401",
+        "409",
+        "422"
+      ],
+      "requires_auth": true
+    },
+    {
+      "method": "GET",
+      "path": "/cases/{case_id}",
+      "summary": "Get case overview",
+      "description": "",
+      "tags": [
+        "General"
+      ],
+      "parameters": [
+        {
+          "name": "",
+          "in": "",
+          "required": false
+        }
+      ],
+      "responses": [
+        "200",
+        "404"
+      ],
+      "requires_auth": true
+    },
+    {
+      "method": "POST",
+      "path": "/cases/{case_id}/ai/query",
+      "summary": "Evidence-grounded draft (Phase 4)",
+      "description": "",
+      "tags": [
+        "General"
+      ],
+      "parameters": [
+        {
+          "name": "",
+          "in": "",
+          "required": false
+        }
+      ],
+      "responses": [
+        "501"
+      ],
+      "requires_auth": true
+    },
+    {
+      "method": "GET",
+      "path": "/cases/{case_id}/audit",
+      "summary": "Read case audit history (custody/access/exports without raw evidence)",
+      "description": "",
+      "tags": [
+        "General"
+      ],
+      "parameters": [
+        {
+          "name": "",
+          "in": "",
+          "required": false
+        }
+      ],
+      "responses": [
+        "200",
+        "403",
+        "404"
+      ],
+      "requires_auth": true
+    },
+    {
+      "method": "GET",
+      "path": "/cases/{case_id}/events",
+      "summary": "Query timeline (Phase 2)",
+      "description": "",
+      "tags": [
+        "General"
+      ],
+      "parameters": [
+        {
+          "name": "",
+          "in": "",
+          "required": false
+        },
+        {
+          "name": "limit",
+          "in": "query",
+          "required": false
+        }
+      ],
+      "responses": [
+        "501"
+      ],
+      "requires_auth": true
+    },
+    {
+      "method": "GET",
+      "path": "/cases/{case_id}/evidence",
+      "summary": "List case evidence",
+      "description": "",
+      "tags": [
+        "General"
+      ],
+      "parameters": [
+        {
+          "name": "",
+          "in": "",
+          "required": false
+        }
+      ],
+      "responses": [
+        "200",
+        "404"
+      ],
+      "requires_auth": true
+    },
+    {
+      "method": "POST",
+      "path": "/cases/{case_id}/evidence",
+      "summary": "Reserve evidence upload",
+      "description": "",
+      "tags": [
+        "General"
+      ],
+      "parameters": [
+        {
+          "name": "",
+          "in": "",
+          "required": false
+        },
+        {
+          "name": "",
+          "in": "",
+          "required": false
+        }
+      ],
+      "responses": [
+        "201",
+        "403",
+        "404",
+        "409"
+      ],
+      "requires_auth": true
+    },
+    {
+      "method": "GET",
+      "path": "/cases/{case_id}/evidence/{evidence_id}",
+      "summary": "Get evidence metadata",
+      "description": "",
+      "tags": [
+        "General"
+      ],
+      "parameters": [
+        {
+          "name": "",
+          "in": "",
+          "required": false
+        },
+        {
+          "name": "",
+          "in": "",
+          "required": false
+        }
+      ],
+      "responses": [
+        "200",
+        "404"
+      ],
+      "requires_auth": true
+    },
+    {
+      "method": "GET",
+      "path": "/cases/{case_id}/evidence/{evidence_id}/custody",
+      "summary": "Read custody ledger and checkpoints",
+      "description": "",
+      "tags": [
+        "General"
+      ],
+      "parameters": [
+        {
+          "name": "",
+          "in": "",
+          "required": false
+        },
+        {
+          "name": "",
+          "in": "",
+          "required": false
+        }
+      ],
+      "responses": [
+        "200",
+        "404"
+      ],
+      "requires_auth": true
+    },
+    {
+      "method": "POST",
+      "path": "/cases/{case_id}/evidence/{evidence_id}/dispose",
+      "summary": "Request or dual-approve evidence disposition (blocked by legal hold or active retention)",
+      "description": "",
+      "tags": [
+        "General"
+      ],
+      "parameters": [
+        {
+          "name": "",
+          "in": "",
+          "required": false
+        },
+        {
+          "name": "",
+          "in": "",
+          "required": false
+        },
+        {
+          "name": "",
+          "in": "",
+          "required": false
+        }
+      ],
+      "responses": [
+        "200",
+        "409"
+      ],
+      "requires_auth": true
+    },
+    {
+      "method": "POST",
+      "path": "/cases/{case_id}/evidence/{evidence_id}/export-manifest",
+      "summary": "Export signed offline-verifiable evidence manifest",
+      "description": "",
+      "tags": [
+        "General"
+      ],
+      "parameters": [
+        {
+          "name": "",
+          "in": "",
+          "required": false
+        },
+        {
+          "name": "",
+          "in": "",
+          "required": false
+        },
+        {
+          "name": "",
+          "in": "",
+          "required": false
+        }
+      ],
+      "responses": [
+        "200",
+        "404"
+      ],
+      "requires_auth": true
+    },
+    {
+      "method": "POST",
+      "path": "/cases/{case_id}/evidence/{evidence_id}/finalize",
+      "summary": "Verify uploaded object, apply WORM retention, and commit verified custody",
+      "description": "",
+      "tags": [
+        "General"
+      ],
+      "parameters": [
+        {
+          "name": "",
+          "in": "",
+          "required": false
+        },
+        {
+          "name": "",
+          "in": "",
+          "required": false
+        },
+        {
+          "name": "",
+          "in": "",
+          "required": false
+        }
+      ],
+      "responses": [
+        "200",
+        "409",
+        "422"
+      ],
+      "requires_auth": true
+    },
+    {
+      "method": "POST",
+      "path": "/cases/{case_id}/evidence/{evidence_id}/hold",
+      "summary": "Place legal hold on evidence",
+      "description": "",
+      "tags": [
+        "General"
+      ],
+      "parameters": [
+        {
+          "name": "",
+          "in": "",
+          "required": false
+        },
+        {
+          "name": "",
+          "in": "",
+          "required": false
+        },
+        {
+          "name": "",
+          "in": "",
+          "required": false
+        }
+      ],
+      "responses": [
+        "201"
+      ],
+      "requires_auth": true
+    },
+    {
+      "method": "POST",
+      "path": "/cases/{case_id}/evidence/{evidence_id}/hold/release",
+      "summary": "Request or approve dual-approval legal hold release",
+      "description": "",
+      "tags": [
+        "General"
+      ],
+      "parameters": [
+        {
+          "name": "",
+          "in": "",
+          "required": false
+        },
+        {
+          "name": "",
+          "in": "",
+          "required": false
+        },
+        {
+          "name": "",
+          "in": "",
+          "required": false
+        }
+      ],
+      "responses": [
+        "200"
+      ],
+      "requires_auth": true
+    },
+    {
+      "method": "GET",
+      "path": "/cases/{case_id}/evidence/{evidence_id}/preview",
+      "summary": "Read-only bounded hex/text preview of verified evidence",
+      "description": "",
+      "tags": [
+        "General"
+      ],
+      "parameters": [
+        {
+          "name": "",
+          "in": "",
+          "required": false
+        },
+        {
+          "name": "",
+          "in": "",
+          "required": false
+        },
+        {
+          "name": "offset",
+          "in": "query",
+          "required": false
+        },
+        {
+          "name": "length",
+          "in": "query",
+          "required": false
+        }
+      ],
+      "responses": [
+        "200",
+        "404",
+        "409"
+      ],
+      "requires_auth": true
+    },
+    {
+      "method": "POST",
+      "path": "/cases/{case_id}/evidence/{evidence_id}/transfers",
+      "summary": "Offer custody transfer",
+      "description": "",
+      "tags": [
+        "General"
+      ],
+      "parameters": [
+        {
+          "name": "",
+          "in": "",
+          "required": false
+        },
+        {
+          "name": "",
+          "in": "",
+          "required": false
+        },
+        {
+          "name": "",
+          "in": "",
+          "required": false
+        }
+      ],
+      "responses": [
+        "201",
+        "403",
+        "404"
+      ],
+      "requires_auth": true
+    },
+    {
+      "method": "POST",
+      "path": "/cases/{case_id}/evidence/{evidence_id}/transfers/{transfer_id}/accept",
+      "summary": "Accept or reject offered custody transfer",
+      "description": "",
+      "tags": [
+        "General"
+      ],
+      "parameters": [
+        {
+          "name": "",
+          "in": "",
+          "required": false
+        },
+        {
+          "name": "",
+          "in": "",
+          "required": false
+        },
+        {
+          "name": "transfer_id",
+          "in": "path",
+          "required": true
+        },
+        {
+          "name": "",
+          "in": "",
+          "required": false
+        }
+      ],
+      "responses": [
+        "200",
+        "403",
+        "409"
+      ],
+      "requires_auth": true
+    },
+    {
+      "method": "PUT",
+      "path": "/cases/{case_id}/evidence/{evidence_id}/upload/{upload_session_id}",
+      "summary": "Stream evidence bytes into quarantine vault",
+      "description": "",
+      "tags": [
+        "General"
+      ],
+      "parameters": [
+        {
+          "name": "",
+          "in": "",
+          "required": false
+        },
+        {
+          "name": "",
+          "in": "",
+          "required": false
+        },
+        {
+          "name": "upload_session_id",
+          "in": "path",
+          "required": true
+        }
+      ],
+      "responses": [
+        "200",
+        "404",
+        "409"
+      ],
+      "requires_auth": true
+    },
+    {
+      "method": "POST",
+      "path": "/cases/{case_id}/findings",
+      "summary": "Draft cited finding (Phase 2)",
+      "description": "",
+      "tags": [
+        "General"
+      ],
+      "parameters": [
+        {
+          "name": "",
+          "in": "",
+          "required": false
+        }
+      ],
+      "responses": [
+        "501"
+      ],
+      "requires_auth": true
+    },
+    {
+      "method": "POST",
+      "path": "/cases/{case_id}/findings/{finding_id}/review",
+      "summary": "Review finding (Phase 2)",
+      "description": "",
+      "tags": [
+        "General"
+      ],
+      "parameters": [
+        {
+          "name": "",
+          "in": "",
+          "required": false
+        },
+        {
+          "name": "finding_id",
+          "in": "path",
+          "required": true
+        }
+      ],
+      "responses": [
+        "501"
+      ],
+      "requires_auth": true
+    },
+    {
+      "method": "GET",
+      "path": "/cases/{case_id}/memberships",
+      "summary": "List case memberships",
+      "description": "",
+      "tags": [
+        "General"
+      ],
+      "parameters": [
+        {
+          "name": "",
+          "in": "",
+          "required": false
+        }
+      ],
+      "responses": [
+        "200",
+        "404"
+      ],
+      "requires_auth": true
+    },
+    {
+      "method": "POST",
+      "path": "/cases/{case_id}/memberships",
+      "summary": "Grant case membership",
+      "description": "",
+      "tags": [
+        "General"
+      ],
+      "parameters": [
+        {
+          "name": "",
+          "in": "",
+          "required": false
+        },
+        {
+          "name": "",
+          "in": "",
+          "required": false
+        }
+      ],
+      "responses": [
+        "201",
+        "403",
+        "404"
+      ],
+      "requires_auth": true
+    },
+    {
+      "method": "POST",
+      "path": "/cases/{case_id}/reports",
+      "summary": "Generate approved report (Phase 2)",
+      "description": "",
+      "tags": [
+        "General"
+      ],
+      "parameters": [
+        {
+          "name": "",
+          "in": "",
+          "required": false
+        }
+      ],
+      "responses": [
+        "501"
+      ],
+      "requires_auth": true
+    },
+    {
+      "method": "POST",
+      "path": "/cases/{case_id}/runs",
+      "summary": "Queue allowlisted method (Phase 2)",
+      "description": "",
+      "tags": [
+        "General"
+      ],
+      "parameters": [
+        {
+          "name": "",
+          "in": "",
+          "required": false
+        },
+        {
+          "name": "",
+          "in": "",
+          "required": false
+        }
+      ],
+      "responses": [
+        "501"
+      ],
+      "requires_auth": true
+    },
+    {
+      "method": "GET",
+      "path": "/cases/{case_id}/runs/{run_id}",
+      "summary": "Read job status (Phase 2)",
+      "description": "",
+      "tags": [
+        "General"
+      ],
+      "parameters": [
+        {
+          "name": "",
+          "in": "",
+          "required": false
+        },
+        {
+          "name": "run_id",
+          "in": "path",
+          "required": true
+        }
+      ],
+      "responses": [
+        "501"
+      ],
+      "requires_auth": true
+    },
+    {
+      "method": "GET",
+      "path": "/methods",
+      "summary": "List forensic method validation register",
+      "description": "",
+      "tags": [
+        "General"
+      ],
+      "parameters": [],
+      "responses": [
+        "200"
+      ],
+      "requires_auth": true
+    }
+  ]
+}

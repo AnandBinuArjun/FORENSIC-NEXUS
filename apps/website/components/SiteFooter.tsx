@@ -46,11 +46,13 @@ export function SiteFooter() {
           <div className="footer-col">
             <h4>Resources</h4>
             <ul>
-              <li><Link href="/docs">Documentation</Link></li>
+              <li><Link href="/docs">Documentation Centre</Link></li>
+              <li><Link href="/learn">Learning Academy</Link></li>
+              <li><Link href="/help">Help &amp; Troubleshooting</Link></li>
+              <li><Link href="/docs/glossary">Technical Glossary</Link></li>
               <li><Link href="/knowledge-base">Knowledge Base &amp; Blog</Link></li>
               <li><Link href="/case-studies">Case Studies</Link></li>
               <li><Link href="/screenshots">Screenshots</Link></li>
-              <li><Link href="/system-requirements">System Requirements</Link></li>
               <li><Link href="/faq">FAQ</Link></li>
             </ul>
           </div>
@@ -58,10 +60,10 @@ export function SiteFooter() {
           <div className="footer-col">
             <h4>Developers</h4>
             <ul>
+              <li><Link href="/docs/api">Interactive API Reference</Link></li>
+              <li><Link href="/docs/contributing/getting-started">Contribution Centre</Link></li>
               <li><a href={SITE.repoUrl} target="_blank" rel="noopener noreferrer">GitHub Repository</a></li>
-              <li><a href={`${SITE.repoUrl}/blob/main/contracts/openapi.json`} target="_blank" rel="noopener noreferrer">OpenAPI Reference</a></li>
               <li><a href={`${SITE.repoUrl}/blob/main/ARCHITECTURE.md`} target="_blank" rel="noopener noreferrer">Architecture</a></li>
-              <li><a href={`${SITE.repoUrl}/blob/main/CONTRIBUTING.md`} target="_blank" rel="noopener noreferrer">Contribution Guide</a></li>
               <li><a href={SITE.issuesUrl} target="_blank" rel="noopener noreferrer">Issue Tracker</a></li>
             </ul>
           </div>

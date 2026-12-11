@@ -6,11 +6,15 @@ on:
     paths:
       - "apps/website/**"
       - "scripts/website/**"
+      - "scripts/documentation/**"
+      - "contracts/openapi.json"
       - ".github/workflows/website-ci.yml"
   pull_request:
     paths:
       - "apps/website/**"
       - "scripts/website/**"
+      - "scripts/documentation/**"
+      - "contracts/openapi.json"
       - ".github/workflows/website-ci.yml"
   workflow_dispatch:
 
@@ -41,6 +45,8 @@ jobs:
         run: python scripts/website/validate_release_manifest.py
       - name: Validate competitor comparison dataset schema & source citations
         run: python scripts/website/validate_comparison_data.py
+      - name: Validate website documentation platform & OpenAPI sync
+        run: python scripts/documentation/validate_website_docs.py
       - name: Live cryptographic verification of published installers & Sigstore bundle
         run: python scripts/website/sync_releases.py --verify-binaries --check-only
       - name: Install locked dependencies & run npm security audit
@@ -58,15 +64,16 @@ jobs:
           test -f apps/website/public/llms.txt
           test -f apps/website/public/branding/forensicnexus-social-preview.png
           test -f apps/website/public/screenshots/02-dashboard.png
-      - name: Run Playwright browser E2E checks (Homepage, Download, Matrix, TCO, Mobile)
+      - name: Run Playwright browser E2E checks (Homepage, Download, Docs, API, Learn, Help, Matrix, TCO, Mobile)
+        working-directory: apps/website
         run: |
           npm install --no-save playwright@1.51.1
           npx playwright install --with-deps chromium
-          (cd apps/website && npm run start) &
+          npm run start &
           SERVER_PID=$!
           trap "kill $SERVER_PID 2>/dev/null || true" EXIT
           for i in $(seq 1 30); do
             curl -fsS http://127.0.0.1:3100/ >/dev/null 2>&1 && break
             sleep 1
           done
-          node apps/website/tests/website-e2e.mjs
+          node tests/website-e2e.mjs

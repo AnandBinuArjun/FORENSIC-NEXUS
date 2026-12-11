@@ -56,7 +56,13 @@ export const COMPARE_MENU = [
 ] as const;
 
 export const RESOURCES_MENU = [
-  { href: "/knowledge-base", title: "Knowledge Base & Blog", desc: "Technical guides on custody cryptography, RLS, and AI grounding." },
+  { href: "/docs", title: "Documentation Centre", desc: "Searchable installation, user, desktop, security, and deployment guides." },
+  { href: "/docs/api", title: "OpenAPI Reference", desc: "All 27 FastAPI endpoints generated from contracts/openapi.json." },
+  { href: "/learn", title: "Learning Academy", desc: "Structured DFIR pathways and Apache-2.0 synthetic lab exercises." },
+  { href: "/docs/contributing/getting-started", title: "Contribution Centre", desc: "AGENTS.md guardrails, local tests, and pull request workflow." },
+  { href: "/help", title: "Help & Troubleshooting", desc: "Verified diagnostics for installers, runtime, SHA-256, and RLS." },
+  { href: "/docs/glossary", title: "Technical Glossary", desc: "Definitions for chain of custody, Ed25519, WORM, RLS, and SBOMs." },
+  { href: "/knowledge-base", title: "Knowledge Base & Blog", desc: "Technical articles on custody cryptography, RLS, and AI grounding." },
   { href: "/case-studies", title: "Laboratory Case Studies", desc: "Reproducible synthetic DFIR investigations (Cases 01–05)." },
   { href: "/trust", title: "Trust Centre", desc: "Validation register, security controls, and honest limitations." },
   { href: "/roadmap", title: "Roadmap & Blockers", desc: "Open release gates before production classification." },

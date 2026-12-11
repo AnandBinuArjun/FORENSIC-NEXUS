@@ -1,28 +1,62 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ChecksumCopy } from "@/components/ChecksumCopy";
+import { DocsSearch } from "@/components/documentation/DocsSearch";
 import { Breadcrumbs } from "@/components/EditorialPrimitives";
 import { JsonLd } from "@/components/JsonLd";
+import { getDocSections, getPublishedDocs, OPENAPI_SUMMARY } from "@/lib/documentation/registry";
 import { buildBreadcrumbSchema } from "@/lib/schema";
 import { SITE } from "@/lib/site";
 
 export const metadata: Metadata = {
-  title: "Documentation Portal",
+  title: "Documentation Centre — Guides, API Reference & Architecture",
   description:
-    "Canonical ForensicNexus technical documentation: quickstart, architecture, chain of custody, security controls, AI governance, and GitHub Wiki.",
+    "Searchable, version-aware ForensicNexus documentation: installation, investigation guides, desktop architecture, PostgreSQL RLS deployment, OpenAPI reference, and contributor workflows.",
   alternates: { canonical: "/docs" },
 };
 
-const SIDEBAR_LINKS = [
-  { href: "#quickstart", label: "Quickstart & Source Setup" },
-  { href: "#architecture", label: "System Architecture" },
-  { href: "#custody", label: "Chain of Custody" },
-  { href: "#security", label: "Security & Sandboxing" },
-  { href: "#ai-governance", label: "AI Governance" },
-  { href: "#canonical-specs", label: "Canonical Repository Docs" },
+const ROLE_PATHWAYS = [
+  {
+    role: "Digital Forensic Investigator",
+    desc: "Verify downloads, preserve evidence with streaming SHA-256, trace custody trails, and sign reports.",
+    href: "/docs/getting-started/first-investigation",
+    cta: "Start First Investigation →",
+  },
+  {
+    role: "Student & DFIR Researcher",
+    desc: "Follow structured laboratory exercises using Apache-2.0 synthetic datasets and verifiable methods.",
+    href: "/learn",
+    cta: "Open Learning Academy →",
+  },
+  {
+    role: "System Administrator",
+    desc: "Deploy self-hosted PostgreSQL FORCE RLS, OIDC authentication, and S3 Object Lock WORM storage.",
+    href: "/docs/deployment/enterprise",
+    cta: "Enterprise Deployment →",
+  },
+  {
+    role: "Software Developer",
+    desc: "Explore the 27-endpoint FastAPI OpenAPI specification, Rust/Tauri IPC proxy, and local test suite.",
+    href: "/docs/api",
+    cta: "Interactive API Reference →",
+  },
+  {
+    role: "Open-Source Contributor",
+    desc: "Review AGENTS.md guardrails, run pytest and website checks, and submit verified pull requests.",
+    href: "/docs/contributing/getting-started",
+    cta: "Contribution Centre →",
+  },
+  {
+    role: "Security & Tool Evaluator",
+    desc: "Inspect the trust posture, security controls, validation register, and evidence-backed comparisons.",
+    href: "/docs/security/architecture",
+    cta: "Security Architecture →",
+  },
 ];
 
-export default function DocsPage() {
+export default function DocsHomePage() {
+  const sections = getDocSections();
+  const totalDocs = getPublishedDocs().length;
+
   return (
     <>
       <JsonLd
@@ -31,124 +65,155 @@ export default function DocsPage() {
           { name: "Documentation", path: "/docs" },
         ])}
       />
+
       <section className="section">
         <div className="container">
           <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: "Documentation" }]} />
 
-          <div className="docs-layout">
-            <aside aria-label="Documentation sections" className="editorial-box">
-              <p className="eyebrow" style={{ marginBottom: "0.65rem" }}>Documentation</p>
-              <ul style={{ listStyle: "none", padding: 0, margin: 0, display: "grid", gap: "0.55rem", fontSize: "0.9rem" }}>
-                {SIDEBAR_LINKS.map((item) => (
-                  <li key={item.href}>
-                    <a href={item.href} style={{ color: "var(--text-primary)", fontWeight: 500 }}>
-                      {item.label}
-                    </a>
-                  </li>
-                ))}
-              </ul>
-              <div style={{ marginTop: "1.25rem", paddingTop: "1rem", borderTop: "1px solid var(--border)" }}>
-                <a href={SITE.wikiUrl} target="_blank" rel="noopener noreferrer" style={{ fontSize: "0.86rem", fontWeight: 600 }}>
-                  Open GitHub Wiki →
-                </a>
-              </div>
-            </aside>
+          <div style={{ display: "flex", flexWrap: "wrap", gap: "0.5rem", marginBottom: "0.75rem" }}>
+            <span className="badge badge-alpha">Version: {SITE.version}</span>
+            <span className="badge badge-verified">{totalDocs} Published Guides</span>
+            <span className="badge badge-info">{OPENAPI_SUMMARY.endpoint_count} OpenAPI Endpoints</span>
+          </div>
 
-            <article>
-              <div style={{ display: "flex", flexWrap: "wrap", gap: "0.5rem", marginBottom: "0.75rem" }}>
-                <span className="badge badge-alpha">Version: {SITE.version}</span>
-                <span className="badge badge-info">Canonical Source: GitHub main</span>
-              </div>
-              <h1 className="page-title">ForensicNexus Documentation</h1>
-              <p className="lead">
-                Canonical engineering specifications live alongside source code in the repository so
-                documentation never drifts from verified behaviour.
+          <h1 className="page-title" style={{ maxWidth: "24ch" }}>
+            Everything you need to investigate, deploy and build with ForensicNexus.
+          </h1>
+          <p className="lead" style={{ maxWidth: "68ch", marginBottom: "1.75rem" }}>
+            Every command, API endpoint, and security control documented here is verified directly against the{" "}
+            <a href={SITE.repoUrl} target="_blank" rel="noopener noreferrer">
+              FORENSIC-NEXUS
+            </a>{" "}
+            repository. Unsupported or unvalidated capabilities are explicitly labelled.
+          </p>
+
+          <div style={{ marginBottom: "2.5rem" }}>
+            <DocsSearch />
+          </div>
+
+          {/* Quick entry strip */}
+          <div className="grid-4" style={{ marginBottom: "3rem" }}>
+            <Link href="/docs/getting-started/installation" className="editorial-box" style={{ textDecoration: "none" }}>
+              <p className="eyebrow" style={{ marginBottom: "0.3rem" }}>Quickstart</p>
+              <strong style={{ color: "var(--text-primary)" }}>Install &amp; Verify</strong>
+              <p style={{ margin: "0.35rem 0 0 0", fontSize: "0.86rem", color: "var(--text-secondary)" }}>
+                Windows 11 alpha installer &amp; Linux/macOS source evaluation.
               </p>
+            </Link>
+            <Link href="/docs/api" className="editorial-box" style={{ textDecoration: "none" }}>
+              <p className="eyebrow" style={{ marginBottom: "0.3rem" }}>Reference</p>
+              <strong style={{ color: "var(--text-primary)" }}>OpenAPI Reference</strong>
+              <p style={{ margin: "0.35rem 0 0 0", fontSize: "0.86rem", color: "var(--text-secondary)" }}>
+                All {OPENAPI_SUMMARY.endpoint_count} FastAPI endpoints generated from contracts/openapi.json.
+              </p>
+            </Link>
+            <Link href="/learn" className="editorial-box" style={{ textDecoration: "none" }}>
+              <p className="eyebrow" style={{ marginBottom: "0.3rem" }}>Academy</p>
+              <strong style={{ color: "var(--text-primary)" }}>Learning Academy</strong>
+              <p style={{ margin: "0.35rem 0 0 0", fontSize: "0.86rem", color: "var(--text-secondary)" }}>
+                Structured DFIR pathways and reproducible synthetic lab cases.
+              </p>
+            </Link>
+            <Link href="/help" className="editorial-box" style={{ textDecoration: "none" }}>
+              <p className="eyebrow" style={{ marginBottom: "0.3rem" }}>Support</p>
+              <strong style={{ color: "var(--text-primary)" }}>Help &amp; Troubleshooting</strong>
+              <p style={{ margin: "0.35rem 0 0 0", fontSize: "0.86rem", color: "var(--text-secondary)" }}>
+                Real error diagnostics, SmartScreen guidance, and sanitised logs.
+              </p>
+            </Link>
+          </div>
 
-              <section id="quickstart" style={{ marginBottom: "2.5rem" }}>
-                <h2 className="section-title" style={{ fontSize: "1.55rem" }}>1. Quickstart &amp; Source Setup</h2>
-                <ChecksumCopy
-                  label="Clone, Verify Backend & Build Web Studio"
-                  value={`git clone https://github.com/AnandBinuArjun/FORENSIC-NEXUS.git
-cd FORENSIC-NEXUS
-python -m pip install -r services/api/requirements.txt
-python -m pytest -q`}
-                />
-              </section>
-
-              <section id="architecture" style={{ marginBottom: "2.5rem" }}>
-                <h2 className="section-title" style={{ fontSize: "1.55rem" }}>2. System Architecture</h2>
-                <p style={{ color: "var(--text-secondary)" }}>
-                  ForensicNexus separates the public website (`apps/website`), authenticated web
-                  studio (`apps/web`), native desktop shell (`apps/desktop`), FastAPI backend
-                  (`services/api`), isolated forensic worker (`services/worker`), and PostgreSQL
-                  RLS migrations (`database/migrations`).
-                </p>
-              </section>
-
-              <section id="custody" style={{ marginBottom: "2.5rem" }}>
-                <h2 className="section-title" style={{ fontSize: "1.55rem" }}>3. Chain of Custody</h2>
-                <p style={{ color: "var(--text-secondary)" }}>
-                  Every evidence intake, verification, examination, and report export is logged to
-                  an append-only custody table with SHA-256 digests and Ed25519 signatures.
-                </p>
-              </section>
-
-              <section id="security" style={{ marginBottom: "2.5rem" }}>
-                <h2 className="section-title" style={{ fontSize: "1.55rem" }}>4. Security &amp; Sandboxing</h2>
-                <p style={{ color: "var(--text-secondary)" }}>
-                  Workers mount original evidence read-only, execute with `--network none` and zero
-                  shell interpolation, and reject archive traversal (`..`) and symlinks.
-                </p>
-              </section>
-
-              <section id="ai-governance" style={{ marginBottom: "2.5rem" }}>
-                <h2 className="section-title" style={{ fontSize: "1.55rem" }}>5. AI Governance</h2>
-                <p style={{ color: "var(--text-secondary)" }}>
-                  External cloud AI is disabled by default (`CLOUD_AI_ENABLED=false`). Local AI
-                  enforces excerpt citation grounding and abstention when evidence is absent.
-                </p>
-              </section>
-
-              <section id="canonical-specs">
-                <h2 className="section-title" style={{ fontSize: "1.55rem" }}>6. Canonical Repository Specifications</h2>
-                <div className="grid-2">
-                  <a className="editorial-box" href={`${SITE.repoUrl}/blob/main/ARCHITECTURE.md`} target="_blank" rel="noopener noreferrer">
-                    <strong>ARCHITECTURE.md</strong>
-                    <p style={{ margin: "0.35rem 0 0 0", color: "var(--text-secondary)", fontSize: "0.88rem" }}>Full system architecture &amp; trust boundaries</p>
-                  </a>
-                  <a className="editorial-box" href={`${SITE.repoUrl}/blob/main/FORENSIC_METHODOLOGY.md`} target="_blank" rel="noopener noreferrer">
-                    <strong>FORENSIC_METHODOLOGY.md</strong>
-                    <p style={{ margin: "0.35rem 0 0 0", color: "var(--text-secondary)", fontSize: "0.88rem" }}>Evidence-first DFIR methodology &amp; limits</p>
-                  </a>
-                  <a className="editorial-box" href={`${SITE.repoUrl}/blob/main/CHAIN_OF_CUSTODY.md`} target="_blank" rel="noopener noreferrer">
-                    <strong>CHAIN_OF_CUSTODY.md</strong>
-                    <p style={{ margin: "0.35rem 0 0 0", color: "var(--text-secondary)", fontSize: "0.88rem" }}>Append-only ledger &amp; Ed25519 verification</p>
-                  </a>
-                  <a className="editorial-box" href={`${SITE.repoUrl}/blob/main/SECURITY.md`} target="_blank" rel="noopener noreferrer">
-                    <strong>SECURITY.md</strong>
-                    <p style={{ margin: "0.35rem 0 0 0", color: "var(--text-secondary)", fontSize: "0.88rem" }}>Security controls &amp; vulnerability disclosure</p>
-                  </a>
+          {/* Role-based pathways */}
+          <div style={{ marginBottom: "3.25rem" }}>
+            <p className="eyebrow">Choose Your Pathway</p>
+            <h2 className="section-title">Documentation by Role</h2>
+            <div className="grid-3">
+              {ROLE_PATHWAYS.map((p) => (
+                <div key={p.role} className="editorial-box" style={{ display: "flex", flexDirection: "column", justifyContent: "space-between" }}>
+                  <div>
+                    <h3 style={{ margin: "0 0 0.45rem 0", fontSize: "1.08rem" }}>{p.role}</h3>
+                    <p style={{ margin: "0 0 1rem 0", fontSize: "0.9rem", color: "var(--text-secondary)", lineHeight: 1.55 }}>
+                      {p.desc}
+                    </p>
+                  </div>
+                  <Link href={p.href} style={{ fontWeight: 600, fontSize: "0.9rem" }}>
+                    {p.cta}
+                  </Link>
                 </div>
-                <div style={{ marginTop: "1.5rem", display: "flex", justifyContent: "space-between", flexWrap: "wrap", gap: "1rem" }}>
-                  <a href={`${SITE.repoUrl}/blob/main/README.md`} target="_blank" rel="noopener noreferrer">
-                    Edit documentation on GitHub →
-                  </a>
-                  <Link href="/trust">Next: Trust Centre →</Link>
-                </div>
-              </section>
-            </article>
+              ))}
+            </div>
+          </div>
 
-            <aside className="docs-toc" aria-label="On this page">
-              <p className="eyebrow" style={{ marginBottom: "0.6rem" }}>On This Page</p>
-              <ul style={{ listStyle: "none", padding: 0, margin: 0, display: "grid", gap: "0.45rem", fontSize: "0.84rem" }}>
-                {SIDEBAR_LINKS.map((item) => (
-                  <li key={item.href}>
-                    <a href={item.href} style={{ color: "var(--text-muted)" }}>{item.label}</a>
-                  </li>
-                ))}
-              </ul>
-            </aside>
+          {/* Complete guide directory */}
+          <div style={{ marginBottom: "3.25rem" }}>
+            <p className="eyebrow">Complete Directory</p>
+            <h2 className="section-title">All Published Guides ({totalDocs})</h2>
+            <div className="grid-2">
+              {sections.map((sec) => (
+                <div key={sec.key} className="editorial-box">
+                  <h3 style={{ margin: "0 0 0.75rem 0", fontSize: "1.08rem" }}>{sec.label}</h3>
+                  <ul style={{ listStyle: "none", padding: 0, margin: 0, display: "grid", gap: "0.65rem" }}>
+                    {sec.articles.map((art) => (
+                      <li key={art.slug.join("/")} style={{ borderTop: "1px solid var(--border)", paddingTop: "0.55rem" }}>
+                        <Link
+                          href={`/docs/${art.slug.join("/")}`}
+                          style={{ fontWeight: 600, color: "var(--text-primary)", display: "block" }}
+                        >
+                          {art.title}
+                        </Link>
+                        <p style={{ margin: "0.2rem 0 0 0", fontSize: "0.85rem", color: "var(--text-secondary)" }}>
+                          {art.description}
+                        </p>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Canonical Repository Specifications */}
+          <div className="editorial-box" style={{ background: "var(--surface-soft)" }}>
+            <p className="eyebrow" style={{ marginBottom: "0.35rem" }}>Canonical Source of Truth</p>
+            <h2 className="section-title" style={{ fontSize: "1.45rem", marginBottom: "0.65rem" }}>
+              Repository Governance &amp; Engineering Specifications
+            </h2>
+            <p style={{ color: "var(--text-secondary)", marginBottom: "1.1rem", maxWidth: "68ch" }}>
+              Authoritative specifications live in the Git repository alongside code and automated tests so
+              documentation never diverges from verified implementation.
+            </p>
+            <div style={{ display: "flex", flexWrap: "wrap", gap: "0.65rem" }}>
+              {[
+                "ARCHITECTURE.md",
+                "FORENSIC_METHODOLOGY.md",
+                "CHAIN_OF_CUSTODY.md",
+                "SECURITY.md",
+                "AI_GOVERNANCE.md",
+                "EVIDENCE_SCHEMA.md",
+                "AGENTS.md",
+                "CONTRIBUTING.md",
+              ].map((file) => (
+                <a
+                  key={file}
+                  href={`${SITE.repoUrl}/blob/main/${file}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="badge badge-info"
+                  style={{ textDecoration: "none", padding: "0.35rem 0.65rem" }}
+                >
+                  {file} ↗
+                </a>
+              ))}
+              <a
+                href={SITE.wikiUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="badge badge-verified"
+                style={{ textDecoration: "none", padding: "0.35rem 0.65rem" }}
+              >
+                GitHub Wiki ↗
+              </a>
+            </div>
           </div>
         </div>
       </section>

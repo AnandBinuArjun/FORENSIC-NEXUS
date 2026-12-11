@@ -28,11 +28,10 @@ async function main() {
 
     // 3. Interactive Comparison Matrix with shareable URL & difference filter
     await page.goto(`${BASE}/compare/matrix?products=forensicnexus,autopsy,__proto__`, { waitUntil: "networkidle" });
+    await page.locator('[aria-live="polite"]').filter({ hasText: "2 selected platforms" }).waitFor({ timeout: 10000 });
     const liveStatus = await page.locator('[aria-live="polite"]').textContent();
-    if (!liveStatus || !liveStatus.includes("2 selected platforms")) {
-      throw new Error(`Expected 2 selected platforms from sanitised URL, got: ${liveStatus}`);
-    }
     await page.getByLabel("Differences only").check();
+    await page.waitForTimeout(200);
     const diffStatus = await page.locator('[aria-live="polite"]').textContent();
     if (!diffStatus || diffStatus === liveStatus) {
       throw new Error("Differences-only filter did not update live capability count");
@@ -53,7 +52,29 @@ async function main() {
       throw new Error(`Unexpected Benchmark Centre heading: ${benchH1}`);
     }
 
-    // 6. Mobile viewport check (390x844)
+    // 6. Documentation Centre, Interactive OpenAPI Reference, Learning Academy & Help Centre
+    await page.goto(`${BASE}/docs`, { waitUntil: "networkidle" });
+    const docsH1 = await page.locator("h1").textContent();
+    if (!docsH1 || !docsH1.includes("ForensicNexus")) {
+      throw new Error(`Unexpected Docs heading: ${docsH1}`);
+    }
+    await page.goto(`${BASE}/docs/api`, { waitUntil: "networkidle" });
+    const apiBody = await page.textContent("main");
+    if (!apiBody || !apiBody.includes("contracts/openapi.json")) {
+      throw new Error("API reference page missing contracts/openapi.json attribution");
+    }
+    await page.goto(`${BASE}/learn`, { waitUntil: "networkidle" });
+    const learnBody = await page.textContent("main");
+    if (!learnBody || !learnBody.includes("Learning Academy")) {
+      throw new Error("Learning Academy page did not render expected heading");
+    }
+    await page.goto(`${BASE}/help`, { waitUntil: "networkidle" });
+    const helpBody = await page.textContent("main");
+    if (!helpBody || !helpBody.includes("Troubleshooting")) {
+      throw new Error("Help & Troubleshooting page did not render expected heading");
+    }
+
+    // 7. Mobile viewport check (390x844)
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto(`${BASE}/compare`, { waitUntil: "networkidle" });
     const mobileMenuBtn = page.getByRole("button", { name: /Open navigation menu/i });
