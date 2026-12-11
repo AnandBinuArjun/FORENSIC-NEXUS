@@ -49,6 +49,9 @@ export const COMPARE_MENU = [
   { href: "/compare/open-source", title: "Open-Source Alternatives", desc: "Compare Autopsy, Velociraptor, Volatility 3, Timesketch, and GRR." },
   { href: "/compare/commercial", title: "Commercial Platforms", desc: "Honest trade-offs vs Magnet AXIOM, FTK, EnCase, X-Ways, Cellebrite." },
   { href: "/compare/methodology", title: "Comparison Methodology", desc: "9 capability statuses, 6 validation tiers, and source rules." },
+  { href: "/compare/tco", title: "TCO Calculator", desc: "3-year infrastructure vs commercial licence cost planner." },
+  { href: "/compare/benchmarks", title: "Benchmark Centre", desc: "Real measured throughput/heap metrics & pending external tests." },
+  { href: "/compare/interop", title: "Migration & Interoperability", desc: "Pairing ForensicNexus with Velociraptor, Autopsy, Plaso & KAPE." },
   { href: "/compare/forensicnexus-vs-autopsy", title: "Featured: ForensicNexus vs Autopsy", desc: "Side-by-side Apache-2.0 open-source DFIR comparison." },
 ] as const;
 

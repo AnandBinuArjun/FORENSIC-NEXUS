@@ -9,6 +9,9 @@ const COMPARE_STATIC_ROUTES: Array<{ path: string; lastModified: string; changeF
   { path: "/compare/sources", lastModified: "2026-12-11", changeFrequency: "monthly", priority: 0.75 },
   { path: "/compare/open-source", lastModified: "2026-12-11", changeFrequency: "monthly", priority: 0.85 },
   { path: "/compare/commercial", lastModified: "2026-12-11", changeFrequency: "monthly", priority: 0.85 },
+  { path: "/compare/tco", lastModified: "2026-12-11", changeFrequency: "monthly", priority: 0.8 },
+  { path: "/compare/benchmarks", lastModified: "2026-12-11", changeFrequency: "monthly", priority: 0.8 },
+  { path: "/compare/interop", lastModified: "2026-12-11", changeFrequency: "monthly", priority: 0.8 },
   ...getAllCompareSlugs().map((slug) => ({
     path: `/compare/${slug}`,
     lastModified: "2026-12-11",

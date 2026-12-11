@@ -57,6 +57,15 @@ export default function CompareLandingPage() {
             <Link href="/compare/sources" className="btn btn-secondary">
               Inspect All {SOURCES.length} Sources
             </Link>
+            <Link href="/compare/tco" className="btn btn-secondary">
+              TCO Calculator
+            </Link>
+            <Link href="/compare/benchmarks" className="btn btn-secondary">
+              Benchmark Centre
+            </Link>
+            <Link href="/compare/interop" className="btn btn-secondary">
+              Migration &amp; Interop
+            </Link>
           </div>
 
           <div className="credibility-strip" style={{ borderTop: "1px solid var(--border)", borderBottom: "1px solid var(--border)", marginBottom: "2.5rem" }}>
