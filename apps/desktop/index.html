@@ -141,7 +141,7 @@
             </div>
             <div id="evidence-dna-card" class="dna-banner">Evidence DNA: Select a local evidence file via OS dialog to compute its streaming 64 KiB SHA-256 fingerprint without modifying original bytes.</div>
             <pre id="hash-output" class="code-box">No file hashed in this session yet.</pre>
-            <pre id="case-evidence-output" class="code-box">Select an active case in Case Explorer and click Load Case Evidence.</pre>
+            <div id="case-evidence-table" class="data-table-wrap"><div class="empty-state">Select an active case in Case Explorer and click Load Case Evidence.</div></div>
           </div>
         </section>
 
@@ -152,7 +152,7 @@
               <h2>Temporal Intelligence (UTC Timeline)</h2>
               <button id="btn-load-timeline" class="btn btn-secondary" type="button">Load Case Timeline</button>
             </div>
-            <pre id="timeline-output" class="code-box">Select an active case to query chronological UTC events from /api/v1/cases/{id}/timeline.</pre>
+            <div id="timeline-table" class="data-table-wrap"><div class="empty-state">Select an active case to query chronological UTC events from /api/v1/cases/{id}/timeline.</div></div>
           </div>
         </section>
 
@@ -163,7 +163,7 @@
               <h2>Findings Studio &amp; Evidence-Backed Entities</h2>
               <button id="btn-load-findings" class="btn btn-secondary" type="button">Load Case Findings</button>
             </div>
-            <pre id="findings-output" class="code-box">Select an active case to inspect investigator-reviewed findings from /api/v1/cases/{id}/findings.</pre>
+            <div id="findings-table" class="data-table-wrap"><div class="empty-state">Select an active case to inspect investigator-reviewed findings from /api/v1/cases/{id}/findings.</div></div>
           </div>
         </section>
 
@@ -174,7 +174,7 @@
               <h2>Cryptographic Chain-of-Custody Ledger</h2>
               <button id="btn-load-custody" class="btn btn-secondary" type="button">Load Custody Ledger</button>
             </div>
-            <pre id="custody-output" class="code-box">Select an active case to inspect append-only Ed25519 custody records from /api/v1/cases/{id}/custody.</pre>
+            <div id="custody-table" class="data-table-wrap"><div class="empty-state">Select an active case to inspect append-only Ed25519 custody records from /api/v1/cases/{id}/custody.</div></div>
           </div>
         </section>
 
@@ -186,7 +186,7 @@
               <button id="btn-load-reports" class="btn btn-secondary" type="button">Load Case Reports</button>
             </div>
             <p class="notice-warn"><strong>Verification Notice:</strong> Digital signatures verify report integrity and provenance after export; they do not by themselves establish automatic legal admissibility.</p>
-            <pre id="reports-output" class="code-box">Select an active case to inspect exported reports from /api/v1/cases/{id}/reports.</pre>
+            <div id="reports-table" class="data-table-wrap"><div class="empty-state">Select an active case to inspect exported reports from /api/v1/cases/{id}/reports.</div></div>
           </div>
         </section>
 
@@ -197,7 +197,7 @@
               <h2>Forensic Engine Registry &amp; Method Readiness</h2>
               <button id="btn-load-engines" class="btn btn-secondary" type="button">Detect Local Engines</button>
             </div>
-            <pre id="engines-output" class="code-box">Click Detect Local Engines to inspect installed forensic adapters and availability states.</pre>
+            <div id="engines-table" class="data-table-wrap"><div class="empty-state">Click Detect Local Engines to inspect installed forensic adapters and availability states.</div></div>
           </div>
         </section>
 

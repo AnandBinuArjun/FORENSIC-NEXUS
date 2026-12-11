@@ -56,13 +56,13 @@ const kpiCases = document.getElementById("kpi-cases") as HTMLElement;
 const diagBox = document.getElementById("diagnostics-output") as HTMLPreElement;
 const hashBox = document.getElementById("hash-output") as HTMLPreElement;
 const dnaCard = document.getElementById("evidence-dna-card") as HTMLDivElement;
-const caseEvidenceBox = document.getElementById("case-evidence-output") as HTMLPreElement;
+const caseEvidenceTable = document.getElementById("case-evidence-table") as HTMLDivElement;
 const commandBox = document.getElementById("command-output") as HTMLPreElement;
-const timelineBox = document.getElementById("timeline-output") as HTMLPreElement;
-const findingsBox = document.getElementById("findings-output") as HTMLPreElement;
-const custodyBox = document.getElementById("custody-output") as HTMLPreElement;
-const reportsBox = document.getElementById("reports-output") as HTMLPreElement;
-const enginesBox = document.getElementById("engines-output") as HTMLPreElement;
+const timelineTable = document.getElementById("timeline-table") as HTMLDivElement;
+const findingsTable = document.getElementById("findings-table") as HTMLDivElement;
+const custodyTable = document.getElementById("custody-table") as HTMLDivElement;
+const reportsTable = document.getElementById("reports-table") as HTMLDivElement;
+const enginesTable = document.getElementById("engines-table") as HTMLDivElement;
 
 const urlInput = document.getElementById("enterprise-url") as HTMLInputElement;
 const enterpriseFeedback = document.getElementById("enterprise-feedback") as HTMLParagraphElement;
@@ -177,17 +177,76 @@ async function loadCases(): Promise<void> {
   }
 }
 
-async function loadCaseEndpoint(subpath: string, target: HTMLPreElement): Promise<void> {
-  if (!activeCaseId) {
-    target.textContent = "No active case selected. Choose a case in Case Explorer first.";
+function renderStructuredTable(
+  container: HTMLDivElement,
+  columns: Array<{ label: string; key: string }>,
+  rows: Array<Record<string, unknown>>,
+  emptyMessage: string
+): void {
+  container.replaceChildren();
+  if (rows.length === 0) {
+    const empty = document.createElement("div");
+    empty.className = "empty-state";
+    empty.textContent = emptyMessage;
+    container.appendChild(empty);
     return;
   }
-  target.textContent = `Querying /api/v1/cases/${activeCaseId}/${subpath}...`;
+  const table = document.createElement("table");
+  table.className = "data-table";
+  const thead = document.createElement("thead");
+  const headRow = document.createElement("tr");
+  for (const col of columns) {
+    const th = document.createElement("th");
+    th.textContent = col.label;
+    headRow.appendChild(th);
+  }
+  thead.appendChild(headRow);
+  const tbody = document.createElement("tbody");
+  for (const row of rows) {
+    const tr = document.createElement("tr");
+    for (const col of columns) {
+      const td = document.createElement("td");
+      const raw = row[col.key];
+      td.textContent = raw === null || raw === undefined ? "—" : typeof raw === "object" ? JSON.stringify(raw) : String(raw);
+      tr.appendChild(td);
+    }
+    tbody.appendChild(tr);
+  }
+  table.append(thead, tbody);
+  container.appendChild(table);
+}
+
+function extractRecords(body: unknown): Array<Record<string, unknown>> {
+  if (Array.isArray(body)) return body as Array<Record<string, unknown>>;
+  if (body && typeof body === "object") {
+    const obj = body as Record<string, unknown>;
+    for (const key of ["items", "events", "findings", "evidence", "custody", "reports", "entries"]) {
+      if (Array.isArray(obj[key])) return obj[key] as Array<Record<string, unknown>>;
+    }
+  }
+  return [];
+}
+
+async function loadCaseTable(
+  subpath: string,
+  container: HTMLDivElement,
+  columns: Array<{ label: string; key: string }>
+): Promise<void> {
+  if (!activeCaseId) {
+    renderStructuredTable(container, columns, [], "No active case selected. Choose a case in Case Explorer first.");
+    return;
+  }
+  renderStructuredTable(container, columns, [], `Querying /api/v1/cases/${activeCaseId}/${subpath}...`);
   try {
     const res = await apiProxy("GET", `/api/v1/cases/${encodeURIComponent(activeCaseId)}/${subpath}`);
-    target.textContent = JSON.stringify(res, null, 2);
+    if (!res.ok) {
+      renderStructuredTable(container, columns, [], `HTTP ${res.status}: ${JSON.stringify(res.body)}`);
+      return;
+    }
+    const rows = extractRecords(res.body);
+    renderStructuredTable(container, columns, rows, `No ${subpath} records found for this case.`);
   } catch (err) {
-    target.textContent = `Query error: ${String(err)}`;
+    renderStructuredTable(container, columns, [], `Query error: ${String(err)}`);
   }
 }
 
@@ -319,27 +378,58 @@ document.querySelectorAll(".nav-item").forEach((btn) => {
 });
 
 (document.getElementById("btn-load-evidence") as HTMLButtonElement).addEventListener("click", () => {
-  void loadCaseEndpoint("evidence", caseEvidenceBox);
+  void loadCaseTable("evidence", caseEvidenceTable, [
+    { label: "Filename", key: "filename" },
+    { label: "Size (Bytes)", key: "size_bytes" },
+    { label: "SHA-256", key: "sha256" },
+    { label: "Status", key: "status" },
+  ]);
 });
 (document.getElementById("btn-load-timeline") as HTMLButtonElement).addEventListener("click", () => {
-  void loadCaseEndpoint("timeline", timelineBox);
+  void loadCaseTable("timeline", timelineTable, [
+    { label: "Timestamp (UTC)", key: "timestamp" },
+    { label: "Event Type", key: "event_type" },
+    { label: "Source", key: "source" },
+    { label: "Summary", key: "summary" },
+  ]);
 });
 (document.getElementById("btn-load-findings") as HTMLButtonElement).addEventListener("click", () => {
-  void loadCaseEndpoint("findings", findingsBox);
+  void loadCaseTable("findings", findingsTable, [
+    { label: "Title", key: "title" },
+    { label: "Severity", key: "severity" },
+    { label: "Review State", key: "status" },
+    { label: "Evidence ID", key: "evidence_id" },
+  ]);
 });
 (document.getElementById("btn-load-custody") as HTMLButtonElement).addEventListener("click", () => {
-  void loadCaseEndpoint("custody", custodyBox);
+  void loadCaseTable("custody", custodyTable, [
+    { label: "UTC Time", key: "timestamp" },
+    { label: "Action", key: "action" },
+    { label: "Actor", key: "actor" },
+    { label: "Event Hash", key: "event_hash" },
+  ]);
 });
 (document.getElementById("btn-load-reports") as HTMLButtonElement).addEventListener("click", () => {
-  void loadCaseEndpoint("reports", reportsBox);
+  void loadCaseTable("reports", reportsTable, [
+    { label: "Report ID", key: "id" },
+    { label: "Format", key: "format" },
+    { label: "Status", key: "status" },
+    { label: "SHA-256", key: "sha256" },
+  ]);
 });
 
 (document.getElementById("btn-load-engines") as HTMLButtonElement).addEventListener("click", async () => {
+  const cols = [
+    { label: "Engine", key: "name" },
+    { label: "Available", key: "available" },
+    { label: "Status", key: "status" },
+    { label: "Version / Path", key: "version" },
+  ];
   try {
-    const engines = await invoke<unknown[]>("detect_engines");
-    enginesBox.textContent = JSON.stringify(engines, null, 2);
+    const engines = await invoke<Array<Record<string, unknown>>>("detect_engines");
+    renderStructuredTable(enginesTable, cols, engines, "No local forensic engines reported.");
   } catch (err) {
-    enginesBox.textContent = `Engine detection unavailable: ${String(err)}`;
+    renderStructuredTable(enginesTable, cols, [], `Engine detection unavailable: ${String(err)}`);
   }
 });
 

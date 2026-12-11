@@ -52,6 +52,7 @@ pub struct RuntimeManager {
     snapshot: Mutex<RuntimeSnapshot>,
     child: Mutex<Option<Child>>,
     ipc_token: Mutex<Option<String>>,
+    lifecycle_lock: Mutex<()>,
 }
 
 impl RuntimeManager {
@@ -65,6 +66,7 @@ impl RuntimeManager {
             }),
             child: Mutex::new(None),
             ipc_token: Mutex::new(None),
+            lifecycle_lock: Mutex::new(()),
         }
     }
 
@@ -162,7 +164,11 @@ impl RuntimeManager {
 
     /// Start the verified local FastAPI workstation sidecar bound strictly to 127.0.0.1 with a CSPRNG IPC token.
     pub fn start_managed_backend(&self, manifest_path: &Path, dist_dir: &Path) -> Result<RuntimeSnapshot, String> {
-        self.stop_managed_backend();
+        let _lifecycle_guard = self
+            .lifecycle_lock
+            .lock()
+            .map_err(|_| "Runtime lifecycle lock poisoned".to_string())?;
+        self.stop_managed_backend_inner();
         self.update("local_workstation", None, RuntimeState::Starting, "Verifying bundled runtime manifest...".into());
 
         let binary_name = Self::verify_backend_resources(manifest_path, dist_dir).inspect_err(|e| {
@@ -215,14 +221,13 @@ impl RuntimeManager {
             thread::sleep(Duration::from_millis(250));
         }
 
-        self.stop_managed_backend();
+        self.stop_managed_backend_inner();
         let msg = "Local workstation backend failed readiness probe within 15s timeout".to_string();
         self.update("local_workstation", None, RuntimeState::Failed, msg.clone());
         Err(msg)
     }
 
-    /// Gracefully stop any managed local sidecar process without affecting unrelated user processes.
-    pub fn stop_managed_backend(&self) -> RuntimeSnapshot {
+    fn stop_managed_backend_inner(&self) -> RuntimeSnapshot {
         if let Ok(mut guard) = self.child.lock() {
             if let Some(mut proc) = guard.take() {
                 let _ = proc.kill();
@@ -235,22 +240,65 @@ impl RuntimeManager {
         self.update("unconfigured", None, RuntimeState::Stopped, "Managed local backend stopped cleanly.".into())
     }
 
-    /// Execute an allowlisted API request against the active local or enterprise backend.
-    /// The per-launch 256-bit X-Desktop-IPC-Token never leaves Rust memory.
+    /// Gracefully stop any managed local sidecar process without affecting unrelated user processes.
+    pub fn stop_managed_backend(&self) -> RuntimeSnapshot {
+        let _lifecycle_guard = self.lifecycle_lock.lock();
+        self.stop_managed_backend_inner()
+    }
+
+    /// Strict endpoint allowlist preventing traversal, encoded traversal, query/SSRF injection, and arbitrary routes.
+    pub fn is_allowed_desktop_api_path(path: &str) -> bool {
+        let lower = path.to_ascii_lowercase();
+        if path.contains("..")
+            || path.contains('\\')
+            || path.contains("://")
+            || path.contains('@')
+            || path.contains('?')
+            || path.contains('#')
+            || lower.contains("%2e")
+            || lower.contains("%2f")
+            || lower.contains("%5c")
+            || lower.contains("%00")
+            || path.chars().any(|c| c.is_whitespace() || c.is_control())
+        {
+            return false;
+        }
+        if matches!(path, "/healthz" | "/readyz" | "/api/v1/cases" | "/api/v1/methods") {
+            return true;
+        }
+        if let Some(rest) = path.strip_prefix("/api/v1/cases/") {
+            let parts: Vec<&str> = rest.split('/').collect();
+            if parts.len() == 2 {
+                let case_id = parts[0];
+                let sub = parts[1];
+                let valid_id = !case_id.is_empty()
+                    && case_id.len() <= 64
+                    && case_id.chars().all(|c| c.is_ascii_alphanumeric() || c == '-' || c == '_');
+                let valid_sub = matches!(sub, "evidence" | "timeline" | "findings" | "custody" | "reports");
+                return valid_id && valid_sub;
+            }
+        }
+        false
+    }
+
+    /// Execute a strictly allowlisted API request against the active local or enterprise backend.
+    /// Enforces no redirects, 64 KiB request limit, 2 MiB response limit, and keeps X-Desktop-IPC-Token in Rust.
     pub fn proxy_api_request(
         &self,
         method: &str,
         path: &str,
         body_json: Option<&str>,
     ) -> Result<serde_json::Value, String> {
-        let allowed_prefix = path.starts_with("/api/v1/") || path == "/healthz" || path == "/readyz";
-        if !allowed_prefix
-            || path.contains("..")
-            || path.contains('\\')
-            || path.contains("://")
-            || path.chars().any(|c| c.is_whitespace())
-        {
-            return Err(format!("Disallowed API path: {path}"));
+        const MAX_REQUEST_BYTES: usize = 65_536;
+        const MAX_RESPONSE_BYTES: usize = 2_097_152;
+
+        if !Self::is_allowed_desktop_api_path(path) {
+            return Err(format!("Disallowed desktop API path: {path}"));
+        }
+        if let Some(payload) = body_json {
+            if payload.len() > MAX_REQUEST_BYTES {
+                return Err(format!("Request body exceeds 64 KiB limit ({} bytes)", payload.len()));
+            }
         }
         let snap = self.snapshot();
         let endpoint = snap
@@ -259,12 +307,16 @@ impl RuntimeManager {
         let url = format!("{endpoint}{path}");
         let client = Client::builder()
             .timeout(Duration::from_secs(10))
+            .redirect(reqwest::redirect::Policy::none())
             .build()
             .map_err(|e| format!("HTTP client error: {e}"))?;
 
         let mut req = match method.to_uppercase().as_str() {
             "GET" => client.get(&url),
             "POST" => {
+                if path != "/api/v1/cases" {
+                    return Err(format!("POST not permitted on desktop proxy path: {path}"));
+                }
                 let b = client.post(&url).header("Content-Type", "application/json");
                 if let Some(payload) = body_json {
                     b.body(payload.to_string())
@@ -285,11 +337,18 @@ impl RuntimeManager {
         }
 
         let resp = req.send().map_err(|e| format!("Backend request failed: {e}"))?;
+        if resp.status().is_redirection() {
+            return Err("Rejected unexpected HTTP redirect from backend endpoint".to_string());
+        }
         let status = resp.status().as_u16();
         let ok = resp.status().is_success();
-        let text = resp.text().unwrap_or_default();
+        let bytes = resp.bytes().map_err(|e| format!("Failed reading response body: {e}"))?;
+        if bytes.len() > MAX_RESPONSE_BYTES {
+            return Err(format!("Backend response exceeds 2 MiB limit ({} bytes)", bytes.len()));
+        }
+        let text = String::from_utf8_lossy(&bytes);
         let parsed: serde_json::Value = serde_json::from_str(&text)
-            .unwrap_or_else(|_| serde_json::json!({ "raw": text }));
+            .unwrap_or_else(|_| serde_json::json!({ "raw": text.to_string() }));
 
         Ok(serde_json::json!({
             "status": status,

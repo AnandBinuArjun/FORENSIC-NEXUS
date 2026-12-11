@@ -343,6 +343,49 @@ code, pre {
 }
 .cmd-results { display: flex; flex-direction: column; gap: 4px; margin-top: 10px; }
 
+.data-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--border-structural);
+  border-radius: 6px;
+  background: var(--bg-canvas);
+  margin-top: 10px;
+}
+
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+
+.data-table th,
+.data-table td {
+  text-align: left;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--border-structural);
+  vertical-align: top;
+}
+
+.data-table th {
+  font-family: "Geist Mono", ui-monospace, monospace;
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+  background: var(--bg-elevated);
+}
+
+.data-table td {
+  color: var(--text-secondary);
+  word-break: break-word;
+}
+
+.empty-state {
+  padding: 14px;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
 @media (max-width: 860px) {
   .app-layout { grid-template-columns: 1fr; }
   .form-row { grid-template-columns: 1fr; }

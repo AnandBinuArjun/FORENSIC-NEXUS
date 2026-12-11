@@ -287,5 +287,11 @@ def test_desktop_investigation_workspace_has_zero_innerhtml_and_rust_held_ipc_pr
         assert f'id="{view_id}"' in index_html, f"Missing desktop view {view_id}"
 
     assert "pub fn proxy_api_request" in runtime_rs
-    assert 'path.starts_with("/api/v1/")' in runtime_rs
+    assert "pub fn is_allowed_desktop_api_path" in runtime_rs
+    assert "reqwest::redirect::Policy::none()" in runtime_rs
+    assert "MAX_REQUEST_BYTES" in runtime_rs
+    assert "MAX_RESPONSE_BYTES" in runtime_rs
+    assert 'lower.contains("%2e")' in runtime_rs
+    assert "lifecycle_lock" in runtime_rs
     assert 'X-Desktop-IPC-Token' in runtime_rs
+    assert "function renderStructuredTable" in main_ts
