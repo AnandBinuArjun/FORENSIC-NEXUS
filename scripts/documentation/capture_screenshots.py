@@ -99,8 +99,9 @@ def main() -> int:
         page.on("pageerror", lambda err: page_errors.append(str(err)))
 
         # 1. Unauthenticated login / portal screen
-        page.goto(args.base_url, wait_until="networkidle")
+        page.goto(args.base_url, wait_until="load")
         page.wait_for_selector("#auth-heading", timeout=15000)
+        page.wait_for_timeout(800)
         p1 = OUT_DIR / "01-login.png"
         page.screenshot(path=str(p1), full_page=True)
         records.append({"file": p1.name, "route": "/", "viewport": "1920x1080", "dataset": "synthetic-demo-only", "sha256": hashlib.sha256(p1.read_bytes()).hexdigest(), "captured_at": datetime.now(timezone.utc).isoformat()})
@@ -114,8 +115,9 @@ def main() -> int:
         records.append({"file": p2.name, "route": "/", "viewport": "1920x1080", "dataset": f"case:{case_id}", "sha256": hashlib.sha256(p2.read_bytes()).hexdigest(), "captured_at": datetime.now(timezone.utc).isoformat()})
 
         # 3. Case workspace
-        page.goto(f"{args.base_url.rstrip('/')}/cases/{case_id}", wait_until="networkidle")
-        page.wait_for_timeout(1500)
+        page.goto(f"{args.base_url.rstrip('/')}/cases/{case_id}", wait_until="load")
+        page.wait_for_selector("#overview-heading", timeout=15000)
+        page.wait_for_timeout(1200)
         p3 = OUT_DIR / "03-case-workspace.png"
         page.screenshot(path=str(p3), full_page=True)
         records.append({"file": p3.name, "route": f"/cases/{case_id}", "viewport": "1920x1080", "dataset": f"case:{case_id}", "sha256": hashlib.sha256(p3.read_bytes()).hexdigest(), "captured_at": datetime.now(timezone.utc).isoformat()})

@@ -165,7 +165,9 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
     if (savedToken) {
       void refreshCases(savedToken);
     }
-  }, [refreshHealth, refreshCases]);
+    // Run strictly once on initial mount to prevent duplicate health/case fetches on token change
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const value = useMemo<WorkspaceContextValue>(
     () => ({
