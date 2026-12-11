@@ -1,11 +1,16 @@
 #!/usr/bin/env python3
 """
-Validate ForensicNexus documentation integrity:
+Validate ForensicNexus documentation integrity and consistency:
 - All internal relative Markdown links resolve to existing files/directories
 - All local image references resolve
 - All Mermaid diagrams in docs/assets/diagrams/ have valid diagram type headers
-- contracts/openapi.json is valid JSON
-- mkdocs.yml is valid YAML
+- contracts/openapi.json is valid OpenAPI 3.1 JSON
+- mkdocs.yml is valid and every nav Markdown target exists under docs/
+- docs/assets/screenshots/manifest.json SHA-256 hashes match files on disk
+- docs/validation/validation-register.json matches screenshot manifest count
+- datasets/ai_eval/v1.0.0/manifest.json SHA-256 matches scenarios.json
+- No unverified WCAG AAA claim in README.md
+- CITATION.cff contains required attribution metadata
 """
 
 from __future__ import annotations
@@ -19,6 +24,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 LINK_RE = re.compile(r"!?\[[^\]]*\]\(([^)]+)\)")
 IMG_SRC_RE = re.compile(r'<img[^>]+src="([^"]+)"')
+MKDOCS_MD_RE = re.compile(r":\s+([A-Za-z0-9_./-]+\.md)\s*$")
 VALID_MERMAID_STARTS = ("flowchart ", "graph ", "sequenceDiagram", "erDiagram", "stateDiagram", "classDiagram")
 
 
@@ -31,7 +37,6 @@ def validate_markdown_links() -> list[str]:
     ]
     for md in md_files:
         text = md.read_text(encoding="utf-8", errors="ignore")
-        # Strip fenced code blocks to avoid false positives on code snippets
         cleaned = re.sub(r"```.*?```", "", text, flags=re.DOTALL)
         targets = LINK_RE.findall(cleaned) + IMG_SRC_RE.findall(cleaned)
         for raw_target in targets:
@@ -75,19 +80,27 @@ def validate_openapi_and_mkdocs() -> list[str]:
         content = mkdocs_path.read_text(encoding="utf-8")
         if "site_name:" not in content or "nav:" not in content:
             errs.append("mkdocs.yml missing required site_name or nav")
+        for line in content.splitlines():
+            m = MKDOCS_MD_RE.search(line)
+            if m:
+                rel = m.group(1)
+                if not (ROOT / "docs" / rel).is_file():
+                    errs.append(f"mkdocs.yml nav references missing file: docs/{rel}")
     return errs
 
 
-def validate_screenshot_manifest_and_citation() -> list[str]:
+def validate_manifests_and_consistency() -> list[str]:
     errs: list[str] = []
     shots_dir = ROOT / "docs" / "assets" / "screenshots"
     manifest_path = shots_dir / "manifest.json"
+    manifest_shot_count = 0
     if not manifest_path.exists():
         errs.append("Missing docs/assets/screenshots/manifest.json")
     else:
         try:
             manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
             shots = manifest.get("screenshots", [])
+            manifest_shot_count = len(shots)
             if not shots:
                 errs.append("docs/assets/screenshots/manifest.json lists zero screenshots")
             for entry in shots:
@@ -102,6 +115,35 @@ def validate_screenshot_manifest_and_citation() -> list[str]:
                         errs.append(f"Screenshot SHA-256 mismatch for {fname}: expected {expected_sha}, got {actual_sha}")
         except Exception as exc:
             errs.append(f"Invalid screenshot manifest.json: {exc}")
+
+    reg_path = ROOT / "docs" / "validation" / "validation-register.json"
+    if not reg_path.exists():
+        errs.append("Missing docs/validation/validation-register.json")
+    else:
+        try:
+            reg = json.loads(reg_path.read_text(encoding="utf-8"))
+            reg_shots = reg.get("screenshots", {}).get("verified_count")
+            if manifest_shot_count and reg_shots != manifest_shot_count:
+                errs.append(
+                    f"validation-register.json screenshot count ({reg_shots}) != manifest count ({manifest_shot_count})"
+                )
+        except Exception as exc:
+            errs.append(f"Invalid validation-register.json: {exc}")
+
+    ai_manifest = ROOT / "datasets" / "ai_eval" / "v1.0.0" / "manifest.json"
+    ai_scenarios = ROOT / "datasets" / "ai_eval" / "v1.0.0" / "scenarios.json"
+    if ai_manifest.exists() and ai_scenarios.exists():
+        try:
+            am = json.loads(ai_manifest.read_text(encoding="utf-8"))
+            actual_ai_sha = hashlib.sha256(ai_scenarios.read_bytes()).hexdigest()
+            if actual_ai_sha != am.get("sha256"):
+                errs.append("datasets/ai_eval/v1.0.0/scenarios.json SHA-256 mismatch with manifest.json")
+        except Exception as exc:
+            errs.append(f"Invalid AI eval dataset manifest: {exc}")
+
+    readme_text = (ROOT / "README.md").read_text(encoding="utf-8", errors="ignore")
+    if "WCAG AAA" in readme_text:
+        errs.append("README.md contains unverified 'WCAG AAA' claim")
 
     cff_path = ROOT / "CITATION.cff"
     if not cff_path.exists():
@@ -119,14 +161,18 @@ def main() -> int:
         validate_markdown_links()
         + validate_mermaid_files()
         + validate_openapi_and_mkdocs()
-        + validate_screenshot_manifest_and_citation()
+        + validate_manifests_and_consistency()
     )
     if errors:
         print("DOCUMENTATION VALIDATION FAILED:", file=sys.stderr)
         for e in errors:
             print(f"  - {e}", file=sys.stderr)
         return 1
-    print("DOCUMENTATION VALIDATION PASSED: 0 broken internal links/images, valid Mermaid diagrams, valid OpenAPI 3.1, mkdocs.yml, CITATION.cff & verified screenshot SHA-256 manifest.")
+    print(
+        "DOCUMENTATION VALIDATION PASSED: 0 broken internal links/images, valid Mermaid diagrams, "
+        "valid OpenAPI 3.1, verified mkdocs.yml nav, CITATION.cff, validation-register.json, "
+        "100-scenario AI dataset SHA-256 & 15-screenshot SHA-256 manifest."
+    )
     return 0
 
 

@@ -18,6 +18,7 @@
 <p>
   <a href="https://github.com/AnandBinuArjun/FORENSIC-NEXUS/actions/workflows/ci.yml"><img src="https://github.com/AnandBinuArjun/FORENSIC-NEXUS/actions/workflows/ci.yml/badge.svg" alt="ForensicNexus CI" /></a>
   <a href="https://github.com/AnandBinuArjun/FORENSIC-NEXUS/actions/workflows/documentation.yml"><img src="https://github.com/AnandBinuArjun/FORENSIC-NEXUS/actions/workflows/documentation.yml/badge.svg" alt="Documentation QA" /></a>
+  <a href="https://github.com/AnandBinuArjun/FORENSIC-NEXUS/actions/workflows/forensic-validation.yml"><img src="https://github.com/AnandBinuArjun/FORENSIC-NEXUS/actions/workflows/forensic-validation.yml/badge.svg" alt="Live Lab Validation" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/Licence-Apache--2.0-0F766E?style=flat-square" alt="Apache License 2.0" /></a>
   <a href="https://github.com/AnandBinuArjun/FORENSIC-NEXUS/tags"><img src="https://img.shields.io/badge/Tag-v0.1.0--alpha-2563EB?style=flat-square" alt="v0.1.0-alpha" /></a>
   <img src="https://img.shields.io/badge/Python-3.12-2563EB?style=flat-square&logo=python&logoColor=white" alt="Python 3.12" />
@@ -168,17 +169,27 @@ The Next.js `16.5.1` investigator interface (`apps/web`) implements the **NEXUS 
   </tr>
   <tr>
     <td width="50%" align="center">
-      <img src="docs/assets/screenshots/10-command-palette.png" alt="ForensicNexus Command Palette (Ctrl+K)" width="100%" /><br />
-      <sub><strong>Keyboard Command Palette (<code>Ctrl+K</code>)</strong> — Instant keyboard navigation, Carbon Dark / Platinum Light / High-Contrast theme switching, and sidebar controls.</sub>
+      <img src="docs/assets/screenshots/12-custody-ledger.png" alt="ForensicNexus Connected Cryptographic Custody Ledger" width="100%" /><br />
+      <sub><strong>Cryptographic Custody Ledger</strong> — Connected RFC 8785 JCS + SHA-256 hash chain, Ed25519 signatures, external checkpoints, and dual-owner legal holds.</sub>
     </td>
     <td width="50%" align="center">
-      <img src="docs/assets/screenshots/08-ai-assistant.png" alt="ForensicNexus Nexus Intelligence Local-First AI Assistant" width="100%" /><br />
-      <sub><strong>Nexus Intelligence (Local-First AI)</strong> — Case-scoped retrieval, citation guard, prompt-injection scanner, PII redaction, and Cloud AI disabled by default.</sub>
+      <img src="docs/assets/screenshots/14-forensic-studios.png" alt="ForensicNexus Specialist Forensic Studios and Method Validation Register" width="100%" /><br />
+      <sub><strong>Specialist Forensic Studios</strong> — Live <code>GET /api/v1/methods</code> validation register explicitly disclosing validated, unvalidated, and blocked engines.</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" align="center">
+      <img src="docs/assets/screenshots/15-system-health.png" alt="ForensicNexus System Health and Truthful Runtime Security Posture" width="100%" /><br />
+      <sub><strong>System Health &amp; Security Posture</strong> — Live <code>/healthz</code>, <code>/readyz</code>, and <code>GET /api/v1/system/security-posture</code> telemetry with explicit <code>LocalDevVault</code> disclosure.</sub>
+    </td>
+    <td width="50%" align="center">
+      <img src="docs/assets/screenshots/10-command-palette.png" alt="ForensicNexus Command Palette (Ctrl+K)" width="100%" /><br />
+      <sub><strong>Keyboard Command Palette (<code>Ctrl+K</code>)</strong> — Instant keyboard navigation, authorised case search, Carbon Dark / Platinum Light / High-Contrast theme switching, and workspace controls.</sub>
     </td>
   </tr>
 </table>
 
-> View all **11 genuine screenshots** (including the dedicated OIDC Sign-In portal, allowlisted forensic jobs console, Nexus Intelligence local AI panel, and `390 × 844` mobile layout with zero horizontal overflow) in **[docs/SCREENSHOTS.md](docs/SCREENSHOTS.md)**.
+> View all **15 genuine screenshots** (including OIDC Sign-In, Jobs &amp; Runs, Nexus Copilot, Case Admin RBAC/Audit, Platinum Light theme, and `390 × 844` mobile layout with zero horizontal overflow) in **[docs/SCREENSHOTS.md](docs/SCREENSHOTS.md)**.
 
 ---
 
@@ -200,7 +211,7 @@ flowchart TB
         Auth["OIDC JWT + RBAC + 404 Masking (Implemented)"]
         Custody["RFC 8785 JCS + Ed25519 Ledger (Implemented)"]
         AIGW["Local-First AI Gateway + Redaction (Implemented)"]
-        Ollama["Local Ollama Runtime (Wired / Live Eval Pending)"]
+        Ollama["Local Ollama Runtime (CI 4-Scenario Smoke / 100-Scenario Eval Pending)"]
     end
 
     subgraph Data["3. Authoritative Data & Storage Boundary"]
@@ -397,7 +408,7 @@ ForensicNexus separates code implementation, unit testing, CI execution, laborat
 
 ## AI Governance
 
-External cloud AI is disabled by default (`CLOUD_AI_ENABLED=false`). The local-first AI gateway enforces case-scoped retrieval, mandatory artefact citations, prompt-injection scanning, PII/secret redaction, abstention on unsupported claims, and `draft_unverified` labelling with zero write, execution, or finding-approval permissions. Guardrails are unit-tested; live Ollama model evaluation remains pending a local/lab Ollama host ([AI_GOVERNANCE.md](AI_GOVERNANCE.md)).
+External cloud AI is disabled by default (`CLOUD_AI_ENABLED=false`). The local-first AI gateway enforces case-scoped retrieval, mandatory artefact citations, prompt-injection scanning, PII/secret redaction, abstention on unsupported claims, and `draft_unverified` labelling with zero write, execution, or finding-approval permissions. Guardrails and scenario-level factual/abstention release gates are unit-tested (`tests/test_remediation_hardening.py`), a 4-scenario live Ollama smoke test runs in CI (`48823613721`), and a versioned 100-scenario dataset (`datasets/ai_eval/v1.0.0/scenarios.json`) is ready for multi-model Linux lab evaluation ([AI_GOVERNANCE.md](AI_GOVERNANCE.md) &middot; [AI_EVALUATION_RESULTS.md](docs/validation/AI_EVALUATION_RESULTS.md)).
 
 ---
 
@@ -420,7 +431,7 @@ python tools/verify_report.py --report exported_report.json --document exported_
 | **Specifications** | [PRD.md](PRD.md) &middot; [ARCHITECTURE.md](ARCHITECTURE.md) &middot; [DESIGN.md](DESIGN.md) &middot; [API_CONTRACTS.md](API_CONTRACTS.md) &middot; [EVIDENCE_SCHEMA.md](EVIDENCE_SCHEMA.md) |
 | **Forensics &amp; Integrity** | [FORENSIC_METHODOLOGY.md](FORENSIC_METHODOLOGY.md) &middot; [CHAIN_OF_CUSTODY.md](CHAIN_OF_CUSTODY.md) &middot; [CAPABILITIES.md](docs/CAPABILITIES.md) &middot; [METHOD_REGISTER.md](docs/METHOD_REGISTER.md) |
 | **Security &amp; AI** | [SECURITY.md](SECURITY.md) &middot; [AI_GOVERNANCE.md](AI_GOVERNANCE.md) &middot; [THREAT_MODEL.md](docs/THREAT_MODEL.md) &middot; [DATA_PROTECTION_AND_RETENTION.md](docs/DATA_PROTECTION_AND_RETENTION.md) |
-| **Validation &amp; Release** | [VALIDATION_SUMMARY.md](docs/validation/VALIDATION_SUMMARY.md) &middot; [RELEASE_ACCEPTANCE_CRITERIA.md](docs/RELEASE_ACCEPTANCE_CRITERIA.md) &middot; [PRODUCTION_READINESS_CHECKLIST.md](docs/PRODUCTION_READINESS_CHECKLIST.md) &middot; [PHASE_6_IMPLEMENTATION_REPORT.md](docs/audits/PHASE_6_IMPLEMENTATION_REPORT.md) |
+| **Validation &amp; Release** | [validation-register.json](docs/validation/validation-register.json) &middot; [RELEASE_ACCEPTANCE_CRITERIA.md](docs/RELEASE_ACCEPTANCE_CRITERIA.md) &middot; [RELEASE_READINESS_MATRIX.md](docs/validation/RELEASE_READINESS_MATRIX.md) &middot; [AI_EVALUATION_RESULTS.md](docs/validation/AI_EVALUATION_RESULTS.md) &middot; [INDEPENDENT_REVIEW_PACK.md](docs/audits/INDEPENDENT_REVIEW_PACK.md) &middot; [FINAL_REMEDIATION_REPORT.md](docs/audits/FINAL_REMEDIATION_REPORT.md) |
 | **Operations &amp; Governance** | [DEPLOYMENT.md](DEPLOYMENT.md) &middot; [TESTING.md](TESTING.md) &middot; [CONTRIBUTING.md](CONTRIBUTING.md) &middot; [AUTHORS.md](AUTHORS.md) &middot; [CHANGELOG.md](CHANGELOG.md) |
 
 ---
