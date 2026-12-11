@@ -3,16 +3,16 @@
   "project": "ForensicNexus",
   "release_version": "v0.1.0-alpha",
   "release_classification": "Alpha",
-  "reference_commit": "93ca66fbf683d5dcda6b5321432af563c68f2398",
-  "validated_at": "2026-12-11T19:00:00Z",
+  "reference_commit": "cddc6822139e96b8912fb4f1923d8d3e6bf0f709",
+  "validated_at": "2026-12-11T21:06:00Z",
   "git_tag_status": "Tag v0.1.0-alpha exists; no published GitHub Release yet",
   "ci_workflows": {
-    "main_ci": "48852951481 (PASSED — 7/7 jobs: backend-tests/RLS, web-build, RustFS Object Lock, sandbox, Chromium, Firefox, WebKit)",
-    "documentation_qa": "48852951465 (PASSED — validate_assets, validate_wiki, validate_repo_health, verify_readiness, mkdocs build --strict)",
-    "supply_chain_security": "48852951316 (PASSED — Bandit, pip-audit 0 CVEs across API/Worker/Docs, npm audit 0 CVEs, Gitleaks, Trivy, CodeQL Python & JS/TS)",
-    "live_lab_validation": "48843381524 (PASSED — forensic-engines-inventory & live-ollama-evaluation qwen2.5:3b 4-scenario smoke test)",
-    "release_workflow_live_dispatch": "48853077536 (IN PROGRESS on 93ca66f, publish_ghcr=false — validate-release-inputs PASSED; 4 container scans running)",
-    "desktop_ci": "48852951410 (IN PROGRESS — Windows & Ubuntu frontend/security/sidecar jobs PASSED; Windows NSIS/MSI & Linux/macOS Tauri checks running)"
+    "main_ci": "48873620954 (PASSED — 7/7 jobs: backend-tests/RLS, web-build, RustFS Object Lock, sandbox, Chromium, Firefox, WebKit)",
+    "documentation_qa": "48873620598 (PASSED — validate_assets, validate_wiki, validate_repo_health, verify_readiness, mkdocs build --strict)",
+    "supply_chain_security": "48873620713 (PASSED — Bandit, pip-audit 0 CVEs across API/Worker/Docs, npm audit 0 CVEs, Gitleaks, Trivy, CodeQL Python & JS/TS)",
+    "live_lab_validation": "48861702755 (PASSED — forensic-engines-inventory & live-ollama-evaluation qwen2.5:3b 4-scenario smoke test)",
+    "website_ci": "48866665615 (PASSED on 344de77 — apps/website npm audit 0 vulns, tsc 0 errors, Next.js 16.5.1 build 21/21 static routes, release manifest verified)",
+    "desktop_ci": "48873620607 (PASSED — 5/5 jobs: Windows & Ubuntu sidecars, macOS & Linux Rust checks, Windows 11 x64 NSIS .exe + WiX .msi installers built & verified via verify_installer.py, 55,860,040-byte unsigned alpha artefact uploaded)"
   },
   "historical_ci_records": [
     {
@@ -23,11 +23,13 @@
   ],
   "test_suite": {
     "backend_pytest_local": {
-      "passed": 82,
+      "passed": 85,
       "failed": 0,
       "skipped": 2,
       "skipped_reason": "POSTGRES_TEST_URL and MINIO_TEST_ENDPOINT not set on local Windows host; executed in Linux CI"
     },
+    "website_typecheck": "PASSED (0 errors)",
+    "website_build": "PASSED (Next.js 16.5.1, 21 static routes, 0 npm audit vulnerabilities)",
     "frontend_typecheck": "PASSED (0 errors)",
     "frontend_build": "PASSED (Next.js 16.5.1, 5 routes)",
     "readiness_static_audit": "PASSED (0 shell=True, 0 dangerouslySetInnerHTML, 0 secrets)",
