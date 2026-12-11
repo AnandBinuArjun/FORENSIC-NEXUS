@@ -244,3 +244,37 @@ export interface NotificationItem {
   detail?: string;
   timestamp: string;
 }
+
+export type VerificationState =
+  | "VERIFIED"
+  | "CONFIGURED"
+  | "DEGRADED"
+  | "UNVERIFIED"
+  | "UNAVAILABLE"
+  | "BLOCKED"
+  | "FAILED"
+  | "UNKNOWN"
+  | "STALE";
+
+export interface SecurityControlStatus {
+  id: string;
+  label: string;
+  status: VerificationState;
+  verification_source: string;
+  verified_at: string;
+  environment: string;
+  summary: string;
+  limitations: string;
+}
+
+export interface SecurityPostureResponse {
+  environment: string;
+  auth_mode: string;
+  database_engine: "postgresql" | "sqlite" | "other";
+  evidence_storage_backend: string;
+  active_signing_key_id: string | null;
+  cloud_ai_enabled: boolean;
+  ai_mode: string;
+  verified_at: string;
+  controls: SecurityControlStatus[];
+}

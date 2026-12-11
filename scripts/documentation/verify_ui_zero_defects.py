@@ -118,12 +118,19 @@ def main() -> int:
         try:
             cdp.call("Page.enable")
             cdp.call("Runtime.enable")
+            cdp.call(
+                "Page.addScriptToEvaluateOnNewDocument",
+                {
+                    "source": (
+                        "window.__fnErrors = []; "
+                        "window.addEventListener('error', e => window.__fnErrors.push(e.message || String(e.error))); "
+                        "window.addEventListener('unhandledrejection', e => window.__fnErrors.push(String(e.reason)));"
+                    )
+                },
+            )
             cdp.call("Emulation.setDeviceMetricsOverride", {"width": 1920, "height": 1080, "deviceScaleFactor": 1, "mobile": False})
             cdp.call("Page.navigate", {"url": "http://127.0.0.1:3000/"})
             time.sleep(1.8)
-            cdp.eval_js(
-                "window.__fnErrors = []; window.addEventListener('error', e => window.__fnErrors.push(e.message)); window.addEventListener('unhandledrejection', e => window.__fnErrors.push(String(e.reason)));"
-            )
 
             # Authenticate & test Command Centre
             cdp.eval_js(f"window.sessionStorage.setItem('fn_bearer_token', {json.dumps(token)});")
@@ -156,8 +163,11 @@ def main() -> int:
             checks["studios_route_loaded"] = bool(cdp.eval_js("document.body.innerText.includes('Forensic Studios & Method Validation Register')"))
 
             cdp.call("Page.navigate", {"url": "http://127.0.0.1:3000/health"})
-            time.sleep(1.5)
+            time.sleep(1.8)
             checks["health_route_loaded"] = bool(cdp.eval_js("document.body.innerText.includes('System Health & Security Posture') && document.body.innerText.includes('LocalDevVault')"))
+            checks["truthful_sqlite_rls_telemetry"] = bool(
+                cdp.eval_js("document.body.innerText.includes('UNAVAILABLE') && document.body.innerText.includes('NOT active') && !document.body.innerText.includes('PostgreSQL RLS: FORCED')")
+            )
 
             # Navigate to Case Workspace
             cdp.call("Page.navigate", {"url": f"http://127.0.0.1:3000/cases/{case_id}"})
@@ -176,14 +186,15 @@ def main() -> int:
             time.sleep(0.15)
             checks["density_after_toggle"] = cdp.eval_js("document.documentElement.getAttribute('data-density')")
 
-            # Verify Command Palette open & close
+            # Verify Command Palette open, no unverified WCAG AAA claim, & close
             cdp.eval_js("document.querySelector('button[aria-label=\"Open command palette\"]').click()")
             time.sleep(0.2)
             pal_open = bool(cdp.eval_js("Boolean(document.querySelector('[role=\"dialog\"][aria-label=\"Command palette\"]'))"))
+            no_wcag_aaa = not bool(cdp.eval_js("document.querySelector('[role=\"dialog\"]')?.innerText.includes('WCAG AAA')"))
             cdp.eval_js("document.querySelector('[role=\"dialog\"] button').click()")
             time.sleep(0.2)
             pal_closed = not bool(cdp.eval_js("Boolean(document.querySelector('[role=\"dialog\"][aria-label=\"Command palette\"]'))"))
-            checks["command_palette_open_close"] = pal_open and pal_closed
+            checks["command_palette_open_close"] = pal_open and pal_closed and no_wcag_aaa
 
             # Verify Evidence DNA, Trust Lens, and Hex Explorer
             checks["evidence_dna_present"] = bool(cdp.eval_js("document.body.innerText.toUpperCase().includes('EVIDENCE DNA FINGERPRINT')"))
@@ -241,6 +252,7 @@ def main() -> int:
         and checks["mobile_drawer_works"] is True
         and checks["studios_route_loaded"] is True
         and checks["health_route_loaded"] is True
+        and checks["truthful_sqlite_rls_telemetry"] is True
         and checks["theme_cycle"] == ["light", "high-contrast", "dark"]
         and checks["density_after_toggle"] == "compact"
         and checks["command_palette_open_close"] is True

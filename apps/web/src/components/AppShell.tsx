@@ -42,6 +42,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     cases,
     apiHealth,
     dbReady,
+    securityPosture,
     refreshHealth,
     notifications,
     clearNotifications,
@@ -143,7 +144,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       {
         id: "theme-hc",
         group: "Appearance",
-        label: "Switch Theme: High Contrast (WCAG AAA)",
+        label: "Switch Theme: High Contrast",
         action: () => {
           setThemeMode("high-contrast");
           setCmdOpen(false);
@@ -345,27 +346,58 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                     {dbReady === "ready" ? "READY" : dbReady === "checking" ? "PROBING" : "DEGRADED"}
                   </strong>
                 </div>
-                <div className="posture-row">
-                  <span>
-                    <span className="posture-dot" style={{ background: "var(--evidence)" }} />
-                    PostgreSQL RLS
-                  </span>
-                  <strong style={{ color: "var(--evidence)" }}>FORCED</strong>
-                </div>
-                <div className="posture-row">
-                  <span>
-                    <span className="posture-dot" style={{ background: "var(--analysis)" }} />
-                    Custody Ledger
-                  </span>
-                  <strong style={{ color: "var(--analysis)" }}>Ed25519</strong>
-                </div>
-                <div className="posture-row">
-                  <span>
-                    <span className="posture-dot" style={{ background: "var(--status-unverified)" }} />
-                    Cloud AI Egress
-                  </span>
-                  <strong style={{ color: "var(--status-unverified)" }}>DISABLED</strong>
-                </div>
+                {(() => {
+                  const rlsCtrl = securityPosture?.controls.find((c) => c.id === "database_rls");
+                  const signCtrl = securityPosture?.controls.find((c) => c.id === "custody_signing");
+                  const aiCtrl = securityPosture?.controls.find((c) => c.id === "cloud_ai_egress");
+                  return (
+                    <>
+                      <div className="posture-row" title={rlsCtrl?.summary ?? "Authenticate to inspect live RLS telemetry"}>
+                        <span>
+                          <span
+                            className="posture-dot"
+                            style={{
+                              background:
+                                rlsCtrl?.status === "VERIFIED"
+                                  ? "var(--status-verified)"
+                                  : rlsCtrl
+                                    ? "var(--status-unverified)"
+                                    : "var(--text-muted)",
+                            }}
+                          />
+                          DB RLS
+                        </span>
+                        <strong style={{ color: rlsCtrl?.status === "VERIFIED" ? "var(--status-verified)" : "var(--text-secondary)" }}>
+                          {rlsCtrl ? rlsCtrl.status : token ? "PROBING" : "AUTH REQ"}
+                        </strong>
+                      </div>
+                      <div className="posture-row" title={signCtrl?.summary ?? "Authenticate to inspect signing key status"}>
+                        <span>
+                          <span
+                            className="posture-dot"
+                            style={{ background: signCtrl?.status === "VERIFIED" ? "var(--analysis)" : "var(--text-muted)" }}
+                          />
+                          Custody Sign
+                        </span>
+                        <strong style={{ color: signCtrl?.status === "VERIFIED" ? "var(--analysis)" : "var(--text-secondary)" }}>
+                          {signCtrl ? signCtrl.status : token ? "PROBING" : "AUTH REQ"}
+                        </strong>
+                      </div>
+                      <div className="posture-row" title={aiCtrl?.summary ?? "Authenticate to inspect AI egress policy"}>
+                        <span>
+                          <span
+                            className="posture-dot"
+                            style={{ background: aiCtrl?.status === "CONFIGURED" ? "var(--status-unverified)" : "var(--text-muted)" }}
+                          />
+                          Cloud AI
+                        </span>
+                        <strong style={{ color: aiCtrl?.status === "CONFIGURED" ? "var(--status-unverified)" : "var(--text-secondary)" }}>
+                          {securityPosture ? (securityPosture.cloud_ai_enabled ? "ENABLED" : "CFG OFF") : token ? "PROBING" : "AUTH REQ"}
+                        </strong>
+                      </div>
+                    </>
+                  );
+                })()}
               </div>
             </>
           )}

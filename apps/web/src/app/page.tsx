@@ -35,6 +35,7 @@ export default function CommandCentrePage() {
     methods,
     apiHealth,
     dbReady,
+    securityPosture,
     pushNotification,
   } = useWorkspace();
 
@@ -230,7 +231,11 @@ export default function CommandCentrePage() {
           <div className="kpi-value" style={{ fontSize: "1.05rem", marginTop: "0.35rem" }}>
             {apiHealth === "healthy" && dbReady === "ready" ? "Operational" : `${apiHealth} / ${dbReady}`}
           </div>
-          <div className="kpi-meta">FORCE RLS &middot; 404 Masking</div>
+          <div className="kpi-meta">
+            {securityPosture
+              ? `DB: ${securityPosture.database_engine} · RLS: ${securityPosture.controls.find((c) => c.id === "database_rls")?.status ?? "UNKNOWN"}`
+              : "Click for live security posture"}
+          </div>
         </Link>
       </div>
 

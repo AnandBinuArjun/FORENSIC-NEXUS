@@ -1,9 +1,10 @@
 "use client";
 
-import React, { use, useCallback, useEffect, useState } from "react";
+import React, { use, useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import {
   AIPolicyResponse,
+  ApiClientError,
   apiFetch,
   ArtefactItem,
   AuditLogItem,
@@ -53,7 +54,12 @@ type TabId = "evidence" | "custody" | "runs" | "timeline" | "findings" | "graph"
 
 export default function CaseWorkspacePage({ params }: { params: Promise<{ caseId: string }> }) {
   const { caseId } = use(params);
-  const { token, methods, pushNotification } = useWorkspace();
+  const { token, sessionGeneration, signOut, methods, pushNotification } = useWorkspace();
+
+  const workspaceAbortRef = useRef<AbortController | null>(null);
+  const workspaceReqIdRef = useRef<number>(0);
+  const sessionGenRef = useRef<number>(sessionGeneration);
+  sessionGenRef.current = sessionGeneration;
 
   const [activeTab, setActiveTab] = useState<TabId>("evidence");
   const [leftOpen, setLeftOpen] = useState(true);
@@ -86,8 +92,11 @@ export default function CaseWorkspacePage({ params }: { params: Promise<{ caseId
   const [error, setError] = useState<string | null>(null);
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
 
-  // Strict cross-case state reset when switching investigations
+  // Strict cross-case & cross-session state reset and request cancellation
   useEffect(() => {
+    workspaceAbortRef.current?.abort();
+    workspaceAbortRef.current = null;
+    workspaceReqIdRef.current += 1;
     setCaseData(null);
     setEvidenceList([]);
     setSelectedEvidence(null);
@@ -117,7 +126,11 @@ export default function CaseWorkspacePage({ params }: { params: Promise<{ caseId
         setBookmarkedEvents([]);
       }
     }
-  }, [caseId]);
+    return () => {
+      workspaceAbortRef.current?.abort();
+      workspaceAbortRef.current = null;
+    };
+  }, [caseId, sessionGeneration]);
 
   const inspectEvidence = useCallback(
     async (ev: EvidenceItem, offset = 0, length = 512) => {
@@ -172,20 +185,34 @@ export default function CaseWorkspacePage({ params }: { params: Promise<{ caseId
 
   const refreshAll = useCallback(async () => {
     if (!token) return;
+    workspaceAbortRef.current?.abort();
+    const controller = new AbortController();
+    workspaceAbortRef.current = controller;
+    const reqId = ++workspaceReqIdRef.current;
+    const expectedGen = sessionGenRef.current;
+
     setLoading(true);
     setError(null);
     try {
+      const reqOpts: RequestInit = { signal: controller.signal };
       const [c, evs, r, arts, tl, fnds, reps, gr, pol] = await Promise.all([
-        apiFetch<CaseItem>(`/api/v1/cases/${caseId}`, token),
-        apiFetch<EvidenceItem[]>(`/api/v1/cases/${caseId}/evidence`, token),
-        apiFetch<RunItem[]>(`/api/v1/cases/${caseId}/runs`, token),
-        apiFetch<ArtefactItem[]>(`/api/v1/cases/${caseId}/artefacts`, token),
-        apiFetch<EventItem[]>(`/api/v1/cases/${caseId}/events`, token),
-        apiFetch<FindingItem[]>(`/api/v1/cases/${caseId}/findings`, token),
-        apiFetch<ReportItem[]>(`/api/v1/cases/${caseId}/reports`, token),
-        apiFetch<GraphResponse>(`/api/v1/cases/${caseId}/graph`, token),
-        apiFetch<AIPolicyResponse>(`/api/v1/cases/${caseId}/ai/policy`, token).catch(() => null),
+        apiFetch<CaseItem>(`/api/v1/cases/${caseId}`, token, reqOpts),
+        apiFetch<EvidenceItem[]>(`/api/v1/cases/${caseId}/evidence`, token, reqOpts),
+        apiFetch<RunItem[]>(`/api/v1/cases/${caseId}/runs`, token, reqOpts),
+        apiFetch<ArtefactItem[]>(`/api/v1/cases/${caseId}/artefacts`, token, reqOpts),
+        apiFetch<EventItem[]>(`/api/v1/cases/${caseId}/events`, token, reqOpts),
+        apiFetch<FindingItem[]>(`/api/v1/cases/${caseId}/findings`, token, reqOpts),
+        apiFetch<ReportItem[]>(`/api/v1/cases/${caseId}/reports`, token, reqOpts),
+        apiFetch<GraphResponse>(`/api/v1/cases/${caseId}/graph`, token, reqOpts),
+        apiFetch<AIPolicyResponse>(`/api/v1/cases/${caseId}/ai/policy`, token, reqOpts).catch(() => null),
       ]);
+      if (
+        sessionGenRef.current !== expectedGen ||
+        workspaceReqIdRef.current !== reqId ||
+        controller.signal.aborted
+      ) {
+        return;
+      }
       setCaseData(c);
       setEvidenceList(evs);
       setRuns(r);
@@ -197,16 +224,24 @@ export default function CaseWorkspacePage({ params }: { params: Promise<{ caseId
       setAiPolicy(pol);
       await refreshAdmin();
 
-      if (evs.length > 0) {
+      if (evs.length > 0 && sessionGenRef.current === expectedGen && workspaceReqIdRef.current === reqId) {
         const target = evs.find((e) => e.id === selectedEvidence?.id) ?? evs[0];
         await inspectEvidence(target, 0, previewLength);
       }
     } catch (err) {
+      if (err instanceof DOMException && err.name === "AbortError") return;
+      if (sessionGenRef.current !== expectedGen || workspaceReqIdRef.current !== reqId) return;
+      if (err instanceof ApiClientError && err.status === 401) {
+        signOut("Your OIDC bearer token expired or was rejected (HTTP 401). Please sign in again.");
+        return;
+      }
       setError(err instanceof Error ? err.message : "Failed to load investigation workspace");
     } finally {
-      setLoading(false);
+      if (sessionGenRef.current === expectedGen && workspaceReqIdRef.current === reqId) {
+        setLoading(false);
+      }
     }
-  }, [caseId, token, inspectEvidence, previewLength, refreshAdmin, selectedEvidence?.id]);
+  }, [caseId, token, inspectEvidence, previewLength, refreshAdmin, selectedEvidence?.id, signOut]);
 
   useEffect(() => {
     if (token) {
