@@ -7,7 +7,7 @@ Welcome to the official **ForensicNexus — NEXUS Evidence Intelligence Studio**
 ForensicNexus is an open-source, evidence-first Digital Forensics and Incident Response (DFIR) platform engineered for cryptographic evidence preservation, reproducible isolated analysis, strict timestamp-preserving timelines, provenance-cited entity graphs, local-first AI governance, and offline-verifiable Ed25519-signed forensic reporting.
 
 > **Project Maturity Notice (`v0.1.0-alpha` — Not Production-Ready):**  
-> Reference commit `4da7015` · Local backend suite: `74 passed, 2 skipped` · Live browser session-isolation regression: **PASSED (`8/8`)** · `npm audit`: **`0` vulnerabilities** · Verified screenshots: **`15`**.  
+> Reference commit `93ca66f` · Local backend suite: `82 passed, 2 skipped` · Live browser session-isolation regression: **PASSED (`8/8`)** · `npm audit`: **`0` vulnerabilities** · Verified screenshots: **`15`**.  
 > External reference datasets (NIST CFReDS / Digital Corpora), Volatility 3 memory validation (`Case 03`), 100-scenario multi-model live Ollama evaluation, full Linux staging/DR drills, and independent human review (`G-11`) remain open. See [Project Maturity](Project-Maturity) and [Release Acceptance](Release-Acceptance).
 
 ## Application Showcase

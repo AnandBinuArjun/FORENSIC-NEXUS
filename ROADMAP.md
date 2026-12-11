@@ -1,7 +1,7 @@
 # ForensicNexus Roadmap & Maturity Tracker
 
 **Last Updated:** 2026-12-11  
-**Reference Commit:** `05b21ac28338b8669e20621f6c433f1a922fc11b`  
+**Reference Commit:** `93ca66fbf683d5dcda6b5321432af563c68f2398`  
 **Current Classification:** **`v0.1.0-alpha` — Not Production-Ready**  
 **Canonical Evidence Register:** [docs/validation/validation-register.json](docs/validation/validation-register.json)
 
@@ -9,7 +9,9 @@
 
 ## 1. Completed & Verified (Automated / CI)
 
-- **Core Control Plane & Security Hardening:** OIDC/RS256 JWKS auth, 5-role RBAC with `404` non-member masking, fail-closed production startup config (`G-19`), production default-deny for unvalidated forensic adapters and AI (`G-20`), 5-role RBAC negative matrix (`G-21`), and `56 passed, 2 skipped` local backend tests (`pytest`).
+- **Core Control Plane & Security Hardening:** OIDC/RS256 JWKS auth migrated to `PyJWT==2.15.1` (resolving `python-jose` `GHSA-3qf3-8w2g-rqmx` algorithm-confusion CVE), canonical path-containment barriers in `LocalDevVault` (CodeQL `py/path-injection`), 5-role RBAC with `404` non-member masking, fail-closed production defaults (`G-19`, `G-20`, `G-21`), and `82 passed, 2 skipped` local backend tests (`pytest`).
+- **Supply-Chain Security & SAST:** Dependabot (`pip` API/Worker/Docs, `npm`, `docker`, `github-actions`), `0` Dependabot alerts (`mkdocs-material==9.8.2`, `pymdown-extensions==13.1.2`), `security.yml` (`48852951316` — CodeQL, Bandit, `pip-audit`, `npm audit`, Gitleaks, Trivy), SHA-pinned GitHub Actions, vulnerability exception policy (`docs/security/vulnerability-exceptions.json`), fail-closed Cosign verification (`tools/verify_release.py`), `gh attestation verify`, and coordinated 4-image GHCR staging promotion (`release.yml`).
+- **ForensicNexus Desktop (Tauri 2 Alpha Foundation):** Vite + TypeScript `@tauri-apps/api` IPC (`withGlobalTauri: false`), real HTTPS/TLS enterprise probes (`reqwest` + `rustls-tls`), Rust `RuntimeManager` with recursive SHA-256 sidecar verification & 256-bit loopback IPC token middleware, OS keyring credential protection, and Windows x64 NSIS/MSI CI + release workflows (`desktop-ci.yml`, `desktop-release.yml`).
 - **PostgreSQL 16 `FORCE RLS` & S3 Object Lock `COMPLIANCE`:** Verified in GitHub Actions Linux CI (Run `48836411759` — 7/7 jobs passed, including 10 adversarial RLS checks and RustFS `1.0.7-glibc` `403` deletion block).
 - **Isolated Forensic Sandbox:** `--network=none --read-only` container with `3×` deterministic YARA and Sleuth Kit repeatability verified in CI (Run `48836411759`).
 - **Evidence Acquisition & Streaming Ingestion:** Two-phase streaming ingest verified at `1.01 MiB` peak Python heap on `1,024 MiB` (`318.03 MiB/s`).

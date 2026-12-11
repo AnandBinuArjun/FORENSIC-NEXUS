@@ -3,15 +3,16 @@
   "project": "ForensicNexus",
   "release_version": "v0.1.0-alpha",
   "release_classification": "Alpha",
-  "reference_commit": "4da70152afb4b25d3d14226be51848e63d154c81",
-  "validated_at": "2026-12-11T18:35:00Z",
+  "reference_commit": "93ca66fbf683d5dcda6b5321432af563c68f2398",
+  "validated_at": "2026-12-11T19:00:00Z",
   "git_tag_status": "Tag v0.1.0-alpha exists; no published GitHub Release yet",
   "ci_workflows": {
-    "main_ci": "48847019343 (PASSED — 7/7 jobs on 4e2b644)",
-    "documentation_qa": "48847019219 (PASSED — validate_assets, validate_wiki, validate_repo_health, mkdocs build --strict)",
-    "supply_chain_security": "48847019336 (PASSED — Bandit, pip-audit, npm audit, Gitleaks, Trivy, CodeQL Python & JS/TS)",
-    "live_lab_validation": "48836411911 (PASSED — forensic-engines-inventory & live-ollama-evaluation qwen2.5:3b 4-scenario smoke test)",
-    "release_workflow_live_dispatch": "48847512021 (BLOCKED BY TRIVY on forensic-nexus-web fixable CRITICAL CVE; api/worker/forensics passed; apps/web/Dockerfile remediated, re-run pending push)"
+    "main_ci": "48852951481 (PASSED — 7/7 jobs: backend-tests/RLS, web-build, RustFS Object Lock, sandbox, Chromium, Firefox, WebKit)",
+    "documentation_qa": "48852951465 (PASSED — validate_assets, validate_wiki, validate_repo_health, verify_readiness, mkdocs build --strict)",
+    "supply_chain_security": "48852951316 (PASSED — Bandit, pip-audit 0 CVEs across API/Worker/Docs, npm audit 0 CVEs, Gitleaks, Trivy, CodeQL Python & JS/TS)",
+    "live_lab_validation": "48843381524 (PASSED — forensic-engines-inventory & live-ollama-evaluation qwen2.5:3b 4-scenario smoke test)",
+    "release_workflow_live_dispatch": "48853077536 (IN PROGRESS on 93ca66f, publish_ghcr=false — validate-release-inputs PASSED; 4 container scans running)",
+    "desktop_ci": "48852951410 (IN PROGRESS — Windows & Ubuntu frontend/security/sidecar jobs PASSED; Windows NSIS/MSI & Linux/macOS Tauri checks running)"
   },
   "historical_ci_records": [
     {
@@ -22,7 +23,7 @@
   ],
   "test_suite": {
     "backend_pytest_local": {
-      "passed": 76,
+      "passed": 82,
       "failed": 0,
       "skipped": 2,
       "skipped_reason": "POSTGRES_TEST_URL and MINIO_TEST_ENDPOINT not set on local Windows host; executed in Linux CI"
