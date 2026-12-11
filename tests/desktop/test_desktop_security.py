@@ -1,0 +1,124 @@
+"""Desktop security & runtime regression tests (loopback IPC auth, origin checks, Tauri capabilities, installer verification)."""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import secrets
+import sys
+from pathlib import Path
+
+import httpx
+import pytest
+from httpx import ASGITransport
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "services" / "desktop-runtime" / "backend"))
+sys.path.insert(0, str(ROOT / "scripts" / "desktop"))
+
+from desktop_entrypoint import (  # noqa: E402
+    build_desktop_app,
+    is_allowed_desktop_origin,
+    validate_loopback_host,
+)
+from verify_installer import verify_installer_artifact  # noqa: E402
+
+
+def test_desktop_backend_refuses_non_loopback_bind_hosts() -> None:
+    """Loopback backend must never bind to 0.0.0.0 or public interfaces."""
+    assert validate_loopback_host("127.0.0.1") == "127.0.0.1"
+    assert validate_loopback_host("::1") == "::1"
+    for bad in ("0.0.0.0", "192.168.1.5", "10.0.0.1", "example.org", ""):
+        with pytest.raises(ValueError):
+            validate_loopback_host(bad)
+
+
+def test_desktop_origin_allowlist_blocks_malicious_websites() -> None:
+    """Malicious websites must be rejected from invoking loopback desktop APIs."""
+    assert is_allowed_desktop_origin("tauri://localhost") is True
+    assert is_allowed_desktop_origin("http://tauri.localhost") is True
+    assert is_allowed_desktop_origin("http://127.0.0.1:3000") is True
+    assert is_allowed_desktop_origin("https://evil.example") is False
+    assert is_allowed_desktop_origin("http://attacker.local:8080") is False
+
+
+@pytest.mark.asyncio
+async def test_desktop_loopback_middleware_enforces_ipc_token_and_origin(tmp_path: Path) -> None:
+    """Localhost is NOT a trusted boundary: missing/wrong IPC token returns 401; foreign Origin returns 403."""
+    token = secrets.token_hex(32)
+    app = build_desktop_app(data_dir=tmp_path / "workstation", ipc_token=token)
+
+    async with app.router.lifespan_context(app):
+        async with httpx.AsyncClient(transport=ASGITransport(app=app), base_url="http://127.0.0.1:8000") as client:
+            # 1. Foreign website origin -> 403 Forbidden
+            r_evil = await client.get(
+                "/api/v1/system/security-posture",
+                headers={"Origin": "https://malicious.example", "X-Desktop-IPC-Token": token},
+            )
+            assert r_evil.status_code == 403
+
+            # 2. Missing IPC token -> 401 desktop-ipc-unauthorized
+            r_notok = await client.get("/api/v1/system/security-posture", headers={"Origin": "tauri://localhost"})
+            assert r_notok.status_code == 401
+            assert "desktop-ipc-unauthorized" in r_notok.json()["type"]
+
+            # 3. Wrong IPC token -> 401 desktop-ipc-unauthorized
+            r_wrong = await client.get(
+                "/api/v1/system/security-posture",
+                headers={"Origin": "tauri://localhost", "X-Desktop-IPC-Token": "wrong-" + ("0" * 60)},
+            )
+            assert r_wrong.status_code == 401
+            assert "desktop-ipc-unauthorized" in r_wrong.json()["type"]
+
+            # 4. Valid IPC token + Tauri origin passes desktop middleware (reaches FastAPI Bearer auth)
+            r_ok = await client.get(
+                "/api/v1/system/security-posture",
+                headers={"Origin": "tauri://localhost", "X-Desktop-IPC-Token": token},
+            )
+            assert r_ok.status_code == 401
+            assert "desktop-ipc-unauthorized" not in str(r_ok.json())
+
+            # 5. Liveness probe /healthz remains reachable from Tauri origin
+            r_hz = await client.get("/healthz", headers={"Origin": "tauri://localhost"})
+            assert r_hz.status_code == 200
+
+
+def test_tauri_config_and_capabilities_enforce_least_privilege() -> None:
+    """Verify Tauri 2 config, strict CSP, least-privilege capabilities, and safe desktop JS."""
+    conf = json.loads((ROOT / "apps" / "desktop" / "src-tauri" / "tauri.conf.json").read_text(encoding="utf-8"))
+    assert conf["app"]["withGlobalTauri"] is False
+    csp = conf["app"]["security"]["csp"]
+    assert "unsafe-eval" not in csp
+    assert "frame-ancestors 'none'" in csp
+
+    caps = json.loads(
+        (ROOT / "apps" / "desktop" / "src-tauri" / "capabilities" / "default.json").read_text(encoding="utf-8")
+    )
+    perms = set(caps["permissions"])
+    assert not any("shell" in p for p in perms), f"Arbitrary shell permission forbidden: {perms}"
+    assert not any("fs:allow" in p for p in perms), f"Unrestricted FS permission forbidden: {perms}"
+
+    js_text = (ROOT / "apps" / "desktop" / "src" / "app.js").read_text(encoding="utf-8")
+    assert "innerHTML" not in js_text
+    assert "localStorage" not in js_text
+
+
+def test_desktop_installer_verifier_detects_tampering_and_bad_extensions(tmp_path: Path) -> None:
+    """Verify scripts/desktop/verify_installer.py accepts valid installers and rejects tampered/bad files."""
+    installer = tmp_path / "ForensicNexus-Setup-x64.exe"
+    payload = b"MZ" + (b"\x00" * 4096)
+    installer.write_bytes(payload)
+    sha = hashlib.sha256(payload).hexdigest()
+
+    ok = verify_installer_artifact(installer, expected_sha256=sha)
+    assert ok["verified"] is True
+
+    bad_sha = verify_installer_artifact(installer, expected_sha256="0" * 64)
+    assert bad_sha["verified"] is False
+    assert any("SHA-256 mismatch" in e for e in bad_sha["errors"])
+
+    bad_ext = tmp_path / "evil.bat"
+    bad_ext.write_bytes(payload)
+    res_ext = verify_installer_artifact(bad_ext)
+    assert res_ext["verified"] is False
+    assert any("Unsupported desktop installer extension" in e for e in res_ext["errors"])

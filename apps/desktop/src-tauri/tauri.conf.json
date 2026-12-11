@@ -1,0 +1,47 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "ForensicNexus",
+  "version": "0.1.0-alpha.1",
+  "identifier": "online.abarjun.forensicnexus",
+  "build": {
+    "frontendDist": "../src"
+  },
+  "app": {
+    "withGlobalTauri": false,
+    "windows": [
+      {
+        "label": "main",
+        "title": "ForensicNexus — NEXUS Evidence Intelligence Studio",
+        "width": 1440,
+        "height": 900,
+        "minWidth": 1024,
+        "minHeight": 680,
+        "resizable": true,
+        "fullscreen": false,
+        "center": true
+      }
+    ],
+    "security": {
+      "csp": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' http://127.0.0.1:* https:; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["nsis", "msi", "deb", "appimage", "dmg"],
+    "publisher": "Anand Binu Arjun (ABARJUN.ONLINE)",
+    "copyright": "Copyright (c) 2026 Anand Binu Arjun — Apache-2.0",
+    "category": "DeveloperTool",
+    "shortDescription": "Evidence-First Digital Forensics & Incident Response Workstation",
+    "longDescription": "ForensicNexus Desktop — NEXUS Evidence Intelligence Studio. Acquire. Preserve. Analyse. Reconstruct. Prove.",
+    "license": "Apache-2.0",
+    "windows": {
+      "webviewInstallMode": {
+        "type": "downloadBootstrapper"
+      },
+      "nsis": {
+        "installMode": "currentUser",
+        "displayLanguageSelector": false
+      }
+    }
+  }
+}

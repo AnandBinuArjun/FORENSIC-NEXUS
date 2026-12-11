@@ -1,0 +1,79 @@
+:root {
+  --bg-canvas: #090B10;
+  --bg-surface: #11161E;
+  --bg-elevated: #1B2430;
+  --border: #303B47;
+  --accent-evidence: #76E6CF;
+  --accent-intel: #7096F8;
+  --accent-ai: #B5A0F5;
+  --warn: #E8B66D;
+  --critical: #F07878;
+  --text-primary: #F2F4F8;
+  --text-secondary: #AAB6C5;
+  --text-muted: #8492A5;
+}
+
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg-canvas);
+  color: var(--text-primary);
+  font-family: "Geist Sans", "Segoe UI", system-ui, sans-serif;
+  line-height: 1.5;
+}
+.desktop-shell { min-height: 100vh; display: flex; flex-direction: column; }
+.topbar {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 14px 24px; background: var(--bg-surface); border-bottom: 1px solid var(--border);
+}
+.brand { display: flex; align-items: center; gap: 12px; }
+.brand-mark {
+  width: 34px; height: 34px; border-radius: 6px; display: grid; place-items: center;
+  background: var(--bg-elevated); border: 1px solid var(--accent-evidence);
+  color: var(--accent-evidence); font-weight: 700;
+}
+.brand-title { font-weight: 700; letter-spacing: 0.08em; font-size: 14px; }
+.brand-sub { color: var(--text-muted); font-size: 12px; }
+.status-strip { display: flex; gap: 8px; }
+.badge {
+  font-family: "Geist Mono", Consolas, monospace; font-size: 11px;
+  padding: 4px 10px; border-radius: 4px; border: 1px solid var(--border);
+}
+.badge-pending { color: var(--warn); background: rgba(232, 182, 109, 0.12); border-color: var(--warn); }
+.badge-ready { color: var(--accent-evidence); background: rgba(118, 230, 207, 0.12); border-color: var(--accent-evidence); }
+.badge-info { color: var(--accent-intel); background: rgba(112, 150, 248, 0.12); border-color: var(--accent-intel); }
+.workspace { flex: 1; max-width: 1280px; width: 100%; margin: 0 auto; padding: 24px; display: grid; gap: 20px; }
+.panel, .card {
+  background: var(--bg-surface); border: 1px solid var(--border); border-radius: 8px; padding: 20px;
+}
+.hero h1 { margin: 0 0 6px; font-size: 24px; font-weight: 700; }
+.subtitle { margin: 0; color: var(--text-secondary); font-size: 14px; }
+.mode-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+.card-kicker { font-family: "Geist Mono", Consolas, monospace; font-size: 11px; color: var(--accent-evidence); letter-spacing: 0.08em; margin-bottom: 6px; }
+.card h2 { margin: 0 0 8px; font-size: 17px; }
+.card p { color: var(--text-secondary); font-size: 13px; margin: 0 0 12px; }
+.field-label { display: block; font-size: 12px; color: var(--text-secondary); margin-bottom: 6px; }
+.input {
+  width: 100%; padding: 9px 12px; border-radius: 6px; border: 1px solid var(--border);
+  background: var(--bg-canvas); color: var(--text-primary); font-family: "Geist Mono", Consolas, monospace;
+  font-size: 13px; margin-bottom: 10px;
+}
+.btn {
+  padding: 9px 14px; border-radius: 6px; font-size: 13px; font-weight: 600; cursor: pointer;
+  border: 1px solid var(--border); color: var(--text-primary); background: var(--bg-elevated);
+}
+.btn-primary { background: var(--accent-evidence); color: #090B10; border-color: var(--accent-evidence); }
+.feedback { min-height: 18px; font-size: 12px; margin-top: 8px; color: var(--accent-evidence); }
+.notice-warn { border-left: 3px solid var(--warn); padding-left: 10px; color: var(--warn) !important; }
+.notice-info { border-left: 3px solid var(--accent-intel); padding-left: 10px; color: var(--text-secondary) !important; }
+.panel-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+.panel-header h2 { margin: 0; font-size: 16px; }
+.code-box {
+  margin: 0; padding: 14px; border-radius: 6px; background: var(--bg-canvas);
+  border: 1px solid var(--border); color: var(--accent-evidence);
+  font-family: "Geist Mono", Consolas, monospace; font-size: 12px; overflow-x: auto;
+}
+.footer {
+  display: flex; justify-content: space-between; padding: 12px 24px; font-size: 12px;
+  color: var(--text-muted); border-top: 1px solid var(--border); background: var(--bg-surface);
+}

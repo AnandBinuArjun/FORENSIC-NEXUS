@@ -92,6 +92,7 @@ nav:
       - Production Readiness Checklist: PRODUCTION_READINESS_CHECKLIST.md
       - Upgrade & Rollback Runbook: operations/UPGRADE_AND_ROLLBACK.md
       - Container Registry (GHCR): deployment/CONTAINER_REGISTRY.md
+      - Desktop Feasibility Audit: desktop/DESKTOP_FEASIBILITY_AUDIT.md
       - Recovery Procedure: RECOVERY_PROCEDURE.md
       - Investigator UAT Protocol: INVESTIGATOR_UAT_PROTOCOL.md
       - Case Study Template: case-studies/CASE_STUDY_TEMPLATE.md

@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en" data-theme="carbon-dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ForensicNexus Desktop — NEXUS Evidence Intelligence Studio</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="desktop-shell">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">N</span>
+        <div>
+          <div class="brand-title">FORENSICNEXUS DESKTOP</div>
+          <div class="brand-sub">NEXUS — Evidence Intelligence Studio · v0.1.0-alpha</div>
+        </div>
+      </div>
+      <div class="status-strip">
+        <span id="runtime-badge" class="badge badge-pending">NOT_CONFIGURED</span>
+        <span class="badge badge-info">CLOUD AI: DISABLED</span>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <section class="panel hero">
+        <h1>Acquire. Preserve. Analyse. Reconstruct. Prove.</h1>
+        <p class="subtitle">Evidence Before Intelligence. Verification Before Conclusion. Select an operating mode to initialise your workstation.</p>
+      </section>
+
+      <section class="mode-grid" aria-label="Operating Modes">
+        <article class="card">
+          <div class="card-kicker">MODE A · RECOMMENDED FIRST</div>
+          <h2>Remote Enterprise Client</h2>
+          <p>Connect over validated HTTPS to a ForensicNexus enterprise server with PostgreSQL 16 FORCE RLS, S3 Object Lock COMPLIANCE, and OIDC authentication.</p>
+          <label class="field-label" for="enterprise-url">Enterprise HTTPS Endpoint</label>
+          <input id="enterprise-url" class="input" type="url" placeholder="https://forensics.example.org" autocomplete="off" />
+          <button id="btn-connect-enterprise" class="btn btn-primary" type="button">Validate &amp; Connect (HTTPS)</button>
+          <p id="enterprise-feedback" class="feedback" role="status"></p>
+        </article>
+
+        <article class="card">
+          <div class="card-kicker">MODE B · SINGLE-USER OFFLINE</div>
+          <h2>Local Investigator Workstation</h2>
+          <p>Runs the packaged local FastAPI sidecar bound strictly to <code>127.0.0.1</code> with per-launch 256-bit IPC token authentication.</p>
+          <p class="notice-warn"><strong>Profile Disclosure:</strong> Uses local SQLite and <code>LocalDevVault</code> (0444). Not equivalent to PostgreSQL RLS or compliance-mode WORM storage. Linux-only DFIR binaries are disabled natively on Windows.</p>
+        </article>
+
+        <article class="card">
+          <div class="card-kicker">MODE C · ADVANCED LOCAL LAB</div>
+          <h2>Managed Forensic Lab</h2>
+          <p>Orchestrates <code>infra/docker-compose.prod.yml</code> (PostgreSQL 16, S3 Object Lock, isolated <code>--network=none</code> DFIR sandbox, optional local Ollama).</p>
+          <p class="notice-info">Requires user-approved Docker Engine / WSL2. Docker socket is never exposed to WebView JavaScript or forensic parsers.</p>
+        </article>
+      </section>
+
+      <section class="panel">
+        <div class="panel-header">
+          <h2>Forensic Engine Inventory &amp; Sanitised Diagnostics</h2>
+          <button id="btn-refresh-diag" class="btn btn-secondary" type="button">Refresh Diagnostics</button>
+        </div>
+        <pre id="diagnostics-output" class="code-box">Initialising runtime diagnostics...</pre>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <span>Designed &amp; Developed by ANAND BINU ARJUN (ABARJUN.ONLINE) · Apache-2.0</span>
+      <span>Alpha Pre-Release — Not Production-Ready</span>
+    </footer>
+  </div>
+  <script src="app.js" defer></script>
+</body>
+</html>
