@@ -203,3 +203,96 @@ def test_release_verifier_detects_container_digest_substitution(tmp_path: Path) 
     )
     assert res["verified"] is False
     assert any("Container digest mismatch" in e for e in res["errors"])
+
+
+def test_fake_sigstore_bundle_fails_closed_when_signature_required(tmp_path: Path) -> None:
+    """Requirement 3: A fake Sigstore bundle must NEVER produce verified=True when require_signature=True."""
+    rel_dir, _, _ = _create_valid_release_dir(tmp_path)
+    (rel_dir / "SHA256SUMS.txt.sig").unlink()
+    (rel_dir / "SHA256SUMS.txt.sigstore.json").write_text(
+        json.dumps({"mediaType": "application/vnd.dev.sigstore.bundle+json;version=0.2", "fake": True}),
+        encoding="utf-8",
+    )
+    # 1. Without expected_cert_identity -> fails closed
+    res_no_id = verify_release_dir(rel_dir, require_signature=True)
+    assert res_no_id["verified"] is False
+    assert res_no_id["checks"]["signature_verification"] == "FAILED"
+
+    # 2. With expected_cert_identity -> invokes cosign (fails closed whether cosign rejects bundle or is absent)
+    res_with_id = verify_release_dir(
+        rel_dir,
+        require_signature=True,
+        expected_cert_identity="https://github.com/AnandBinuArjun/FORENSIC-NEXUS/.github/workflows/release.yml@refs/heads/main",
+    )
+    assert res_with_id["verified"] is False
+    assert res_with_id["checks"]["signature_verification"] == "FAILED"
+
+
+def test_release_gates_reject_duplicates_missing_gates_stale_evidence_and_commit_mismatch(tmp_path: Path) -> None:
+    """Requirement 4: Reject duplicate gate IDs, missing canonical gates, stale timestamps, and commit mismatches."""
+    base_reg = json.loads((ROOT / "docs" / "validation" / "validation-register.json").read_text(encoding="utf-8"))
+
+    # 1. Duplicate gate ID
+    dup = json.loads(json.dumps(base_reg))
+    dup["release_gates"].append(dup["release_gates"][0])
+    p_dup = tmp_path / "dup.json"
+    p_dup.write_text(json.dumps(dup), encoding="utf-8")
+    assert any("Duplicate gate identifier" in e for e in enforce_release_acceptance_gates(p_dup, "v0.1.0-alpha"))
+
+    # 2. Missing canonical gate G-01
+    missing = json.loads(json.dumps(base_reg))
+    missing["release_gates"] = [g for g in missing["release_gates"] if g["id"] != "G-01"]
+    p_miss = tmp_path / "miss.json"
+    p_miss.write_text(json.dumps(missing), encoding="utf-8")
+    errs_miss = enforce_release_acceptance_gates(p_miss, "v0.1.0-alpha")
+    assert any("Missing mandatory canonical gate" in e for e in errs_miss)
+
+    # 3. Stale validated_at (> 30 days)
+    stale = json.loads(json.dumps(base_reg))
+    stale["validated_at"] = "2020-01-01T00:00:00Z"
+    p_stale = tmp_path / "stale.json"
+    p_stale.write_text(json.dumps(stale), encoding="utf-8")
+    assert any("Stale validation evidence" in e for e in enforce_release_acceptance_gates(p_stale, "v0.1.0-alpha"))
+
+    # 4. Unrelated source commit when require_commit_match=True
+    p_ok = tmp_path / "ok.json"
+    p_ok.write_text(json.dumps(base_reg), encoding="utf-8")
+    errs_commit = enforce_release_acceptance_gates(
+        p_ok,
+        "v0.1.0-alpha",
+        expected_commit="0" * 40,
+        require_commit_match=True,
+    )
+    assert any("commit mismatch" in e for e in errs_commit)
+
+
+def test_release_verifier_rejects_archive_substitution_missing_container_sboms_and_bad_cyclonedx(tmp_path: Path) -> None:
+    """Requirements 6 & 9: Detect archive hash substitution, missing container SBOMs, and invalid CycloneDX schema."""
+    rel_dir, _, _ = _create_valid_release_dir(tmp_path)
+
+    # 1. Container archive substitution
+    prov_path = rel_dir / "release-provenance.json"
+    prov = json.loads(prov_path.read_text(encoding="utf-8"))
+    prov["container_archives"] = {"forensic-nexus-api": "b" * 64}
+    prov_path.write_text(json.dumps(prov, indent=2) + "\n", encoding="utf-8")
+    files = ["sbom.cdx.json", "release-provenance.json", "LICENSE"]
+    sums_lines = [f"{hashlib.sha256((rel_dir / f).read_bytes()).hexdigest()}  {f}" for f in files]
+    (rel_dir / "SHA256SUMS.txt").write_text("\n".join(sums_lines) + "\n", encoding="utf-8")
+
+    res_arch = verify_release_dir(
+        rel_dir,
+        expected_version="v0.1.0-alpha",
+        expected_archive_hashes={"forensic-nexus-api": "a" * 64},
+        require_container_sboms=True,
+    )
+    assert res_arch["verified"] is False
+    assert any("Container archive SHA-256 mismatch" in e for e in res_arch["errors"])
+    assert any("Mandatory container SBOM not listed" in e for e in res_arch["errors"])
+
+    # 2. Invalid CycloneDX schema
+    (rel_dir / "sbom.cdx.json").write_text(json.dumps({"bomFormat": "SPDX", "specVersion": "0.1"}), encoding="utf-8")
+    sums_lines2 = [f"{hashlib.sha256((rel_dir / f).read_bytes()).hexdigest()}  {f}" for f in files]
+    (rel_dir / "SHA256SUMS.txt").write_text("\n".join(sums_lines2) + "\n", encoding="utf-8")
+    res_sbom = verify_release_dir(rel_dir, expected_version="v0.1.0-alpha")
+    assert res_sbom["verified"] is False
+    assert any("invalid bomFormat" in e for e in res_sbom["errors"])

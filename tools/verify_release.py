@@ -1,19 +1,18 @@
 #!/usr/bin/env python3
 """
-ForensicNexus Release Verification & Classification Gate Enforcement Tool.
+ForensicNexus Release Verification, Cryptographic Authenticity & Classification Gate Tool.
 
-Supports:
-- Strict semantic version validation & release classification (alpha / beta / rc / production)
-- Canonical validation-register gate enforcement (fails closed if a non-alpha release is
-  requested while mandatory production gates are PARTIAL, BLOCKED, or PENDING)
-- Hardened SHA256SUMS.txt verification:
-  - Rejects duplicate entries, absolute paths, path traversal ('..', '/', '\\'), and symlinks
-  - Detects missing artefacts, modified artefacts, and unexpected extra files
-- CycloneDX 1.5 SBOM schema, version, and component verification
-- Release provenance verification (source commit, version, repository, container image digests)
-- Explicit separation of checksum verification from cryptographic signature verification
-
-Returns exit code 0 on PASS, 1 on FAIL, with optional --json machine-readable output.
+Enforces:
+- Strict full-string SemVer release tag validation & classification (alpha / beta / rc / production)
+- Canonical validation-register gate enforcement:
+  - Rejects duplicate gate IDs, missing mandatory gates, invalid statuses, stale evidence,
+    mismatched source commits (when strict), and missing independent approvals for non-alpha releases
+- Hardened SHA256SUMS.txt verification (rejects duplicates, path traversal, absolute paths, symlinks)
+- CycloneDX 1.4/1.5/1.6 structural schema validation for application and container SBOMs
+- Container archive SHA-256 & published registry digest binding verification
+- Real cryptographic signature verification (Ed25519 or Sigstore Cosign via `cosign verify-blob`):
+  - Fails closed whenever `--require-signature` is set and cryptographic verification fails or
+    verification tooling (`cosign`) is unavailable. Never returns `verified=True` on mere bundle presence.
 """
 
 from __future__ import annotations
@@ -24,7 +23,9 @@ import hashlib
 import json
 import os
 import re
+import subprocess
 import sys
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 
@@ -36,19 +37,29 @@ SEMVER_TAG_RE = re.compile(
 )
 SHA256_HEX_RE = re.compile(r"^[0-9a-f]{64}$")
 DIGEST_RE = re.compile(r"^sha256:[0-9a-f]{64}$")
+COMMIT_SHA_RE = re.compile(r"^[0-9a-f]{40}$")
 
-ALPHA_REQUIRED_GATES = {
-    "G-01", "G-02", "G-03", "G-05", "G-07", "G-08", "G-12",
-    "G-17", "G-18", "G-19", "G-20", "G-21", "G-22",
-}
+CANONICAL_GATES: frozenset[str] = frozenset(f"G-{i:02d}" for i in range(1, 25))
+ALPHA_REQUIRED_GATES: frozenset[str] = frozenset(
+    {
+        "G-01", "G-02", "G-03", "G-05", "G-07", "G-08", "G-12",
+        "G-17", "G-18", "G-19", "G-20", "G-21", "G-22",
+    }
+)
+VALID_GATE_STATUSES: frozenset[str] = frozenset(
+    {"PASSED", "PARTIAL", "BLOCKED", "FAILED", "PENDING INDEPENDENT REVIEW", "NOT EXECUTED"}
+)
+MANDATORY_CONTAINER_IMAGES: tuple[str, ...] = (
+    "forensic-nexus-api",
+    "forensic-nexus-web",
+    "forensic-nexus-worker",
+    "forensic-nexus-forensics",
+)
 
 
 def validate_release_version(version_tag: str) -> tuple[str, str]:
-    """
-    Validate strict SemVer release tag (rejecting shell metacharacters, path separators,
-    whitespace, or malformed tags). Returns (normalized_tag, classification).
-    """
-    m = SEMVER_TAG_RE.match(version_tag)
+    """Validate strict full-string SemVer release tag and return (tag, classification)."""
+    m = SEMVER_TAG_RE.fullmatch(version_tag)
     if not m:
         raise ValueError(
             f"Invalid release version_tag {version_tag!r}: must match SemVer "
@@ -59,34 +70,144 @@ def validate_release_version(version_tag: str) -> tuple[str, str]:
     return version_tag, classification
 
 
-def enforce_release_acceptance_gates(register_path: Path, version_tag: str) -> list[str]:
+def enforce_release_acceptance_gates(
+    register_path: Path,
+    version_tag: str,
+    *,
+    expected_commit: str | None = None,
+    require_commit_match: bool = False,
+    max_evidence_age_days: int = 30,
+) -> list[str]:
     """
-    Enforce canonical validation-register release acceptance gates for the requested version.
-    Alpha pre-releases require core security/integrity gates; Beta/RC/Production fail closed
-    unless ALL documented release gates have status == 'PASSED'.
+    Validate canonical validation-register structure, freshness, commit binding, and
+    classification-specific acceptance gates. Fails closed on any anomaly.
     """
     _, classification = validate_release_version(version_tag)
     if not register_path.is_file():
         return [f"Missing canonical validation register: {register_path}"]
 
-    reg = json.loads(register_path.read_text(encoding="utf-8"))
-    gates = {str(g["id"]): str(g["status"]) for g in reg.get("release_gates", []) if isinstance(g, dict)}
-    if not gates:
-        return ["Validation register contains zero release_gates"]
+    try:
+        reg = json.loads(register_path.read_text(encoding="utf-8"))
+    except Exception as exc:
+        return [f"Malformed validation register JSON: {exc}"]
+
+    if not isinstance(reg, dict):
+        return ["Validation register root must be a JSON object"]
 
     failures: list[str] = []
+
+    # 1. Check freshness of validated_at timestamp
+    validated_at_raw = reg.get("validated_at")
+    if not isinstance(validated_at_raw, str):
+        failures.append("Validation register missing 'validated_at' ISO-8601 timestamp")
+    else:
+        try:
+            ts = datetime.fromisoformat(validated_at_raw.replace("Z", "+00:00"))
+            age = datetime.now(timezone.utc) - ts
+            if age > timedelta(days=max_evidence_age_days):
+                failures.append(
+                    f"Stale validation evidence: validated_at={validated_at_raw} is older than {max_evidence_age_days} days"
+                )
+        except ValueError:
+            failures.append(f"Invalid 'validated_at' timestamp in validation register: {validated_at_raw!r}")
+
+    # 2. Check source commit binding
+    reg_commit = str(reg.get("reference_commit", ""))
+    if not COMMIT_SHA_RE.fullmatch(reg_commit):
+        failures.append(f"Invalid or missing 40-char reference_commit in validation register: {reg_commit!r}")
+    elif require_commit_match and expected_commit and reg_commit != expected_commit:
+        failures.append(
+            f"Validation register commit mismatch: register has {reg_commit!r}, release commit is {expected_commit!r}"
+        )
+
+    # 3. Validate gate inventory (no duplicates, no missing canonical gates, valid statuses)
+    raw_gates = reg.get("release_gates")
+    if not isinstance(raw_gates, list) or not raw_gates:
+        return failures + ["Validation register contains zero release_gates"]
+
+    gates: dict[str, dict[str, Any]] = {}
+    for entry in raw_gates:
+        if not isinstance(entry, dict) or "id" not in entry or "status" not in entry:
+            failures.append(f"Malformed gate entry in validation register: {entry!r}")
+            continue
+        gid = str(entry["id"])
+        status = str(entry["status"])
+        if gid in gates:
+            failures.append(f"Duplicate gate identifier in validation register: {gid!r}")
+            continue
+        if status not in VALID_GATE_STATUSES:
+            failures.append(f"Invalid gate status {status!r} for gate {gid!r}")
+        gates[gid] = entry
+
+    missing_canonical = sorted(CANONICAL_GATES - set(gates.keys()))
+    if missing_canonical:
+        failures.append(f"Missing mandatory canonical gate(s) from validation register: {missing_canonical}")
+
+    # 4. Enforce classification-specific acceptance criteria
     if classification == "alpha":
         for gid in sorted(ALPHA_REQUIRED_GATES):
-            status = gates.get(gid, "MISSING")
-            if status != "PASSED":
-                failures.append(f"Alpha prerequisite gate {gid} is {status} (must be PASSED)")
+            entry = gates.get(gid)
+            if entry is None or entry.get("status") != "PASSED":
+                st = entry.get("status") if entry else "MISSING"
+                failures.append(f"Alpha prerequisite gate {gid} is {st} (must be PASSED)")
     else:
-        for gid, status in sorted(gates.items()):
-            if status != "PASSED":
+        for gid in sorted(CANONICAL_GATES):
+            entry = gates.get(gid)
+            st = entry.get("status") if entry else "MISSING"
+            if st != "PASSED":
                 failures.append(
-                    f"Gate {gid} is {status}; cannot publish {classification!r} release ({version_tag}) until PASSED"
+                    f"Gate {gid} is {st}; cannot publish {classification!r} release ({version_tag}) until PASSED"
                 )
+        g11 = gates.get("G-11", {})
+        if str(g11.get("independent_review", "")) != "Approved":
+            failures.append(
+                f"Independent human acceptance (G-11) is {g11.get('independent_review')!r}; must be 'Approved' for {classification!r}"
+            )
+
     return failures
+
+
+def validate_cyclonedx_sbom(sbom_path: Path, *, expected_version: str | None = None) -> tuple[int, list[str]]:
+    """Validate CycloneDX 1.4/1.5/1.6 structural schema and return (component_count, errors)."""
+    errors: list[str] = []
+    if not sbom_path.is_file() or os.path.islink(sbom_path):
+        return 0, [f"Missing or symlinked SBOM file: {sbom_path.name}"]
+    try:
+        sbom = json.loads(sbom_path.read_text(encoding="utf-8"))
+    except Exception as exc:
+        return 0, [f"Failed to parse SBOM {sbom_path.name}: {exc}"]
+
+    if not isinstance(sbom, dict):
+        return 0, [f"SBOM {sbom_path.name} root must be a JSON object"]
+    if sbom.get("bomFormat") != "CycloneDX":
+        errors.append(f"SBOM {sbom_path.name} has invalid bomFormat={sbom.get('bomFormat')!r}")
+    if str(sbom.get("specVersion", "")) not in ("1.4", "1.5", "1.6"):
+        errors.append(f"SBOM {sbom_path.name} has unsupported specVersion={sbom.get('specVersion')!r}")
+
+    meta = sbom.get("metadata")
+    if not isinstance(meta, dict) or not isinstance(meta.get("component"), dict):
+        errors.append(f"SBOM {sbom_path.name} missing metadata.component")
+    else:
+        comp = meta["component"]
+        if not comp.get("name"):
+            errors.append(f"SBOM {sbom_path.name} missing metadata.component.name")
+        if expected_version is not None:
+            sbom_ver = str(comp.get("version", ""))
+            if sbom_ver != expected_version.lstrip("v"):
+                errors.append(
+                    f"SBOM version mismatch in {sbom_path.name}: expected {expected_version.lstrip('v')!r}, got {sbom_ver!r}"
+                )
+
+    components = sbom.get("components")
+    if not isinstance(components, list) or len(components) == 0:
+        errors.append(f"SBOM {sbom_path.name} contains zero components")
+        return 0, errors
+
+    for idx, c in enumerate(components):
+        if not isinstance(c, dict) or not c.get("name") or not c.get("type"):
+            errors.append(f"SBOM {sbom_path.name} component[{idx}] missing required 'name' or 'type'")
+            break
+    return len(components), errors
 
 
 def _sha256_file(path: Path) -> str:
@@ -107,7 +228,7 @@ def parse_sha256sums(path: Path) -> dict[str, str]:
         if len(parts) != 2:
             raise ValueError(f"Malformed SHA256SUMS line: {s!r}")
         digest, filename = parts[0].lower(), parts[1].lstrip("*").strip()
-        if not SHA256_HEX_RE.match(digest):
+        if not SHA256_HEX_RE.fullmatch(digest):
             raise ValueError(f"Invalid SHA-256 digest in SHA256SUMS: {digest!r}")
         if (
             not filename
@@ -124,6 +245,37 @@ def parse_sha256sums(path: Path) -> dict[str, str]:
     return entries
 
 
+def _verify_cosign_blob(
+    *,
+    blob_path: Path,
+    bundle_path: Path,
+    expected_identity: str,
+    expected_issuer: str,
+) -> tuple[bool, str]:
+    """Invoke `cosign verify-blob` without shell interpolation. Fails closed if cosign is unavailable."""
+    cmd = [
+        "cosign",
+        "verify-blob",
+        "--bundle",
+        str(bundle_path),
+        "--certificate-identity",
+        expected_identity,
+        "--certificate-oidc-issuer",
+        expected_issuer,
+        str(blob_path),
+    ]
+    try:
+        proc = subprocess.run(cmd, capture_output=True, text=True, check=False, shell=False, timeout=60)
+    except FileNotFoundError:
+        return False, "cosign binary is not installed; cannot cryptographically verify Sigstore bundle (fail closed)"
+    except Exception as exc:
+        return False, f"cosign verify-blob execution error: {exc}"
+    if proc.returncode != 0:
+        detail = (proc.stderr or proc.stdout or "unknown error").strip()
+        return False, f"Sigstore Cosign signature verification failed: {detail}"
+    return True, "COSIGN_VERIFIED"
+
+
 def verify_release_dir(
     release_dir: Path,
     *,
@@ -131,13 +283,18 @@ def verify_release_dir(
     expected_commit: str | None = None,
     require_signature: bool = False,
     ed25519_public_key_b64: str | None = None,
+    expected_cert_identity: str | None = None,
+    expected_oidc_issuer: str = "https://token.actions.githubusercontent.com",
     expected_image_digests: dict[str, str] | None = None,
+    expected_archive_hashes: dict[str, str] | None = None,
+    require_container_sboms: bool = False,
     allow_unexpected_files: bool = False,
 ) -> dict[str, Any]:
     errors: list[str] = []
     checks: dict[str, Any] = {
         "checksum_verification": "NOT_RUN",
         "signature_verification": "NOT_VERIFIED",
+        "provenance_verification": "NOT_RUN",
         "authenticity_note": (
             "SHA-256 checksums verify file integrity only; publisher authenticity requires "
             "cryptographic signature verification (Sigstore Cosign or pinned Ed25519 key)."
@@ -190,9 +347,11 @@ def verify_release_dir(
         else:
             verified_files.append(rel_name)
     checks["checksums_verified"] = len(verified_files)
-    checks["checksum_verification"] = "PASSED" if len(verified_files) == len(expected_sums) and expected_sums else "FAILED"
+    checks["checksum_verification"] = (
+        "PASSED" if len(verified_files) == len(expected_sums) and len(expected_sums) > 0 else "FAILED"
+    )
 
-    # 2. Detect unexpected artefacts in release_dir (excluding SHA256SUMS.txt & signature sidecars)
+    # 2. Detect unexpected artefacts in release_dir
     allowed_sidecars = {
         "SHA256SUMS.txt",
         "SHA256SUMS.txt.sigstore.json",
@@ -204,67 +363,80 @@ def verify_release_dir(
         if unexpected:
             errors.append(f"Unexpected unverified artefact(s) in release directory: {unexpected}")
 
-    # 3. Validate CycloneDX SBOM
-    sbom_path = release_dir / "sbom.cdx.json"
-    if sbom_path.is_file() and not os.path.islink(sbom_path):
-        try:
-            sbom = json.loads(sbom_path.read_text(encoding="utf-8"))
-            if sbom.get("bomFormat") != "CycloneDX" or not sbom.get("specVersion"):
-                errors.append("sbom.cdx.json is not a valid CycloneDX document")
-            comp = sbom.get("metadata", {}).get("component", {})
-            sbom_ver = str(comp.get("version", ""))
-            if expected_version and sbom_ver != expected_version.lstrip("v"):
-                errors.append(
-                    f"SBOM version mismatch: expected {expected_version.lstrip('v')!r}, got {sbom_ver!r}"
-                )
-            components = sbom.get("components", [])
-            if not isinstance(components, list) or len(components) == 0:
-                errors.append("sbom.cdx.json contains zero components")
-            checks["sbom_components"] = len(components) if isinstance(components, list) else 0
-        except Exception as exc:
-            errors.append(f"Failed to parse sbom.cdx.json: {exc}")
-    else:
-        errors.append("Missing required SBOM file: sbom.cdx.json")
+    # 3. Validate Application CycloneDX SBOM & optional Container SBOMs
+    sbom_count, sbom_errs = validate_cyclonedx_sbom(release_dir / "sbom.cdx.json", expected_version=expected_version)
+    errors.extend(sbom_errs)
+    checks["sbom_components"] = sbom_count
 
-    # 4. Validate release-provenance.json & optional container image digests
+    if require_container_sboms:
+        container_sbom_counts: dict[str, int] = {}
+        for img in MANDATORY_CONTAINER_IMAGES:
+            fname = f"sbom-container-{img}.cdx.json"
+            if fname not in expected_sums:
+                errors.append(f"Mandatory container SBOM not listed in SHA256SUMS.txt: {fname}")
+            cnt, c_errs = validate_cyclonedx_sbom(release_dir / fname)
+            errors.extend(c_errs)
+            container_sbom_counts[img] = cnt
+        checks["container_sbom_components"] = container_sbom_counts
+
+    # 4. Validate release-provenance.json, container archive hashes & published digests
     prov_path = release_dir / "release-provenance.json"
+    prov_errs: list[str] = []
     if prov_path.is_file() and not os.path.islink(prov_path):
         try:
             prov = json.loads(prov_path.read_text(encoding="utf-8"))
             if expected_version and prov.get("release_version") != expected_version:
-                errors.append(
+                prov_errs.append(
                     f"Provenance release_version mismatch: expected {expected_version!r}, got {prov.get('release_version')!r}"
                 )
             if expected_commit and prov.get("source_commit") != expected_commit:
-                errors.append(
+                prov_errs.append(
                     f"Provenance source_commit mismatch: expected {expected_commit!r}, got {prov.get('source_commit')!r}"
                 )
             if not prov.get("repository") or not prov.get("source_commit"):
-                errors.append("release-provenance.json missing required repository or source_commit fields")
+                prov_errs.append("release-provenance.json missing required repository or source_commit fields")
             checks["provenance_commit"] = prov.get("source_commit")
+
+            recorded_archives = prov.get("container_archives")
+            if recorded_archives is not None:
+                if not isinstance(recorded_archives, dict):
+                    prov_errs.append("Provenance container_archives must be a mapping of image name to SHA-256 hex")
+                else:
+                    for img, hval in recorded_archives.items():
+                        if not SHA256_HEX_RE.fullmatch(str(hval)):
+                            prov_errs.append(f"Invalid container archive SHA-256 for {img!r}: {hval!r}")
+            if expected_archive_hashes:
+                rec_a = recorded_archives if isinstance(recorded_archives, dict) else {}
+                for img, exp_h in expected_archive_hashes.items():
+                    if rec_a.get(img) != exp_h:
+                        prov_errs.append(
+                            f"Container archive SHA-256 mismatch for {img!r}: expected {exp_h!r}, got {rec_a.get(img)!r}"
+                        )
 
             recorded_digests = prov.get("container_digests")
             if recorded_digests is not None:
                 if not isinstance(recorded_digests, dict):
-                    errors.append("Provenance container_digests must be an object mapping image name to sha256 digest")
+                    prov_errs.append("Provenance container_digests must be an object mapping image name to sha256 digest")
                 else:
                     for img, dig in recorded_digests.items():
-                        if not DIGEST_RE.match(str(dig)):
-                            errors.append(f"Invalid container digest format for {img!r}: {dig!r}")
+                        if not DIGEST_RE.fullmatch(str(dig)):
+                            prov_errs.append(f"Invalid container digest format for {img!r}: {dig!r}")
             if expected_image_digests:
-                rec = recorded_digests if isinstance(recorded_digests, dict) else {}
+                rec_d = recorded_digests if isinstance(recorded_digests, dict) else {}
                 for img, exp_dig in expected_image_digests.items():
-                    actual_dig = rec.get(img)
-                    if actual_dig != exp_dig:
-                        errors.append(
-                            f"Container digest mismatch for {img!r}: expected {exp_dig!r}, got {actual_dig!r}"
+                    if rec_d.get(img) != exp_dig:
+                        prov_errs.append(
+                            f"Container digest mismatch for {img!r}: expected {exp_dig!r}, got {rec_d.get(img)!r}"
                         )
         except Exception as exc:
-            errors.append(f"Failed to parse release-provenance.json: {exc}")
+            prov_errs.append(f"Failed to parse release-provenance.json: {exc}")
     else:
-        errors.append("Missing required provenance file: release-provenance.json")
+        prov_errs.append("Missing required provenance file: release-provenance.json")
 
-    # 5. Cryptographic signature verification (strictly distinguished from checksums)
+    errors.extend(prov_errs)
+    checks["provenance_verification"] = "PASSED" if not prov_errs else "FAILED"
+
+    # 5. Cryptographic signature authenticity (strictly fail-closed when required)
     sig_path = release_dir / "SHA256SUMS.txt.sig"
     sigstore_path = release_dir / "SHA256SUMS.txt.sigstore.json"
     if ed25519_public_key_b64 is not None:
@@ -280,20 +452,25 @@ def verify_release_dir(
             except (InvalidSignature, Exception):
                 errors.append("Invalid Ed25519 signature on SHA256SUMS.txt")
                 checks["signature_verification"] = "FAILED"
-    elif sigstore_path.is_file() and not os.path.islink(sigstore_path):
-        try:
-            bundle = json.loads(sigstore_path.read_text(encoding="utf-8"))
-            if not isinstance(bundle, dict) or "mediaType" not in bundle:
-                errors.append("Malformed Sigstore bundle in SHA256SUMS.txt.sigstore.json")
-                checks["signature_verification"] = "FAILED"
-            else:
-                checks["signature_verification"] = "SIGSTORE_BUNDLE_PRESENT_RUN_COSIGN_VERIFY_BLOB"
-        except Exception as exc:
-            errors.append(f"Failed to parse Sigstore bundle: {exc}")
-            checks["signature_verification"] = "FAILED"
     elif require_signature:
-        errors.append("Signature required but neither SHA256SUMS.txt.sigstore.json nor SHA256SUMS.txt.sig found")
-        checks["signature_verification"] = "MISSING"
+        if not sigstore_path.is_file() or os.path.islink(sigstore_path):
+            errors.append("Signature required but SHA256SUMS.txt.sigstore.json not found (and no Ed25519 key supplied)")
+            checks["signature_verification"] = "MISSING"
+        elif not expected_cert_identity:
+            errors.append("Sigstore verification requires --expected-cert-identity (fail closed)")
+            checks["signature_verification"] = "FAILED"
+        else:
+            ok, msg = _verify_cosign_blob(
+                blob_path=sums_path,
+                bundle_path=sigstore_path,
+                expected_identity=expected_cert_identity,
+                expected_issuer=expected_oidc_issuer,
+            )
+            if ok:
+                checks["signature_verification"] = "SIGSTORE_COSIGN_VERIFIED"
+            else:
+                errors.append(msg)
+                checks["signature_verification"] = "FAILED"
 
     return {
         "verified": len(errors) == 0,
@@ -307,9 +484,13 @@ def main() -> int:
     parser.add_argument("--dir", type=Path, default=None, help="Path to staged or downloaded release directory")
     parser.add_argument("--expected-version", default=None, help="Expected SemVer release tag (e.g. v0.1.0-alpha)")
     parser.add_argument("--expected-commit", default=None, help="Expected full 40-char Git commit SHA")
-    parser.add_argument("--require-signature", action="store_true", help="Fail if no signature bundle is present")
+    parser.add_argument("--require-signature", action="store_true", help="Require real cryptographic signature verification (fail closed)")
     parser.add_argument("--ed25519-pubkey-b64", default=None, help="Base64 raw Ed25519 public key to verify SHA256SUMS.txt.sig")
+    parser.add_argument("--expected-cert-identity", default=None, help="Exact Sigstore OIDC certificate identity URL")
+    parser.add_argument("--expected-oidc-issuer", default="https://token.actions.githubusercontent.com", help="Expected Sigstore OIDC issuer URL")
+    parser.add_argument("--require-container-sboms", action="store_true", help="Require all 4 mandatory container CycloneDX SBOMs")
     parser.add_argument("--check-gates", type=Path, default=None, help="Path to validation-register.json to enforce release classification gates")
+    parser.add_argument("--require-commit-match", action="store_true", help="Require validation register reference_commit to match --expected-commit")
     parser.add_argument("--validate-version-only", action="store_true", help="Validate --expected-version (and optional --check-gates) without scanning a directory")
     parser.add_argument("--json", action="store_true", help="Emit machine-readable JSON result")
     args = parser.parse_args()
@@ -326,7 +507,14 @@ def main() -> int:
                 result["checks"]["version_tag"] = tag
                 result["checks"]["release_classification"] = cls
                 if args.check_gates is not None:
-                    errors.extend(enforce_release_acceptance_gates(args.check_gates, tag))
+                    errors.extend(
+                        enforce_release_acceptance_gates(
+                            args.check_gates,
+                            tag,
+                            expected_commit=args.expected_commit,
+                            require_commit_match=args.require_commit_match,
+                        )
+                    )
             except ValueError as exc:
                 errors.append(str(exc))
         result["verified"] = len(errors) == 0
@@ -341,9 +529,17 @@ def main() -> int:
             expected_commit=args.expected_commit,
             require_signature=args.require_signature,
             ed25519_public_key_b64=args.ed25519_pubkey_b64,
+            expected_cert_identity=args.expected_cert_identity,
+            expected_oidc_issuer=args.expected_oidc_issuer,
+            require_container_sboms=args.require_container_sboms,
         )
         if args.check_gates is not None and args.expected_version:
-            gate_errs = enforce_release_acceptance_gates(args.check_gates, args.expected_version)
+            gate_errs = enforce_release_acceptance_gates(
+                args.check_gates,
+                args.expected_version,
+                expected_commit=args.expected_commit,
+                require_commit_match=args.require_commit_match,
+            )
             if gate_errs:
                 result["errors"].extend(gate_errs)
                 result["verified"] = False

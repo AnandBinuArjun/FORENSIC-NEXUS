@@ -3,15 +3,15 @@
   "project": "ForensicNexus",
   "release_version": "v0.1.0-alpha",
   "release_classification": "Alpha",
-  "reference_commit": "3d7220a732ee36c9079413f1b0a619ccfd953fcf",
-  "validated_at": "2026-12-11T18:22:00Z",
+  "reference_commit": "4da70152afb4b25d3d14226be51848e63d154c81",
+  "validated_at": "2026-12-11T18:35:00Z",
   "git_tag_status": "Tag v0.1.0-alpha exists; no published GitHub Release yet",
   "ci_workflows": {
-    "main_ci": "48845396615 (PASSED — 7/7 jobs on 39c157f; 3d7220a CI triggered)",
-    "documentation_qa": "48845396809 (PASSED — validate_assets, validate_wiki, validate_repo_health, mkdocs build --strict)",
-    "supply_chain_security": "48845569872 (PASSED — Bandit, pip-audit, npm audit, Gitleaks, Trivy, CodeQL Python & JS/TS on 3d7220a)",
+    "main_ci": "48847019343 (PASSED — 7/7 jobs on 4e2b644)",
+    "documentation_qa": "48847019219 (PASSED — validate_assets, validate_wiki, validate_repo_health, mkdocs build --strict)",
+    "supply_chain_security": "48847019336 (PASSED — Bandit, pip-audit, npm audit, Gitleaks, Trivy, CodeQL Python & JS/TS)",
     "live_lab_validation": "48836411911 (PASSED — forensic-engines-inventory & live-ollama-evaluation qwen2.5:3b 4-scenario smoke test)",
-    "release_workflow_live_dispatch": "PENDING MAINTAINER DISPATCH (publish_ghcr=false staging run required before any GHCR publication)"
+    "release_workflow_live_dispatch": "48847512021 (BLOCKED BY TRIVY on forensic-nexus-web fixable CRITICAL CVE; api/worker/forensics passed; apps/web/Dockerfile remediated, re-run pending push)"
   },
   "historical_ci_records": [
     {
@@ -22,7 +22,7 @@
   ],
   "test_suite": {
     "backend_pytest_local": {
-      "passed": 71,
+      "passed": 74,
       "failed": 0,
       "skipped": 2,
       "skipped_reason": "POSTGRES_TEST_URL and MINIO_TEST_ENDPOINT not set on local Windows host; executed in Linux CI"
