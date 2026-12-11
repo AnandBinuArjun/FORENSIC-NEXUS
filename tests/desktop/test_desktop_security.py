@@ -122,13 +122,17 @@ def test_recursive_backend_manifest_hashes_all_files(tmp_path: Path) -> None:
 
 
 def test_desktop_version_binding_resource_mapping_and_dialog_only_ipc() -> None:
-    """Verify consistent 0.1.0-alpha.1 version across Cargo/Tauri/npm, bundled backend resources, and no arbitrary path IPC."""
+    """Verify consistent WiX-compatible 0.1.0-1 version across Cargo/Tauri/npm, bundled backend resources, and no arbitrary path IPC."""
     pkg = json.loads((ROOT / "apps" / "desktop" / "package.json").read_text(encoding="utf-8"))
     tauri_conf = json.loads((ROOT / "apps" / "desktop" / "src-tauri" / "tauri.conf.json").read_text(encoding="utf-8"))
     cargo_toml = (ROOT / "apps" / "desktop" / "src-tauri" / "Cargo.toml").read_text(encoding="utf-8")
 
-    assert pkg["version"] == tauri_conf["version"] == "0.1.0-alpha.1"
-    assert 'version = "0.1.0-alpha.1"' in cargo_toml
+    assert pkg["version"] == tauri_conf["version"] == "0.1.0-1"
+    assert 'version = "0.1.0-1"' in cargo_toml
+    # WiX MSI requires optional pre-release identifier to be numeric-only <= 65535
+    if "-" in tauri_conf["version"]:
+        pre = tauri_conf["version"].split("-", 1)[1]
+        assert pre.isdigit() and int(pre) <= 65535, f"WiX MSI incompatible pre-release: {pre}"
 
     resources = tauri_conf["bundle"].get("resources", {})
     assert "resources/backend-manifest.json" in resources
@@ -163,7 +167,7 @@ def test_stage_backend_verifies_recursive_hashes_and_rejects_tampering_or_extras
         backend_src_dir=src_dir,
         target_resources_dir=out_dir,
         expected_platform="windows",
-        expected_version="0.1.0-alpha.1",
+        expected_version="0.1.0-1",
         expected_commit="a" * 40,
     )
     assert ok["verified"] is True, ok["errors"]
@@ -231,7 +235,7 @@ def test_desktop_ci_windows_staging_uses_valid_pwsh_syntax_and_rejects_backslash
             {
                 "schema_version": "2.0.0",
                 "platform": "windows",
-                "backend_version": "0.1.0-alpha.1",
+                "backend_version": "0.1.0-1",
                 "source_commit": "b" * 40,
                 "files": [
                     {
@@ -249,7 +253,7 @@ def test_desktop_ci_windows_staging_uses_valid_pwsh_syntax_and_rejects_backslash
         backend_src_dir=src_dir,
         target_resources_dir=tmp_path / "out",
         expected_platform="windows",
-        expected_version="0.1.0-alpha.1",
+        expected_version="0.1.0-1",
         expected_commit="b" * 40,
     )
     assert res["verified"] is False

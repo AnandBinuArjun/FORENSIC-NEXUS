@@ -38,7 +38,7 @@ def _git_commit() -> str:
         return "unknown"
 
 
-def build_recursive_manifest(bundle_dir: Path, *, binary_name: str, backend_version: str = "0.1.0-alpha.1") -> dict[str, Any]:
+def build_recursive_manifest(bundle_dir: Path, *, binary_name: str, backend_version: str = "0.1.0-1") -> dict[str, Any]:
     """Generate a complete recursive SHA-256 inventory of every file inside the packaged runtime directory."""
     files: list[dict[str, Any]] = []
     for p in sorted(bundle_dir.rglob("*")):

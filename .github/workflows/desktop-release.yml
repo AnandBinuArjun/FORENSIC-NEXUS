@@ -4,9 +4,9 @@ on:
   workflow_dispatch:
     inputs:
       version_tag:
-        description: "Strict SemVer desktop release tag matching Cargo/Tauri version (e.g. v0.1.0-alpha.1)"
+        description: "Strict WiX-compatible SemVer desktop release tag matching Cargo/Tauri version (e.g. v0.1.0-1)"
         required: true
-        default: "v0.1.0-alpha.1"
+        default: "v0.1.0-1"
 
 permissions:
   contents: read

@@ -99,7 +99,7 @@ jobs:
             $foundBackend = Get-ChildItem -Path "apps/desktop/src-tauri/resources_raw" -Recurse -Directory -Filter "forensicnexus-backend" | Select-Object -First 1
             if ($foundBackend) { $backendDir = $foundBackend.FullName }
           }
-          python scripts/desktop/stage_backend.py --manifest $manifestPath --backend-dir $backendDir --target-dir "apps/desktop/src-tauri/resources" --expected-platform windows --expected-version "0.1.0-alpha.1" --expected-commit $env:SOURCE_COMMIT
+          python scripts/desktop/stage_backend.py --manifest $manifestPath --backend-dir $backendDir --target-dir "apps/desktop/src-tauri/resources" --expected-platform windows --expected-version "0.1.0-1" --expected-commit $env:SOURCE_COMMIT
       - name: Install locked desktop frontend deps & build
         working-directory: apps/desktop
         run: |

@@ -1,6 +1,6 @@
 [package]
 name = "forensicnexus-desktop"
-version = "0.1.0-alpha.1"
+version = "0.1.0-1"
 description = "ForensicNexus Desktop — NEXUS Evidence Intelligence Studio"
 authors = ["Anand Binu Arjun <anandbinuarjun@zohomail.eu>"]
 license = "Apache-2.0"
