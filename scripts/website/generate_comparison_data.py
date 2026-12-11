@@ -139,7 +139,7 @@ DATA: dict[str, dict[str, tuple[str, str, str]]] = {
         "db_rls_multitenancy": ("UNKNOWN", "NOT_VERIFIED", "Uses enterprise PostgreSQL/Oracle/SQL Server; FORCE RLS policy not publicly documented."),
         "worker_sandboxing": ("UNKNOWN", "NOT_VERIFIED", "Distributed processing workers are proprietary; --network=none container isolation not documented."),
         "oidc_rbac_audit": ("NATIVE_SUPPORTED", "OFFICIAL_DOCUMENTATION", "Enterprise RBAC, SSO/AD integration, and audit logging in FTK Central."),
-        "stable_validation": ("NATIVE_SUPPORTED", "INDEPENDENTLY_VALIDATED", "Long-established commercial forensic suite with extensive courtroom history."),
+        "stable_validation": ("NATIVE_SUPPORTED", "INDEPENDENTLY_VALIDATED", "Long-established commercial forensic suite with broad enterprise and public-sector adoption."),
         "public_ci_provenance": ("NOT_SUPPORTED", "OFFICIAL_DOCUMENTATION", "Closed-source commercial software without public CI or open SBOMs."),
         "commercial_support": ("NATIVE_SUPPORTED", "OFFICIAL_DOCUMENTATION", "Commercial enterprise support, SLAs, and Exterro training."),
     },
@@ -171,7 +171,7 @@ DATA: dict[str, dict[str, tuple[str, str, str]]] = {
         "db_rls_multitenancy": ("UNKNOWN", "NOT_VERIFIED", "Database-enforced FORCE RLS not publicly documented."),
         "worker_sandboxing": ("UNKNOWN", "NOT_VERIFIED", "Proprietary internal architecture."),
         "oidc_rbac_audit": ("PARTIALLY_SUPPORTED", "OFFICIAL_DOCUMENTATION", "Enterprise role controls in EnCase Endpoint Investigator."),
-        "stable_validation": ("NATIVE_SUPPORTED", "INDEPENDENTLY_VALIDATED", "Decades of courtroom validation and commercial deployment."),
+        "stable_validation": ("NATIVE_SUPPORTED", "INDEPENDENTLY_VALIDATED", "Decades of commercial deployment and established E01/Ex01 forensic workflow history."),
         "public_ci_provenance": ("NOT_SUPPORTED", "OFFICIAL_DOCUMENTATION", "Closed-source commercial software."),
         "commercial_support": ("NATIVE_SUPPORTED", "OFFICIAL_DOCUMENTATION", "OpenText commercial support and EnCE certification ecosystem."),
     },
@@ -363,7 +363,7 @@ DATA: dict[str, dict[str, tuple[str, str, str]]] = {
         "db_rls_multitenancy": ("UNKNOWN", "NOT_VERIFIED", "Proprietary database architecture."),
         "worker_sandboxing": ("UNKNOWN", "NOT_VERIFIED", "Proprietary internal architecture."),
         "oidc_rbac_audit": ("PARTIALLY_SUPPORTED", "OFFICIAL_DOCUMENTATION", "Enterprise access controls in Cellebrite Guardian."),
-        "stable_validation": ("NATIVE_SUPPORTED", "INDEPENDENTLY_VALIDATED", "Industry standard mobile forensics suite with wide courtroom history."),
+        "stable_validation": ("NATIVE_SUPPORTED", "INDEPENDENTLY_VALIDATED", "Widely adopted commercial mobile forensics suite with established practitioner history."),
         "public_ci_provenance": ("NOT_SUPPORTED", "OFFICIAL_DOCUMENTATION", "Closed-source commercial software."),
         "commercial_support": ("NATIVE_SUPPORTED", "OFFICIAL_DOCUMENTATION", "Dedicated commercial support, hardware maintenance, and certifications."),
     },
@@ -437,21 +437,28 @@ DATA: dict[str, dict[str, tuple[str, str, str]]] = {
 def main() -> int:
     products = json.loads((ROOT / "products.json").read_text(encoding="utf-8"))
     caps = json.loads((ROOT / "capabilities.json").read_text(encoding="utf-8"))
-    prod_sources = {p["id"]: p["source_ids"] for p in products}
+    prod_map = {p["id"]: p for p in products}
     records = []
     for pid, cap_map in DATA.items():
+        p = prod_map[pid]
         for cap in caps:
             cid = cap["id"]
             st, val, exp = cap_map[cid]
+            confidence = "LOW" if (st == "UNKNOWN" or val == "NOT_VERIFIED") else "HIGH"
             records.append(
                 {
                     "product_id": pid,
+                    "product_edition": p["edition"],
+                    "source_version": p["version"],
                     "capability_id": cid,
                     "status": st,
                     "validation": val,
+                    "editorial_status": "APPROVED_FOR_PUBLICATION",
+                    "confidence_level": confidence,
                     "explanation": exp,
-                    "source_ids": prod_sources[pid],
+                    "source_ids": p["source_ids"],
                     "verified_at": DATE,
+                    "next_review_due": "2027-06-11",
                 }
             )
     (ROOT / "assessments.json").write_text(json.dumps(records, indent=2) + "\n", encoding="utf-8")

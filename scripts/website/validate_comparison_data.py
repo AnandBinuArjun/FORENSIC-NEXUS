@@ -46,11 +46,29 @@ VALID_VALIDATION_STATUSES = frozenset(
         "NOT_VERIFIED",
     }
 )
+VALID_EDITORIAL_STATUSES = frozenset(
+    {
+        "DRAFT",
+        "RESEARCHED",
+        "SOURCE_CHECKED",
+        "TECHNICALLY_REVIEWED",
+        "APPROVED_FOR_PUBLICATION",
+        "STALE",
+        "RETRACTED",
+    }
+)
 FORBIDDEN_MARKETING_PHRASES = (
     "best in the world",
     "100% bug-free",
     "beats every competitor",
     "guaranteed courtroom",
+    "gold standard",
+    "gold-standard",
+    "industry-leading",
+    "best-in-class",
+    "unmatched",
+    "strictly superior",
+    "courtroom",
 )
 
 
@@ -94,6 +112,14 @@ def validate_comparison_dataset(data_dir: Path = DEFAULT_DIR) -> dict[str, Any]:
         for sid in prod.get("source_ids") or []:
             if sid not in source_ids:
                 errors.append(f"Product {pid!r} references unknown source_id: {sid!r}")
+        prod_text = " ".join(
+            [str(prod.get("primary_use_case", ""))]
+            + [str(x) for x in (prod.get("strengths") or [])]
+            + [str(x) for x in (prod.get("limitations") or [])]
+        ).lower()
+        for phrase in FORBIDDEN_MARKETING_PHRASES:
+            if phrase in prod_text:
+                errors.append(f"Unsupported absolute/marketing phrase {phrase!r} in product {pid!r}")
 
     capability_ids: set[str] = set()
     for cap in capabilities:
@@ -116,10 +142,18 @@ def validate_comparison_dataset(data_dir: Path = DEFAULT_DIR) -> dict[str, Any]:
         seen_pairs.add(pair)
         st = str(rec.get("status", ""))
         val = str(rec.get("validation", ""))
+        ed_st = str(rec.get("editorial_status", ""))
         if st not in VALID_CAPABILITY_STATUSES:
             errors.append(f"Assessment {pair} has invalid status: {st!r}")
         if val not in VALID_VALIDATION_STATUSES:
             errors.append(f"Assessment {pair} has invalid validation status: {val!r}")
+        if ed_st not in VALID_EDITORIAL_STATUSES:
+            errors.append(f"Assessment {pair} has invalid editorial_status: {ed_st!r}")
+        elif ed_st != "APPROVED_FOR_PUBLICATION":
+            errors.append(f"Assessment {pair} is not approved for publication (editorial_status={ed_st!r})")
+        for req_meta in ("product_edition", "source_version", "confidence_level", "next_review_due"):
+            if not str(rec.get(req_meta, "")).strip():
+                errors.append(f"Assessment {pair} missing provenance field {req_meta!r}")
         if not rec.get("source_ids"):
             errors.append(f"Assessment {pair} has zero source_ids")
         for sid in rec.get("source_ids") or []:

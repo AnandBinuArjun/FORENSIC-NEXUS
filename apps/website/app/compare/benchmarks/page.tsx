@@ -6,9 +6,9 @@ import { JsonLd } from "@/components/JsonLd";
 import { buildBreadcrumbSchema } from "@/lib/schema";
 
 export const metadata: Metadata = {
-  title: "Independent Forensic Benchmark Centre",
+  title: "Forensic Benchmark & Validation Centre",
   description:
-    "Reproducible ForensicNexus laboratory measurements (1 GiB streaming SHA-256 heap & throughput) and transparent status of pending external NIST CFReDS & AI benchmarks.",
+    "Reproducible ForensicNexus internal laboratory measurements (1 GiB streaming SHA-256 Python heap & throughput) and transparent status of pending external NIST CFReDS & AI benchmarks.",
   alternates: { canonical: "/compare/benchmarks" },
 };
 
@@ -69,12 +69,13 @@ export default function CompareBenchmarksPage() {
               { label: "Benchmark Centre" },
             ]}
           />
-          <p className="eyebrow">REPRODUCIBLE MEASUREMENTS</p>
-          <h1 className="page-title">Independent Benchmark Centre</h1>
+          <p className="eyebrow">INTERNAL LAB MEASUREMENTS &amp; PENDING EXTERNAL VALIDATION</p>
+          <h1 className="page-title">Forensic Benchmark &amp; Validation Centre</h1>
           <p className="lead">
-            Only actual measured repository results are published here. Pending external dataset
-            benchmarks and unexecuted competitor speed tests are disclosed openly rather than
-            estimated.
+            Only actual measured repository results are published here—explicitly distinguishing
+            internal synthetic lab runs from pending external known-answer datasets and independent
+            third-party audits. Python heap measurements are never compared directly against another
+            product&apos;s total OS process RAM.
           </p>
 
           <div className="table-wrap" style={{ marginBottom: "2rem" }}>

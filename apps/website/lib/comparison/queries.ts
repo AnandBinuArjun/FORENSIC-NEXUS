@@ -41,7 +41,12 @@ export function getSourceById(id: string): SourceRecord | undefined {
 }
 
 export function getAssessment(productId: string, capabilityId: string): AssessmentRecord | undefined {
-  return ASSESSMENTS.find((a) => a.product_id === productId && a.capability_id === capabilityId);
+  return ASSESSMENTS.find(
+    (a) =>
+      a.product_id === productId &&
+      a.capability_id === capabilityId &&
+      a.editorial_status === "APPROVED_FOR_PUBLICATION"
+  );
 }
 
 export function getCategories(): string[] {

@@ -65,14 +65,28 @@ export interface CapabilityRecord {
   description: string;
 }
 
+export type EditorialStatus =
+  | "DRAFT"
+  | "RESEARCHED"
+  | "SOURCE_CHECKED"
+  | "TECHNICALLY_REVIEWED"
+  | "APPROVED_FOR_PUBLICATION"
+  | "STALE"
+  | "RETRACTED";
+
 export interface AssessmentRecord {
   product_id: string;
+  product_edition: string;
+  source_version: string;
   capability_id: string;
   status: CapabilityStatus;
   validation: ValidationStatus;
+  editorial_status: EditorialStatus;
+  confidence_level: "HIGH" | "MEDIUM" | "LOW";
   explanation: string;
   source_ids: string[];
   verified_at: string;
+  next_review_due: string;
 }
 
 export const STATUS_META: Record<

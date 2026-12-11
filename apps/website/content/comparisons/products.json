@@ -87,7 +87,7 @@
     "strengths": [
       "Deep native support for hundreds of mobile (iOS/Android), computer, and cloud artefacts updated rapidly.",
       "Integrated acquisition (AXIOM Process) and examination (AXIOM Examine) with Connections graph and Timeline.",
-      "Vendor-backed commercial support, training, and wide courtroom familiarity."
+      "Vendor-backed commercial support, training, and wide enterprise and public-sector adoption."
     ],
     "limitations": [
       "Closed-source proprietary software; source code cannot be independently audited.",
@@ -149,7 +149,7 @@
     "deployment_models": ["Desktop Workstation", "Enterprise Endpoint Deployment"],
     "verified_at": "2026-12-11",
     "strengths": [
-      "Decades of courtroom acceptance and creator of the widely used E01/Ex01 forensic image formats.",
+      "Long-established commercial adoption and creator of the widely used E01/Ex01 forensic image formats.",
       "Deep disk, file-system, registry, and EnScript custom automation capabilities.",
       "Enterprise-grade commercial support and formal training programmes."
     ],
@@ -245,7 +245,7 @@
     "deployment_models": ["CLI / Python Library / Worker Container"],
     "verified_at": "2026-12-11",
     "strengths": [
-      "The gold-standard open-source framework for volatile memory forensics across Windows, Linux, and macOS.",
+      "Widely adopted open-source framework for volatile memory forensics across Windows, Linux, and macOS.",
       "Extensive plugin ecosystem for process trees, DLLs, malfind, registry hives in memory, and network sockets.",
       "Scriptable Python architecture suitable for isolated worker integration."
     ],
@@ -277,7 +277,7 @@
     "deployment_models": ["Self-Hosted Docker / Kubernetes"],
     "verified_at": "2026-12-11",
     "strengths": [
-      "Best-in-class open-source collaborative super-timeline exploration backed by OpenSearch and Plaso.",
+      "Mature open-source collaborative super-timeline exploration backed by OpenSearch and Plaso.",
       "Supports Sigma rules, saved views, investigation stories, and multi-analyst tagging.",
       "Mature open-source DFIR ecosystem integration (dfTimewolf, Plaso, Turbinia)."
     ],
@@ -341,14 +341,14 @@
     "deployment_models": ["Desktop / Lab Workstation", "Enterprise"],
     "verified_at": "2026-12-11",
     "strengths": [
-      "Industry-leading mobile device extraction, decryption, and app-database decoding across iOS and Android.",
+      "Extensive commercial mobile device extraction, decryption, and app-database decoding across iOS and Android.",
       "Purpose-built hardware/software ecosystem with broad law-enforcement validation.",
       "Rich mobile chat, location, and media timeline views."
     ],
     "limitations": [
       "Proprietary, high-cost commercial platform with closed-source extraction methods.",
       "Primarily centred on mobile device forensics rather than self-hosted Linux cloud/enterprise DFIR.",
-      "ForensicNexus does NOT perform physical mobile extraction—Cellebrite is strictly superior for mobile extraction."
+      "ForensicNexus does NOT perform physical mobile extraction; Cellebrite is purpose-built for mobile device acquisition."
     ],
     "when_to_use_together": "Use Cellebrite Inseyets for authorised mobile device extraction, then ingest exported logical reports/artefacts into ForensicNexus when correlating mobile findings with host and cloud incident evidence.",
     "source_ids": ["src-cellebrite-docs"]
@@ -460,7 +460,7 @@
     "supported_platforms": ["Linux", "Windows", "macOS"],
     "deployment_models": ["CLI / Worker Container"],
     "verified_at": "2026-12-11",
-    "strengths": ["Unmatched open-source breadth of timestamp parsers.", "Integrates directly with Timesketch and ForensicNexus workers."],
+    "strengths": ["Broad open-source library of OS and application timestamp parsers.", "Integrates directly with Timesketch and ForensicNexus workers."],
     "limitations": ["CLI engine only—requires a frontend platform for review, custody, and reporting."],
     "when_to_use_together": "Run Plaso to generate timelines and feed outputs into ForensicNexus or Timesketch.",
     "source_ids": ["src-plaso-docs"]
@@ -484,7 +484,7 @@
     "supported_platforms": ["Windows", "Linux", "macOS"],
     "deployment_models": ["Desktop / CLI"],
     "verified_at": "2026-12-11",
-    "strengths": ["Gold-standard protocol dissector library and interactive packet analysis."],
+    "strengths": ["Extensive open-source protocol dissector library and interactive packet analysis."],
     "limitations": ["Packet inspection tool only—not a DFIR case management or custody platform."],
     "when_to_use_together": "Inspect raw PCAPs in Wireshark/TShark and preserve verified PCAPs and findings in ForensicNexus.",
     "source_ids": ["src-wireshark-docs"]
@@ -556,7 +556,7 @@
     "supported_platforms": ["Windows"],
     "deployment_models": ["Portable Endpoint Triage"],
     "verified_at": "2026-12-11",
-    "strengths": ["Fastest targeted Windows artefact acquisition for incident response triage."],
+    "strengths": ["High-speed targeted Windows artefact acquisition for incident response triage."],
     "limitations": ["Windows-only triage collector; not a multi-tenant case or custody platform."],
     "when_to_use_together": "Collect Windows artefacts with KAPE, then ingest into ForensicNexus for preservation, timeline analysis, and signed reporting.",
     "source_ids": ["src-kape-docs"]
