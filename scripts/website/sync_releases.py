@@ -104,6 +104,9 @@ def _curl_get_text(url: str, *, accept: str | None = None) -> str:
     cmd = ["curl", "-fsSL", "-H", "User-Agent: ForensicNexus-Website-Release-Sync/2.0"]
     if accept:
         cmd.extend(["-H", f"Accept: {accept}"])
+    token = os.environ.get("GITHUB_TOKEN", "").strip()
+    if token and url.startswith("https://api.github.com/"):
+        cmd.extend(["-H", f"Authorization: Bearer {token}"])
     cmd.append(url)
     proc = subprocess.run(cmd, capture_output=True, text=True, check=True, timeout=25)
     return proc.stdout
