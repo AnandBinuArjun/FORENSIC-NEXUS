@@ -48,16 +48,18 @@ jobs:
         run: |
           docker build -f services/worker/Dockerfile.forensics -t forensicnexus-forensics:val .
           docker run --rm --network=none --read-only --tmpfs /tmp:rw,size=256m \
+            -e HOME=/tmp -e XDG_CACHE_HOME=/tmp \
             --cap-drop=ALL --security-opt=no-new-privileges:true \
             forensicnexus-forensics:val bash -c '
               set -eu
               echo "=== Sleuth Kit ===" && fls -V
               echo "=== libewf ===" && ewfinfo -V
               echo "=== YARA ===" && yara --version
-              echo "=== Volatility 3 ===" && vol --help >/dev/null && echo "Volatility 3 CLI OK"
+              echo "=== Volatility 3 ===" && vol -h >/dev/null && echo "Volatility 3 CLI OK"
               echo "=== python-evtx ===" && python3 -c "import Evtx; print(\"python-evtx import OK\")"
             '
-          docker run --rm --network=none --read-only --tmpfs /tmp:rw,size=256m \
+          docker run --rm --network=none --read-only --tmpfs /tmp:rw,noexec,nosuid,size=128m \
+            -e HOME=/tmp -e XDG_CACHE_HOME=/tmp \
             --cap-drop=ALL --security-opt=no-new-privileges:true \
-            -v "$PWD/tools:/app/tools:ro" \
-            forensicnexus-forensics:val python3 /app/tools/verify_forensics_container_3x.py
+            -v "$PWD/tools/validate_forensic_engines.py:/tmp_val.py:ro" \
+            forensicnexus-forensics:val python3 /tmp_val.py
