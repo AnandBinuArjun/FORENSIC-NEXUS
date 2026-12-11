@@ -24,6 +24,18 @@ updates:
     commit-message:
       prefix: "chore(deps-worker)"
 
+  - package-ecosystem: "pip"
+    directory: "/docs"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+    open-pull-requests-limit: 5
+    labels:
+      - "dependencies"
+      - "area:documentation"
+    commit-message:
+      prefix: "chore(deps-docs)"
+
   - package-ecosystem: "npm"
     directory: "/apps/web"
     schedule:

@@ -31,10 +31,11 @@ jobs:
         run: bandit -r services/api/app services/worker tools scripts -ll --exit-zero -f json -o bandit-report.json
       - name: Fail on High-Severity Bandit findings
         run: bandit -r services/api/app services/worker tools -lll
-      - name: Run pip-audit on pinned API & Worker requirements
+      - name: Run pip-audit on pinned API, Worker & Docs requirements
         run: |
           pip-audit -r services/api/requirements.txt --strict --progress-spinner off
           pip-audit -r services/worker/requirements.txt --strict --progress-spinner off
+          pip-audit -r docs/requirements-docs.txt --strict --progress-spinner off
       - uses: actions/upload-artifact@v4
         if: always()
         with:
