@@ -95,6 +95,7 @@ nav:
       - Desktop Feasibility Audit: desktop/DESKTOP_FEASIBILITY_AUDIT.md
       - Desktop Validation Report: desktop/DESKTOP_VALIDATION_REPORT.md
       - Website Deployment Guide: website/WEBSITE_DEPLOYMENT.md
+      - Website Design System: website/DESIGN_SYSTEM.md
       - Recovery Procedure: RECOVERY_PROCEDURE.md
       - Investigator UAT Protocol: INVESTIGATOR_UAT_PROTOCOL.md
       - Case Study Template: case-studies/CASE_STUDY_TEMPLATE.md
@@ -104,6 +105,7 @@ nav:
       - Case 04 Network Forensics: case-studies/CASE_04_NETWORK_FORENSICS.md
       - Case 05 Cloud Forensics: case-studies/CASE_05_CLOUD_FORENSICS.md
   - Audits:
+      - Website Redesign Validation: audits/WEBSITE_REDESIGN_VALIDATION.md
       - Final Website Validation Report: audits/FINAL_WEBSITE_VALIDATION_REPORT.md
       - Complete Repository Baseline: audits/COMPLETE_REPOSITORY_BASELINE.md
       - Release Pipeline Security Review: audits/RELEASE_PIPELINE_SECURITY_REVIEW.md

@@ -1,45 +1,48 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Breadcrumbs } from "@/components/EditorialPrimitives";
 import { JsonLd } from "@/components/JsonLd";
 import { buildBreadcrumbSchema } from "@/lib/schema";
 import { SITE } from "@/lib/site";
 
 export const metadata: Metadata = {
-  title: "Knowledge Base & Documentation",
+  title: "Knowledge Base & Engineering Articles",
   description:
-    "Canonical technical documentation for ForensicNexus: architecture, forensic methodology, chain of custody, AI governance, security, and GitHub Wiki.",
+    "Technical DFIR articles and engineering guides from ForensicNexus: cryptographic chain of custody, PostgreSQL RLS, isolated workers, and local-first AI grounding.",
   alternates: { canonical: "/knowledge-base" },
 };
 
-const DOC_GUIDES = [
+const ARTICLES = [
   {
-    title: "Architecture & Evidence Schema",
-    desc: "System boundaries, PostgreSQL RLS data model, S3 Object Lock vault, and worker isolation.",
-    href: `${SITE.repoUrl}/blob/main/ARCHITECTURE.md`,
-  },
-  {
-    title: "Forensic Methodology & Method Register",
-    desc: "Evidence-first principles, read-only handling, and verified vs. experimental adapter matrix.",
-    href: `${SITE.repoUrl}/blob/main/FORENSIC_METHODOLOGY.md`,
-  },
-  {
-    title: "Chain of Custody Specification",
-    desc: "Append-only custody ledger design, Ed25519 signing, and independent CLI report verification.",
+    category: "Chain of Custody",
+    title: "Designing an Append-Only Ed25519 Custody Ledger for Digital Evidence",
+    summary: "How ForensicNexus binds streaming SHA-256 intake hashes to signed report exports verifiable offline with zero server dependency.",
+    readTime: "6 min read",
+    date: "2026-12-11",
     href: `${SITE.repoUrl}/blob/main/CHAIN_OF_CUSTODY.md`,
   },
   {
-    title: "AI Governance & Guardrails",
-    desc: "Local-first AI policy (`CLOUD_AI_ENABLED=false`), citation grounding, and abstention enforcement.",
+    category: "Database Security",
+    title: "Enforcing Multi-Tenant DFIR Isolation with PostgreSQL FORCE ROW LEVEL SECURITY",
+    summary: "Why application-layer WHERE clauses fail under audit—and how FORCE RLS plus HTTP 404 masking prevents cross-tenant data leakage.",
+    readTime: "5 min read",
+    date: "2026-12-11",
+    href: `${SITE.repoUrl}/blob/main/ARCHITECTURE.md`,
+  },
+  {
+    category: "AI Governance",
+    title: "Citation Grounding & Abstention Guardrails for Local DFIR LLMs",
+    summary: "Lessons learned from live Ollama qwen2.5:3b testing: preventing hallucinated artefacts and enforcing CLOUD_AI_ENABLED=false.",
+    readTime: "7 min read",
+    date: "2026-12-11",
     href: `${SITE.repoUrl}/blob/main/AI_GOVERNANCE.md`,
   },
   {
-    title: "GitHub Wiki Knowledge Base",
-    desc: "Structured onboarding, deployment runbooks, desktop guides, and troubleshooting references.",
-    href: SITE.wikiUrl,
-  },
-  {
-    title: "Supply-Chain & Release Verification",
-    desc: "SBOM generation, Cosign keyless signing, provenance attestations, and fail-closed verification.",
+    category: "Supply-Chain Security",
+    title: "Build-Once Container Scanning, CycloneDX SBOMs & Sigstore Attestations",
+    summary: "Eliminating scan-vs-publish drift in GitHub Actions with SHA-pinned workflows and fail-closed release verification.",
+    readTime: "6 min read",
+    date: "2026-12-11",
     href: `${SITE.repoUrl}/blob/main/docs/security/GITHUB_ACTIONS_SECURITY.md`,
   },
 ];
@@ -55,32 +58,39 @@ export default function KnowledgeBasePage() {
       />
       <section className="section">
         <div className="container">
-          <p className="eyebrow">Technical Documentation</p>
-          <h1 className="page-title">Knowledge Base</h1>
+          <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: "Knowledge Base" }]} />
+          <p className="eyebrow">TECHNICAL PUBLICATIONS</p>
+          <h1 className="page-title">Knowledge Base &amp; Engineering Notes</h1>
           <p className="lead">
-            All canonical engineering specifications live in the open-source repository and GitHub
-            Wiki so documentation stays synchronised with verified source code.
+            In-depth technical guides authored by {SITE.author.name}, linked directly to the
+            canonical specifications in the ForensicNexus repository.
           </p>
 
           <div className="grid-2" style={{ marginBottom: "2rem" }}>
-            {DOC_GUIDES.map((guide) => (
-              <div key={guide.title} className="panel">
-                <h3>{guide.title}</h3>
-                <p style={{ marginBottom: "0.9rem" }}>{guide.desc}</p>
-                <a href={guide.href} target="_blank" rel="noopener noreferrer">
-                  Read specification →
+            {ARTICLES.map((art) => (
+              <article key={art.title} className="editorial-box">
+                <div style={{ display: "flex", justifyContent: "space-between", gap: "0.75rem", marginBottom: "0.65rem" }}>
+                  <span className="badge badge-info">{art.category}</span>
+                  <span className="mono" style={{ fontSize: "0.78rem", color: "var(--text-muted)" }}>
+                    {art.date} · {art.readTime}
+                  </span>
+                </div>
+                <h2 style={{ fontFamily: "var(--font-manrope), sans-serif", fontSize: "1.18rem", margin: "0 0 0.5rem 0" }}>
+                  {art.title}
+                </h2>
+                <p style={{ color: "var(--text-secondary)", fontSize: "0.92rem", margin: "0 0 1rem 0" }}>
+                  {art.summary}
+                </p>
+                <a href={art.href} target="_blank" rel="noopener noreferrer" style={{ fontWeight: 600 }}>
+                  Read Specification →
                 </a>
-              </div>
+              </article>
             ))}
           </div>
 
           <div className="cta-row">
-            <Link href="/faq" className="btn btn-primary">
-              Read Frequently Asked Questions
-            </Link>
-            <Link href="/download/verify" className="btn btn-secondary">
-              Release Verification Guide
-            </Link>
+            <Link href="/docs" className="btn btn-primary">Documentation Portal</Link>
+            <Link href="/case-studies" className="btn btn-secondary">Laboratory Case Studies</Link>
           </div>
         </div>
       </section>

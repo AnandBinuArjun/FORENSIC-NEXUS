@@ -6,10 +6,15 @@ const ROUTES = [
   "/download",
   "/download/verify",
   "/features",
+  "/features/evidence-management",
+  "/features/investigation-intelligence",
+  "/features/reporting",
   "/desktop",
   "/enterprise",
   "/security",
   "/trust",
+  "/docs",
+  "/case-studies",
   "/screenshots",
   "/system-requirements",
   "/knowledge-base",
@@ -26,6 +31,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     url: `${SITE.url}${route}`,
     lastModified: now,
     changeFrequency: route === "" || route === "/download" ? "weekly" : "monthly",
-    priority: route === "" ? 1.0 : route === "/download" || route === "/features" ? 0.9 : 0.75,
+    priority: route === "" ? 1.0 : route === "/download" || route === "/features" || route === "/docs" ? 0.9 : 0.75,
   }));
 }

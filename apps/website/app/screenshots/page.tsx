@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
+import { Breadcrumbs } from "@/components/EditorialPrimitives";
 import { JsonLd } from "@/components/JsonLd";
 import { buildBreadcrumbSchema } from "@/lib/schema";
-import { SCREENSHOT_GALLERY } from "@/lib/site";
+import { ALL_SCREENSHOTS } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Genuine Application Screenshots",
@@ -21,21 +22,31 @@ export default function ScreenshotsPage() {
       />
       <section className="section">
         <div className="container">
-          <p className="eyebrow">Authentic Product Captures</p>
+          <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: "Screenshots" }]} />
+          <p className="eyebrow">AUTHENTIC PRODUCT CAPTURES</p>
           <h1 className="page-title">NEXUS Evidence Intelligence Studio</h1>
           <p className="lead">
-            All screenshots below were captured directly from the running ForensicNexus application
-            using synthetic laboratory fixtures. No customer data or fabricated design mockups are
-            shown.
+            Every screenshot below is captured directly from the running ForensicNexus application
+            against synthetic laboratory fixtures—never fabricated mockups or customer data.
           </p>
 
           <div className="grid-2">
-            {SCREENSHOT_GALLERY.map((shot) => (
-              <figure key={shot.file} className="screenshot-frame" style={{ margin: 0 }}>
-                <img src={shot.file} alt={shot.title} loading="lazy" />
-                <figcaption className="screenshot-caption">
-                  <h3>{shot.title}</h3>
-                  <p>{shot.caption}</p>
+            {ALL_SCREENSHOTS.map((shot) => (
+              <figure key={shot.file} style={{ margin: 0 }}>
+                <div className="screenshot-showcase" style={{ marginBottom: "0.9rem" }}>
+                  <div className="screenshot-chrome">
+                    <span>{shot.title}</span>
+                    <span>{shot.status}</span>
+                  </div>
+                  <img src={shot.file} alt={shot.title} width={1440} height={900} loading="lazy" />
+                </div>
+                <figcaption>
+                  <h2 style={{ fontFamily: "var(--font-manrope), sans-serif", fontSize: "1.08rem", margin: "0 0 0.25rem 0" }}>
+                    {shot.title}
+                  </h2>
+                  <p style={{ margin: 0, color: "var(--text-secondary)", fontSize: "0.9rem" }}>
+                    {shot.caption}
+                  </p>
                 </figcaption>
               </figure>
             ))}

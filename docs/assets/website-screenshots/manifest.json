@@ -1,0 +1,115 @@
+{
+  "schema_version": "1.0.0",
+  "captured_at_utc": "2026-12-11T21:19:09Z",
+  "base_commit": "9383c8f",
+  "browser": "Microsoft Edge Headless",
+  "verified_routes_headers": [
+    "/",
+    "/download",
+    "/docs",
+    "/trust",
+    "/robots.txt",
+    "/sitemap.xml",
+    "/llms.txt"
+  ],
+  "screenshots": [
+    {
+      "file": "01-homepage-desktop.png",
+      "route": "/",
+      "viewport": "1440x900",
+      "size_bytes": 60208,
+      "sha256": "8bcdc88cfc4a85a4912b7ae26d9567d1944ca43fc22303f86be2f52ca4dfd940"
+    },
+    {
+      "file": "02-homepage-mobile.png",
+      "route": "/",
+      "viewport": "390x844",
+      "size_bytes": 34282,
+      "sha256": "686517de303cd152788de1e77aae524c2b742b3ed193cb3b52097604a6519923"
+    },
+    {
+      "file": "03-product-showcase.png",
+      "route": "/screenshots",
+      "viewport": "1440x900",
+      "size_bytes": 159355,
+      "sha256": "c5a0caebb89695a026dfe1ed612b4fd13bfa403e30ccb7577fcd957150b2a773"
+    },
+    {
+      "file": "04-evidence-management.png",
+      "route": "/features/evidence-management",
+      "viewport": "1440x900",
+      "size_bytes": 117794,
+      "sha256": "34f55f8f40d0afef9dc9cda4c0d42cf3b74bf67a05b67ccf884ce4a578ea6839"
+    },
+    {
+      "file": "05-investigation-intelligence.png",
+      "route": "/features/investigation-intelligence",
+      "viewport": "1440x900",
+      "size_bytes": 131944,
+      "sha256": "ce8e94a8777a134e972fe6afa22de2969f5af25d92a713886f87171b08cda340"
+    },
+    {
+      "file": "06-ai-assistant-section.png",
+      "route": "/security",
+      "viewport": "1440x900",
+      "size_bytes": 31663,
+      "sha256": "0df0a71b1392254cfc7a2edacf05f43914e60fdec1608357237c630ac39f14b2"
+    },
+    {
+      "file": "07-download-centre.png",
+      "route": "/download",
+      "viewport": "1440x900",
+      "size_bytes": 30996,
+      "sha256": "cd1804b6f828734546c15f5a952cb81750db57c3bdc782ec366a1d938b318481"
+    },
+    {
+      "file": "08-feature-page.png",
+      "route": "/features/reporting",
+      "viewport": "1440x900",
+      "size_bytes": 112389,
+      "sha256": "d8458d75e0665a3e5c1ded27fb922401ecbcb6aee2277bfb75f4a823a291f37a"
+    },
+    {
+      "file": "09-trust-centre.png",
+      "route": "/trust",
+      "viewport": "1440x900",
+      "size_bytes": 36479,
+      "sha256": "20283ddc156b57553e499a71a4f4efac922eb47e81cb53308c711fe25f977cea"
+    },
+    {
+      "file": "10-documentation.png",
+      "route": "/docs",
+      "viewport": "1440x900",
+      "size_bytes": 33655,
+      "sha256": "854ded065502194e660cc509432e34a727f32e9a65a3f7867982a0cecba535fb"
+    },
+    {
+      "file": "11-knowledge-base.png",
+      "route": "/knowledge-base",
+      "viewport": "1440x900",
+      "size_bytes": 32420,
+      "sha256": "9aba8a938eece7331ac7bb63d1b9990a4e3d78d7ff6db32a7735fc139b80e13e"
+    },
+    {
+      "file": "12-about-page.png",
+      "route": "/about",
+      "viewport": "1440x900",
+      "size_bytes": 30975,
+      "sha256": "7a3e87dbf7a01857af7e646961e9e56a90b5a2e26f17828bd7d244e62cc58301"
+    },
+    {
+      "file": "13-mobile-navigation.png",
+      "route": "/download",
+      "viewport": "390x844",
+      "size_bytes": 16483,
+      "sha256": "c518e89e98d93a4ff1fe342252bd0cdfa339b12c41609b9de4b42f4bec5c7622"
+    },
+    {
+      "file": "14-footer.png",
+      "route": "/faq",
+      "viewport": "1440x900",
+      "size_bytes": 25110,
+      "sha256": "fd3204efff7f5ce3da3eb63660203273e81cd18c0cec6ccb118404e197f7ae81"
+    }
+  ]
+}

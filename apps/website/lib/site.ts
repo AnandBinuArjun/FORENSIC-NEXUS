@@ -1,10 +1,11 @@
 export const SITE = {
   name: "ForensicNexus",
   identity: "NEXUS — Evidence Intelligence Studio",
+  designSystem: "NEXUS — Evidence Editorial",
   tagline: "Acquire. Preserve. Analyse. Reconstruct. Prove.",
   philosophy: "Evidence Before Intelligence. Verification Before Conclusion.",
   description:
-    "Open-source, evidence-first Digital Forensics & Incident Response (DFIR) platform with cryptographic chain of custody, forensic investigation workflows, immutable evidence preservation, and local-first AI assistance.",
+    "Preserve digital evidence, reconstruct incidents and produce independently verifiable forensic reports in one free, open-source DFIR investigation platform.",
   url: "https://forensicnexus.abarjun.online",
   repoUrl: "https://github.com/AnandBinuArjun/FORENSIC-NEXUS",
   wikiUrl: "https://github.com/AnandBinuArjun/FORENSIC-NEXUS/wiki",
@@ -13,70 +14,134 @@ export const SITE = {
   licenseUrl: "https://github.com/AnandBinuArjun/FORENSIC-NEXUS/blob/main/LICENSE",
   author: {
     name: "Anand Binu Arjun",
+    role: "Creator & Lead Developer",
     website: "https://abarjun.online",
     email: "anandbinuarjun@zohomail.eu",
     github: "https://github.com/AnandBinuArjun",
   },
-  version: "0.1.0-alpha.1",
+  version: "0.1.0-alpha",
+  desktopVersion: "0.1.0-1",
   maturityLabel: "v0.1.0-alpha · Pre-Release Alpha (Not Production-Ready)",
   licence: "Apache-2.0",
 } as const;
 
-export const NAV_LINKS = [
-  { href: "/features", label: "Features" },
-  { href: "/desktop", label: "Desktop" },
-  { href: "/enterprise", label: "Enterprise" },
-  { href: "/security", label: "Security" },
-  { href: "/trust", label: "Trust & Evidence" },
-  { href: "/screenshots", label: "Screenshots" },
-  { href: "/knowledge-base", label: "Docs" },
-  { href: "/download", label: "Download" },
+export const PRODUCT_MENU = [
+  { href: "/features", title: "Platform Overview", desc: "Evidence-first architecture and verified DFIR capabilities." },
+  { href: "/desktop", title: "Desktop Application", desc: "Tauri 2 + Rust shell with hash-verified local Python runtime." },
+  { href: "/screenshots", title: "Web Application", desc: "NEXUS Evidence Intelligence Studio in genuine product captures." },
+  { href: "/enterprise", title: "Enterprise Deployment", desc: "Self-hosted PostgreSQL RLS, OIDC, and S3 Object Lock WORM." },
+  { href: "/features/evidence-management", title: "Evidence Management", desc: "Streaming SHA-256 intake, read-only vault, and custody ledger." },
+  { href: "/features/investigation-intelligence", title: "Investigation Intelligence", desc: "Chronological timelines, entity graphs, and grounded local AI." },
+  { href: "/features/reporting", title: "Signed Reporting", desc: "Five Ed25519-signed export formats with offline CLI verification." },
+] as const;
+
+export const SOLUTIONS_MENU = [
+  { href: "/#solutions", title: "Digital Forensic Investigators", desc: "Defensible evidence preservation and cryptographic custody trails." },
+  { href: "/#solutions", title: "Incident Response Teams", desc: "Rapid triage, timeline correlation, and cross-artefact linking." },
+  { href: "/#solutions", title: "SOC Analysts", desc: "Structured escalation from alert triage into preserved case files." },
+  { href: "/#solutions", title: "Cybersecurity Researchers", desc: "Reproducible forensic pipelines and auditable local AI evaluation." },
+  { href: "/#solutions", title: "Education & Training", desc: "Apache-2.0 synthetic laboratory cases for teaching DFIR methodology." },
+] as const;
+
+export const RESOURCES_MENU = [
+  { href: "/knowledge-base", title: "Knowledge Base & Blog", desc: "Technical guides on custody cryptography, RLS, and AI grounding." },
+  { href: "/case-studies", title: "Laboratory Case Studies", desc: "Reproducible synthetic DFIR investigations (Cases 01–05)." },
+  { href: "/trust", title: "Trust Centre", desc: "Validation register, security controls, and honest limitations." },
+  { href: "/roadmap", title: "Roadmap & Blockers", desc: "Open release gates before production classification." },
+  { href: "/faq", title: "FAQ", desc: "Direct answers on licensing, AI boundaries, and downloads." },
 ] as const;
 
 export const SCREENSHOT_GALLERY = [
   {
+    id: "command-centre",
+    tab: "Command Centre",
     file: "/screenshots/02-dashboard.png",
     title: "NEXUS Command Centre",
-    caption: "Multi-case triage overview with active investigation counts, custody verification posture, and runtime readiness indicators.",
+    status: "Implemented & CI-Verified",
+    docHref: "/docs",
+    caption:
+      "Multi-case triage workspace displaying active investigations, custody verification posture, and live runtime health.",
   },
   {
+    id: "evidence-vault",
+    tab: "Evidence Vault",
+    file: "/screenshots/12-custody-ledger.png",
+    title: "Evidence Vault & Cryptographic Custody Ledger",
+    status: "Implemented & CI-Verified",
+    docHref: "/features/evidence-management",
+    caption:
+      "Append-only custody trail linking every intake, SHA-256 hash verification, examination, and report export with Ed25519 signatures.",
+  },
+  {
+    id: "investigation-canvas",
+    tab: "Investigation Canvas",
     file: "/screenshots/03-case-workspace.png",
-    title: "Investigation Canvas & Evidence Vault",
-    caption: "Case workspace displaying preserved artefacts, immutable SHA-256 hashes, and read-only forensic examination controls.",
+    title: "Investigation Canvas & Case Workspace",
+    status: "Implemented & CI-Verified",
+    docHref: "/features",
+    caption:
+      "Unified case environment combining preserved artefacts, hash provenance, read-only examination jobs, and investigator notes.",
   },
   {
+    id: "timeline",
+    tab: "Timeline",
     file: "/screenshots/05-investigation-timeline.png",
-    title: "Forensic Timeline Reconstruction",
-    caption: "Chronological event correlation across ingested host, network, and cloud artefacts with source provenance.",
+    title: "Chronological Timeline Reconstruction",
+    status: "Implemented & CI-Verified",
+    docHref: "/features/investigation-intelligence",
+    caption:
+      "Correlates host, network, and cloud events chronologically while preserving direct links back to source artefacts.",
   },
   {
+    id: "entity-graph",
+    tab: "Entity Graph",
     file: "/screenshots/07-entity-graph.png",
     title: "Entity & Relationship Graph",
-    caption: "Interactive graph connecting processes, accounts, hosts, IP addresses, and linked evidence artefacts.",
+    status: "Implemented & CI-Verified",
+    docHref: "/features/investigation-intelligence",
+    caption:
+      "Visualises evidence-backed links across processes, accounts, hosts, IP addresses, and preserved files.",
   },
   {
-    file: "/screenshots/12-custody-ledger.png",
-    title: "Cryptographic Chain-of-Custody Ledger",
-    caption: "Append-only custody audit trail recording acquisition, verification, analysis, and export events with Ed25519 signatures.",
-  },
-  {
+    id: "signed-reports",
+    tab: "Signed Reports",
     file: "/screenshots/06-findings-reports.png",
-    title: "Findings & Signed Report Exports",
-    caption: "Investigator-reviewed findings and five signed export formats (JSON, HTML, Markdown, CSV, PDF).",
+    title: "Findings & Five Signed Report Formats",
+    status: "Implemented & CI-Verified",
+    docHref: "/features/reporting",
+    caption:
+      "Generates investigator-approved reports in PDF, DOCX, JSON, HTML, and Markdown bound to Ed25519 signatures.",
   },
+] as const;
+
+export const ALL_SCREENSHOTS = [
+  ...SCREENSHOT_GALLERY,
   {
+    id: "ai-assistant",
+    tab: "NEXUS Copilot",
     file: "/screenshots/08-ai-assistant.png",
     title: "Local-First Grounded AI Assistant",
-    caption: "Citation-bound local LLM assistant (`CLOUD_AI_ENABLED=false` by default) with abstention guardrails and zero write authority.",
+    status: "Lab Smoke-Tested (Local Only)",
+    docHref: "/trust",
+    caption:
+      "Citation-bound local LLM assistant (`CLOUD_AI_ENABLED=false` by default) with abstention guardrails and zero write permissions.",
   },
   {
+    id: "forensic-studios",
+    tab: "Forensic Studios",
     file: "/screenshots/14-forensic-studios.png",
     title: "Forensic Analysis Studios",
+    status: "Implemented",
+    docHref: "/features",
     caption: "Dedicated studio views for evidence inspection, adapter execution status, and reproducible method tracking.",
   },
   {
+    id: "system-health",
+    tab: "System Health",
     file: "/screenshots/15-system-health.png",
     title: "Runtime Security & System Health",
-    caption: "Live posture reporting for PostgreSQL RLS, evidence vault storage, worker isolation, and AI egress boundaries.",
+    status: "Implemented & CI-Verified",
+    docHref: "/security",
+    caption: "Live posture reporting for PostgreSQL RLS, evidence storage, worker isolation, and AI egress boundaries.",
   },
 ] as const;

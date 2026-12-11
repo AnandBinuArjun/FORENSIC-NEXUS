@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Breadcrumbs } from "@/components/EditorialPrimitives";
 import { JsonLd } from "@/components/JsonLd";
 import { buildBreadcrumbSchema, buildFaqSchema } from "@/lib/schema";
 
@@ -13,7 +14,7 @@ const FAQ_ITEMS = [
   {
     question: "What is ForensicNexus?",
     answer:
-      "ForensicNexus (NEXUS — Evidence Intelligence Studio) is a free, open-source, evidence-first Digital Forensics and Incident Response (DFIR) platform licensed under Apache-2.0. It combines immutable evidence preservation, cryptographic chain of custody, forensic timeline and entity-graph analysis, signed report exports, and optional local-first AI assistance.",
+      "ForensicNexus (NEXUS — Evidence Intelligence Studio) is a free, open-source, evidence-first Digital Forensics and Incident Response (DFIR) platform licensed under Apache-2.0. It combines immutable evidence preservation, cryptographic chain of custody, timeline and entity-graph analysis, signed report exports, and optional local-first AI assistance.",
   },
   {
     question: "Is ForensicNexus ready for production or courtroom use today?",
@@ -28,7 +29,7 @@ const FAQ_ITEMS = [
   {
     question: "Why are desktop installers not yet available for direct download?",
     answer:
-      "ForensicNexus enforces a strict release policy: temporary GitHub Actions CI artefacts are never published as public downloads. Public installers will appear on the Download page only after an official GitHub Release is approved and published with SHA-256 checksums and Sigstore provenance.",
+      "ForensicNexus enforces a strict release policy: temporary GitHub Actions CI artefacts are never published as public downloads. Public installers will appear on the Download page only after clean-machine Windows validation and an official GitHub Release with SHA-256 checksums and Sigstore provenance.",
   },
   {
     question: "How does ForensicNexus protect multi-tenant investigation data?",
@@ -55,19 +56,23 @@ export default function FaqPage() {
 
       <section className="section">
         <div className="container">
-          <p className="eyebrow">Direct Answers</p>
+          <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: "FAQ" }]} />
+          <p className="eyebrow">DIRECT ANSWERS</p>
           <h1 className="page-title">Frequently Asked Questions</h1>
           <p className="lead">
             Concise, verifiable answers about ForensicNexus architecture, security posture, AI
             boundaries, and release status.
           </p>
 
-          <div style={{ display: "grid", gap: "1rem" }}>
-            {FAQ_ITEMS.map((item) => (
-              <article key={item.question} className="panel">
-                <h2 style={{ fontSize: "1.08rem", margin: "0 0 0.5rem 0" }}>{item.question}</h2>
+          <div>
+            {FAQ_ITEMS.map((item, idx) => (
+              <details key={item.question} className="faq-item" open={idx === 0}>
+                <summary>
+                  <span>{item.question}</span>
+                  <span aria-hidden="true" className="mono" style={{ color: "var(--brand)" }}>+</span>
+                </summary>
                 <p>{item.answer}</p>
-              </article>
+              </details>
             ))}
           </div>
         </div>
