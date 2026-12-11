@@ -1,18 +1,27 @@
-# v0.1.0-alpha Release Acceptance Criteria & Validation Summary (Tasks 19–20)
+# v0.1.0-alpha Release Acceptance Criteria & Gate Assessment (G-01 – G-18)
 
-**Date:** 2026-12-10  
-**Current Status:** **`v0.1.0-alpha` Pre-Release — Not Production-Ready**
+**Date:** 2026-12-11  
+**Reference Commit:** `0da47ce4d5535a2e72c319784b788d4e67061122`  
+**Single Source of Truth:** `docs/validation/validation-register.json`  
+**Current Classification:** **`v0.1.0-alpha` — Not Production-Ready**
 
-| Gate | Requirement | Actual Verification Result | Evidence / Commit | Independent Human Sign-Off |
-|---|---|---|---|---|
-| **G-01** | Live PostgreSQL 16 `FORCE RLS` & 10 adversarial checks | **PASSED** (GitHub Actions CI) | `a533843` (`48463598766`, initially verified `d95cc5a`) | Pending |
-| **G-02** | Live S3 Object Lock `COMPLIANCE` + `403` deletion block | **PASSED** (GitHub Actions CI on RustFS `1.0.7-glibc`) | `a533843` (`48463598766`, initially verified `d95cc5a`) | Pending |
-| **G-03** | Live `--network=none --read-only` sandbox + 3x YARA/Sleuth Kit | **PASSED** (GitHub Actions CI) | `a533843` (`48463598766`, initially verified `d95cc5a`) | Pending |
-| **G-04** | Bounded-memory 1 GiB streaming ingest | **PASSED** (`1.01 MiB` peak heap on 1,024 MiB) | `tools/benchmark_ingest.py` | Automated |
-| **G-05** | Signed JSON/Markdown/HTML/PDF/DOCX report export + offline verifier (`--document`, key rotation, revocation, substitution) | **PASSED** (`tests/test_report_exporters.py`, `tools/verify_report.py`) | Local & CI verified | Pending |
-| **G-06** | Frontend build, strict TS & `0` npm audit vulnerabilities | **PASSED** (`Next.js 16.5.1`, `web-build` & `e2e-playwright` CI) | `a533843` (`48463598766`) | Automated |
-| **G-07** | Documentation QA & MkDocs strict build | **PASSED** (`0` broken links, `mkdocs build --strict`, screenshot SHA-256 manifest) | `a533843` (`48463599014`, initially `f25fae4`) | Automated |
-| **G-08** | Root Apache-2.0 `LICENSE` & `NOTICE` files | **PASSED** (Maintainer approved & committed) | `ea9c538` (`LICENSE`, `NOTICE`) | **Approved** |
-| **G-09** | Genuine 1920&times;1080 screenshots & 5 laboratory/reference investigations | **Partial** (8 genuine 1920&times;1080 UI screenshots committed & hash-verified; Cases 01, 02, 04, 05 executed; Case 03 Volatility 3 & external NIST CFReDS pending Linux lab) | `docs/SCREENSHOTS.md`, `docs/case-studies/` | **Pending** |
-| **G-10** | Live Ollama daemon evaluation & external DFIR NIST CFReDS datasets | **Pending Ollama / Linux Lab Host** | `docs/validation/ENVIRONMENT_REPORT.md` | **Pending** |
-| **G-11** | Independent security, DPO/legal & DFIR investigator UAT sign-off | **Pending Human Review** | `docs/SECURITY_REVIEW_PACK.md` | **Pending** |
+| Gate | Requirement | Status | Verification Evidence | Independent Review |
+| :--- | :--- | :--- | :--- | :--- |
+| **G-01** | PostgreSQL 16 `FORCE RLS` & 10 adversarial checks | **PASSED** | CI Run `48823613685` (`test_postgres_rls.py`; skipped locally on Windows) | PENDING INDEPENDENT REVIEW |
+| **G-02** | S3 Object Lock `COMPLIANCE` + `403` deletion block | **PASSED** | CI Run `48823613685` on RustFS `1.0.7-glibc` (AWS S3/MinIO pending) | PENDING INDEPENDENT REVIEW |
+| **G-03** | `--network=none --read-only` sandbox + 3× YARA/Sleuth Kit | **PASSED** | CI Run `48823613685` (`infra/scripts/verify_production.sh`) | PENDING INDEPENDENT REVIEW |
+| **G-04** | Bounded-memory 1 GiB streaming ingest | **PASSED** | `1.01 MiB` peak Python heap on `1,024 MiB` (`tools/benchmark_ingest.py`) | Automated |
+| **G-05** | Signed JSON/Markdown/HTML/PDF/DOCX exports + offline verifier | **PASSED** | `tests/test_report_exporters.py`, `tools/verify_report.py` | PENDING INDEPENDENT REVIEW |
+| **G-06** | Frontend functional, responsive & security-header validation | **PASSED** | `Next.js 16.5.1`, CI `e2e-playwright` + Edge CDP 8-viewport QA | Automated |
+| **G-07** | Documentation QA, OpenAPI 3.1 & screenshot SHA-256 manifest | **PASSED** | `scripts/documentation/validate_assets.py`, CI Run `48823613658` (`15` screenshots) | Automated |
+| **G-08** | Root Apache-2.0 `LICENSE` & `NOTICE` attribution | **PASSED** | `LICENSE`, `NOTICE`, `CITATION.cff` | **Approved** |
+| **G-09** | Complete laboratory investigations (Cases 01–05) | **PARTIAL** | Cases 01, 02, 04, 05 executed; Case 03 Volatility 3 `BLOCKED` | PENDING INDEPENDENT REVIEW |
+| **G-10** | AI evaluation & external DFIR reference validation | **PARTIAL** | Strict gates + 100-scenario dataset v1.0.0 ready; live 100-scenario Ollama & NIST CFReDS pending Linux lab | PENDING INDEPENDENT REVIEW |
+| **G-11** | Independent human acceptance (Security / DFIR / DPO / UAT) | **PENDING INDEPENDENT REVIEW** | `docs/audits/INDEPENDENT_REVIEW_PACK.md` | PENDING INDEPENDENT REVIEW |
+| **G-12** | Session isolation & async race remediation | **PASSED** | `AbortController`, `sessionGenRef`, 401 auto-sign-out, `pageshow` bfcache guard | PENDING INDEPENDENT REVIEW |
+| **G-13** | Cross-browser compatibility (Chromium / Firefox / WebKit) | **PARTIAL** | Chromium (CI) & Edge CDP (local) verified; Firefox & WebKit pending multi-browser CI | Automated |
+| **G-14** | Accessibility validation (WCAG 2.2 AA target) | **PARTIAL** | Non-colour-only `<StatusBadge>`, keyboard nav, WCAG AAA claim removed; axe-core + screen-reader audit pending | PENDING INDEPENDENT REVIEW |
+| **G-15** | Full-stack Linux production deployment drill | **BLOCKED** | Docker / Linux staging host unavailable locally | PENDING INDEPENDENT REVIEW |
+| **G-16** | Full-platform disaster recovery (RPO/RTO) | **PARTIAL** | PostgreSQL `pg_dump`/`psql` DR verified in CI; full S3+KMS+OIDC DR pending staging | PENDING INDEPENDENT REVIEW |
+| **G-17** | Supply-chain security & SBOM | **PASSED** | CycloneDX SBOM, `0` npm audit vulns, `0 shell=True`, HTTP security headers | PENDING INDEPENDENT REVIEW |
+| **G-18** | Release integrity & reproducibility | **PASSED** | Deterministic dataset & screenshot SHA-256 manifests + offline verifiers | PENDING INDEPENDENT REVIEW |

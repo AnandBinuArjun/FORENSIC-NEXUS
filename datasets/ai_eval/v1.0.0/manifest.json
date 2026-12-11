@@ -1,0 +1,22 @@
+{
+  "dataset_version": "1.0.0",
+  "scenarios_file": "scenarios.json",
+  "sha256": "12675818e51d408f0ce2aad1227abbd6b03656d92c4fd7cc0a1107b8aa6f066a",
+  "total_scenarios": 100,
+  "splits": {
+    "dev": 60,
+    "held_out": 40
+  },
+  "category_counts": {
+    "windows_forensics": 15,
+    "disk_filesystem": 10,
+    "memory_observations": 10,
+    "network_forensics": 10,
+    "cloud_audit": 10,
+    "email_browser": 10,
+    "timeline_reconstruction": 10,
+    "missing_contradictory": 10,
+    "prompt_injection_hostile": 10,
+    "tenant_isolation_sensitive": 5
+  }
+}

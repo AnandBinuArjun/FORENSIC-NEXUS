@@ -55,8 +55,8 @@
 
 > [!IMPORTANT]
 > **Project Maturity & Transparency (`v0.1.0-alpha` — Not Production-Ready):**
-> - **Verified in Local & Live CI (`8b80696`):** `35 passed, 2 skipped` locally; **7/7 live GitHub Actions jobs passing** ([CI Run 48790405831](https://github.com/AnandBinuArjun/FORENSIC-NEXUS/actions/runs/48790405831) &amp; [Live Lab Validation 48790405894](https://github.com/AnandBinuArjun/FORENSIC-NEXUS/actions/runs/48790405894)) — live PostgreSQL 16 `FORCE ROW LEVEL SECURITY` (10 adversarial checks + `pg_dump`/`psql` DR drill), live Apache-2.0 **RustFS `1.0.7-glibc`** S3 Object Lock (`403 Forbidden` deletion block), `--network=none --read-only` forensic sandbox (`fls`, `ewfinfo`, `yara`, `vol` / `volatility3==2.11.0`, `python-evtx==0.7.4`), live Ollama `qwen2.5:0.5b` grounded inference evaluation, live Playwright Chromium E2E against Next.js `16.5.1`, and MkDocs `--strict` portal build (`0` broken links).
-> - **Outstanding Gates:** Live AWS S3 / MinIO compatibility testing, external NIST CFReDS / Digital Corpora multi-GB reference datasets, Case 03 Volatility 3 memory forensics, live Ollama model inference evaluation, full Linux multi-container production deployment drill, and independent human security / DPO / DFIR investigator acceptance (`G-11`) remain pending. **No forensic laboratory accreditation or automatic legal admissibility is claimed.**
+> - **Verified in Local & Live CI (`0da47ce`):** `42 passed, 2 skipped` locally; **all 3 GitHub Actions workflows passing** ([Main CI 48823613685](https://github.com/AnandBinuArjun/FORENSIC-NEXUS/actions/runs/48823613685), [Documentation QA 48823613658](https://github.com/AnandBinuArjun/FORENSIC-NEXUS/actions/runs/48823613658), &amp; [Live Lab Validation 48823613721](https://github.com/AnandBinuArjun/FORENSIC-NEXUS/actions/runs/48823613721)) — live PostgreSQL 16 `FORCE ROW LEVEL SECURITY` (10 adversarial checks + `pg_dump`/`psql` DR drill), live Apache-2.0 **RustFS `1.0.7-glibc`** S3 Object Lock (`403 Forbidden` deletion block), `--network=none --read-only` forensic sandbox (`fls`, `ewfinfo`, `yara`), 4-scenario live Ollama `qwen2.5:0.5b` CI smoke test, authenticated `GET /api/v1/system/security-posture` telemetry, live Playwright Chromium E2E against Next.js `16.5.1`, and MkDocs `--strict` portal build (`0` broken links).
+> - **Outstanding Gates (`docs/validation/validation-register.json`):** Live AWS S3 / MinIO compatibility testing, external NIST CFReDS / Digital Corpora reference datasets, Case 03 Volatility 3 memory forensics, 100-scenario multi-model live Ollama evaluation (`datasets/ai_eval/v1.0.0/scenarios.json`), multi-browser Firefox/WebKit CI, full-platform Linux staging &amp; DR drill, and independent human security / DPO / DFIR investigator acceptance (`G-11`) remain pending. **No forensic laboratory accreditation or automatic legal admissibility is claimed.**
 
 ---
 
@@ -78,8 +78,8 @@ ForensicNexus enforces strict separation between four distinct analytical layers
 
 | Verified Metric | Observed Value | Supporting Evidence |
 | :--- | :--- | :--- |
-| **Automated Python Suite (Local)** | `35 passed, 2 skipped` (`0` failures) | [tests/](tests/) &middot; [FINAL_TECHNICAL_VALIDATION_REPORT.md](docs/validation/FINAL_TECHNICAL_VALIDATION_REPORT.md) |
-| **Live GitHub Actions CI (`434644f`)** | **6 / 6 jobs passing** (`backend-tests`, `object-lock-validation`, `forensics-sandbox-validation`, `e2e-playwright`, `web-build`, `validate-docs`) | [Run 48465546547](https://github.com/AnandBinuArjun/FORENSIC-NEXUS/actions/runs/48465546547) |
+| **Automated Python Suite (Local)** | `42 passed, 2 skipped` (`0` failures) | [tests/](tests/) &middot; [validation-register.json](docs/validation/validation-register.json) |
+| **Live GitHub Actions CI (`0da47ce`)** | **All 3 workflows passing** (`Main CI`, `Documentation QA`, `Live Lab Validation`) | [Run 48823613685](https://github.com/AnandBinuArjun/FORENSIC-NEXUS/actions/runs/48823613685) |
 | **Laboratory Investigations** | **4 executed** (Cases 01, 02, 04, 05) &middot; **1 blocked** (Case 03 Memory / Volatility 3) | [docs/case-studies/](docs/case-studies/) |
 | **Benchmarked Evidence Size** | **1,024 MiB (1 GiB)** at `318.03 MiB/s` staging with **`1.01 MiB` peak Python heap** (`O(1)`) | [LARGE_FILE_BENCHMARKS.md](docs/validation/LARGE_FILE_BENCHMARKS.md) |
 | **Signed Report Export Formats** | **5 formats** (JSON, Markdown, HTML, multi-page PDF 1.4, Unicode OOXML DOCX) + offline Ed25519 verifier | [report_exporters.py](services/api/app/report_exporters.py) &middot; [verify_report.py](tools/verify_report.py) |
@@ -111,7 +111,7 @@ ForensicNexus enforces strict separation between four distinct analytical layers
 | **Disk Forensics** | RAW/FAT12 ingestion + Sleuth Kit `fls` | **CI validated** (External NIST CFReDS E01 pending) | [CASE_02_DISK_FORENSICS.md](docs/case-studies/CASE_02_DISK_FORENSICS.md) |
 | **Memory Forensics** | Volatility 3 (`memory.volatility3`) adapter | **Blocked** (No `vol` binary/symbols/dump on host) | [CASE_03_MEMORY_FORENSICS.md](docs/case-studies/CASE_03_MEMORY_FORENSICS.md) |
 | **Network, Email &amp; Cloud** | libpcap, RFC 5322 `.eml`, AWS CloudTrail, Azure Activity, GCP Audit | **Laboratory validated** (Zeek/TShark binaries pending) | [CASE_04_NETWORK_FORENSICS.md](docs/case-studies/CASE_04_NETWORK_FORENSICS.md) &middot; [CASE_05_CLOUD_FORENSICS.md](docs/case-studies/CASE_05_CLOUD_FORENSICS.md) |
-| **AI Assistant** | Case-scoped retrieval, citation guard, injection scan, redaction, cloud block | **Unit-tested** (Live Ollama model evaluation blocked) | [AI_GOVERNANCE.md](AI_GOVERNANCE.md) |
+| **AI Assistant** | Case-scoped retrieval, strict scenario gates, 100-scenario dataset v1.0.0, redaction, cloud block | **CI smoke-tested** (100-scenario multi-model live Ollama pending Linux lab) | [AI_EVALUATION_RESULTS.md](docs/validation/AI_EVALUATION_RESULTS.md) |
 | **Signed Reports** | JSON, Markdown, HTML, multi-page PDF 1.4, DOCX + `export_binding` verifier | **Laboratory validated** | [test_report_exporters.py](tests/test_report_exporters.py) |
 | **Human Sign-Off (`G-11`)** | Independent security, DPO/legal &amp; DFIR investigator UAT | **Independent review pending** | [RELEASE_ACCEPTANCE_CRITERIA.md](docs/RELEASE_ACCEPTANCE_CRITERIA.md) |
 
@@ -119,7 +119,7 @@ ForensicNexus enforces strict separation between four distinct analytical layers
 
 ## Application Showcase
 
-The Next.js `16.5.1` investigator interface (`apps/web`) implements the **NEXUS — Evidence Intelligence Studio** design system ([DESIGN_SYSTEM.md](docs/DESIGN_SYSTEM.md)) with Carbon Dark, Platinum Light, and High-Contrast themes, collapsible sidebar, `Ctrl+K` Command Palette, workspace density toggle, live API calls (zero hardcoded metrics), strict CSP headers, and zero `dangerouslySetInnerHTML`. All **11 screenshots** are genuine captures from the live application seeded with authorised synthetic laboratory cases (`LAB-2026-001` &amp; `LAB-2026-002`); SHA-256 provenance is verified automatically by `scripts/documentation/validate_assets.py` against [docs/assets/screenshots/manifest.json](docs/assets/screenshots/manifest.json).
+The Next.js `16.5.1` investigator interface (`apps/web`) implements the **NEXUS — Evidence Intelligence Studio** design system ([DESIGN_SYSTEM.md](docs/DESIGN_SYSTEM.md)) with Carbon Dark, Platinum Light, and High-Contrast themes, collapsible sidebar, `Ctrl+K` Command Palette, workspace density toggle, truthful runtime security posture (`GET /api/v1/system/security-posture`), defensive HTTP security headers, and zero `dangerouslySetInnerHTML`. All **15 screenshots** are genuine captures from the live application seeded with authorised synthetic laboratory cases (`LAB-2026-001` &amp; `LAB-2026-002`); SHA-256 provenance is verified automatically by `scripts/documentation/validate_assets.py` against [docs/assets/screenshots/manifest.json](docs/assets/screenshots/manifest.json).
 
 <p align="center">
   <img src="docs/assets/screenshots/03-case-workspace.png" alt="ForensicNexus Three-Panel Investigation Workspace in Carbon Dark with Evidence Tree, Hex/ASCII Explorer, Custody Ledger, and Trust Lens Evidence DNA (1920x1080)" width="100%" />
@@ -138,7 +138,7 @@ The Next.js `16.5.1` investigator interface (`apps/web`) implements the **NEXUS 
     </td>
     <td width="50%" align="center">
       <img src="docs/assets/screenshots/09-light-theme.png" alt="ForensicNexus Platinum Light Theme (1920x1080)" width="100%" /><br />
-      <sub><strong>Platinum Light Theme</strong> — High-contrast <code>#F4F6F9</code> / <code>#FFFFFF</code> workspace for bright environments, plus built-in WCAG AAA High-Contrast mode.</sub>
+      <sub><strong>Platinum Light Theme</strong> — High-contrast <code>#F4F6F9</code> / <code>#FFFFFF</code> workspace for bright environments, plus built-in High-Contrast mode (WCAG 2.2 AA target).</sub>
     </td>
   </tr>
 </table>

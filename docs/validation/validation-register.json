@@ -1,0 +1,62 @@
+{
+  "schema_version": "1.0.0",
+  "project": "ForensicNexus",
+  "release_version": "v0.1.0-alpha",
+  "release_classification": "Alpha",
+  "reference_commit": "0da47ce4d5535a2e72c319784b788d4e67061122",
+  "validated_at": "2026-12-11T16:30:00Z",
+  "ci_workflows": {
+    "main_ci": "48823613685",
+    "documentation_qa": "48823613658",
+    "live_lab_validation": "48823613721"
+  },
+  "test_suite": {
+    "backend_pytest_local": {
+      "passed": 42,
+      "failed": 0,
+      "skipped": 2,
+      "skipped_reason": "POSTGRES_TEST_URL and MINIO_TEST_ENDPOINT not set on local Windows host; executed in Linux CI"
+    },
+    "frontend_typecheck": "PASSED (0 errors)",
+    "frontend_build": "PASSED (Next.js 16.5.1, 5 routes)",
+    "readiness_static_audit": "PASSED (0 shell=True, 0 dangerouslySetInnerHTML, 0 secrets)",
+    "ui_qa_edge_cdp": "PASSED (8 viewports 360px-2560px, 0 overflow, 0 uncaught JS errors)",
+    "docs_asset_validation": "PASSED (0 broken links/images, verified SHA-256 manifest)"
+  },
+  "screenshots": {
+    "manifest_path": "docs/assets/screenshots/manifest.json",
+    "verified_count": 15
+  },
+  "ai_evaluation": {
+    "smoke_test_tier": "smoke_test_4_scenarios",
+    "smoke_test_gates_enforced": true,
+    "dataset_v1_path": "datasets/ai_eval/v1.0.0/scenarios.json",
+    "dataset_v1_scenarios": 100,
+    "dataset_v1_splits": { "dev": 60, "held_out": 40 },
+    "live_local_ollama_status": "BLOCKED (ollama not installed on local Windows host; 4-scenario smoke test runs in CI live_lab_validation)"
+  },
+  "laboratory_investigations": {
+    "executed_synthetic": ["Case 01", "Case 02", "Case 04", "Case 05"],
+    "blocked": ["Case 03 (Memory / Volatility 3 — requires vol binary, OS symbols, and authorised RAM dump)"]
+  },
+  "release_gates": [
+    { "id": "G-01", "requirement": "PostgreSQL tenant isolation (FORCE RLS)", "status": "PASSED", "scope": "CI Linux PostgreSQL 16 (48823613685); skipped locally on Windows", "independent_review": "PENDING INDEPENDENT REVIEW" },
+    { "id": "G-02", "requirement": "Evidence immutability (Object Lock COMPLIANCE)", "status": "PASSED", "scope": "CI RustFS 1.0.7-glibc (48823613685); AWS S3 / MinIO pending", "independent_review": "PENDING INDEPENDENT REVIEW" },
+    { "id": "G-03", "requirement": "Forensic sandbox isolation (--network=none)", "status": "PASSED", "scope": "CI Linux container (48823613685)", "independent_review": "PENDING INDEPENDENT REVIEW" },
+    { "id": "G-04", "requirement": "Large-file streaming ingestion (1 GiB O(1))", "status": "PASSED", "scope": "1.01 MiB peak Python heap at 318.03 MiB/s", "independent_review": "Automated" },
+    { "id": "G-05", "requirement": "Cryptographic report verification (5 formats)", "status": "PASSED", "scope": "JSON, Markdown, HTML, PDF, DOCX + offline Ed25519 verifier", "independent_review": "PENDING INDEPENDENT REVIEW" },
+    { "id": "G-06", "requirement": "Frontend functional & responsive validation", "status": "PASSED", "scope": "Next.js 16.5.1, Chromium CI E2E + Edge CDP 8-viewport QA", "independent_review": "Automated" },
+    { "id": "G-07", "requirement": "Documentation & asset integrity", "status": "PASSED", "scope": "0 broken links/images, 15 verified screenshots, MkDocs strict (48823613658)", "independent_review": "Automated" },
+    { "id": "G-08", "requirement": "Licence and attribution (Apache-2.0)", "status": "PASSED", "scope": "LICENSE, NOTICE, CITATION.cff", "independent_review": "Approved" },
+    { "id": "G-09", "requirement": "Complete laboratory investigations (Cases 01-05)", "status": "PARTIAL", "scope": "Cases 01, 02, 04, 05 executed; Case 03 Volatility 3 BLOCKED", "independent_review": "PENDING INDEPENDENT REVIEW" },
+    { "id": "G-10", "requirement": "AI & external forensic ground-truth validation", "status": "PARTIAL", "scope": "Strict scenario gates + 100-scenario dataset v1.0.0 ready; live 100-scenario Ollama & NIST CFReDS pending Linux lab", "independent_review": "PENDING INDEPENDENT REVIEW" },
+    { "id": "G-11", "requirement": "Independent human acceptance (Security/DFIR/DPO/UAT)", "status": "PENDING INDEPENDENT REVIEW", "scope": "docs/audits/INDEPENDENT_REVIEW_PACK.md prepared", "independent_review": "PENDING INDEPENDENT REVIEW" },
+    { "id": "G-12", "requirement": "Session isolation & async race remediation", "status": "PASSED", "scope": "AbortController, sessionGenRef, 401 auto-sign-out, bfcache pageshow guard", "independent_review": "PENDING INDEPENDENT REVIEW" },
+    { "id": "G-13", "requirement": "Cross-browser compatibility (Chromium/Firefox/WebKit)", "status": "PARTIAL", "scope": "Chromium (CI) & Edge CDP (local) verified; Firefox & WebKit pending multi-browser CI", "independent_review": "Automated" },
+    { "id": "G-14", "requirement": "Accessibility validation (WCAG 2.2 AA target)", "status": "PARTIAL", "scope": "Non-colour-only StatusBadge, keyboard nav, WCAG AAA claim removed; axe-core + screen-reader audit pending", "independent_review": "PENDING INDEPENDENT REVIEW" },
+    { "id": "G-15", "requirement": "Full-stack Linux production deployment drill", "status": "BLOCKED", "scope": "Docker/Linux staging host unavailable on local Windows machine", "independent_review": "PENDING INDEPENDENT REVIEW" },
+    { "id": "G-16", "requirement": "Full-platform disaster recovery (RPO/RTO)", "status": "PARTIAL", "scope": "PostgreSQL pg_dump/psql DR verified in CI; full-platform S3+KMS+OIDC DR pending staging", "independent_review": "PENDING INDEPENDENT REVIEW" },
+    { "id": "G-17", "requirement": "Supply-chain security & SBOM", "status": "PASSED", "scope": "CycloneDX SBOM, 0 npm audit vulns, 0 shell=True, defensive HTTP headers", "independent_review": "PENDING INDEPENDENT REVIEW" },
+    { "id": "G-18", "requirement": "Release integrity & reproducibility", "status": "PASSED", "scope": "Deterministic dataset/screenshot SHA-256 manifests & offline verifiers", "independent_review": "PENDING INDEPENDENT REVIEW" }
+  ]
+}

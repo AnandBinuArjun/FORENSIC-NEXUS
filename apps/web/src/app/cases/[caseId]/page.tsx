@@ -58,6 +58,8 @@ export default function CaseWorkspacePage({ params }: { params: Promise<{ caseId
 
   const workspaceAbortRef = useRef<AbortController | null>(null);
   const workspaceReqIdRef = useRef<number>(0);
+  const inspectAbortRef = useRef<AbortController | null>(null);
+  const inspectReqIdRef = useRef<number>(0);
   const sessionGenRef = useRef<number>(sessionGeneration);
   sessionGenRef.current = sessionGeneration;
 
@@ -97,6 +99,9 @@ export default function CaseWorkspacePage({ params }: { params: Promise<{ caseId
     workspaceAbortRef.current?.abort();
     workspaceAbortRef.current = null;
     workspaceReqIdRef.current += 1;
+    inspectAbortRef.current?.abort();
+    inspectAbortRef.current = null;
+    inspectReqIdRef.current += 1;
     setCaseData(null);
     setEvidenceList([]);
     setSelectedEvidence(null);
@@ -129,12 +134,20 @@ export default function CaseWorkspacePage({ params }: { params: Promise<{ caseId
     return () => {
       workspaceAbortRef.current?.abort();
       workspaceAbortRef.current = null;
+      inspectAbortRef.current?.abort();
+      inspectAbortRef.current = null;
     };
   }, [caseId, sessionGeneration]);
 
   const inspectEvidence = useCallback(
     async (ev: EvidenceItem, offset = 0, length = 512) => {
       if (!token) return;
+      inspectAbortRef.current?.abort();
+      const controller = new AbortController();
+      inspectAbortRef.current = controller;
+      const reqId = ++inspectReqIdRef.current;
+      const expectedGen = sessionGenRef.current;
+
       setSelectedEvidence(ev);
       setPreviewOffset(offset);
       setPreviewLength(length);
@@ -144,25 +157,40 @@ export default function CaseWorkspacePage({ params }: { params: Promise<{ caseId
         const chain = await apiFetch<CustodyChainResponse>(
           `/api/v1/cases/${caseId}/evidence/${ev.id}/custody`,
           token,
+          { signal: controller.signal },
         );
+        if (sessionGenRef.current !== expectedGen || inspectReqIdRef.current !== reqId || controller.signal.aborted) {
+          return;
+        }
         setCustody(chain);
         if (ev.status === "verified") {
           try {
             const p = await apiFetch<EvidencePreviewResponse>(
               `/api/v1/cases/${caseId}/evidence/${ev.id}/preview?offset=${offset}&length=${length}`,
               token,
+              { signal: controller.signal },
             );
+            if (sessionGenRef.current !== expectedGen || inspectReqIdRef.current !== reqId || controller.signal.aborted) {
+              return;
+            }
             setPreview(p);
-          } catch {
+          } catch (previewErr) {
+            if (previewErr instanceof DOMException && previewErr.name === "AbortError") return;
             // Auditors are denied /preview by design — leave preview null gracefully
             setPreview(null);
           }
         }
       } catch (err) {
+        if (err instanceof DOMException && err.name === "AbortError") return;
+        if (sessionGenRef.current !== expectedGen || inspectReqIdRef.current !== reqId) return;
+        if (err instanceof ApiClientError && err.status === 401) {
+          signOut("Your OIDC bearer token expired or was rejected (HTTP 401). Please sign in again.");
+          return;
+        }
         setError(err instanceof Error ? err.message : "Failed to inspect evidence");
       }
     },
-    [caseId, token],
+    [caseId, token, signOut],
   );
 
   const refreshAdmin = useCallback(async () => {
