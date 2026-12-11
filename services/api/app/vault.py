@@ -137,27 +137,40 @@ class LocalDevVault:
     def _to_os_path(self, p: Path) -> Path:
         if os.name == "nt":
             s = str(p)
-            if not s.startswith("\\\\?\\"):
+            if len(s) >= 240 and not s.startswith("\\\\?\\"):
                 return Path("\\\\?\\" + s)
         return p
 
     def _resolve_under(self, base: Path, rel_key: str) -> Path:
-        """Resolve rel_key strictly inside base using Path.is_relative_to and reject symlinks."""
+        """Resolve rel_key strictly inside base using canonical prefix checks, Path.is_relative_to, and symlink rejection."""
         if not rel_key or "\x00" in rel_key or rel_key.startswith(("/", "\\")):
             raise ValueError(f"Unsafe relative key: {rel_key!r}")
         parts = [p for p in rel_key.replace("\\", "/").split("/") if p]
-        if not parts or any(p in (".", "..") or ":" in p for p in parts):
-            raise ValueError(f"Path traversal segment rejected: {rel_key!r}")
+        if not parts:
+            raise ValueError(f"Empty relative key: {rel_key!r}")
+        safe_parts = [_safe_segment(p) for p in parts]
 
-        base_resolved = base.resolve()
-        cursor = base_resolved
-        for part in parts:
-            cursor = cursor / part
-            if cursor.is_symlink():
-                raise ValueError(f"Symlink component rejected: {part!r}")
+        base_str = os.path.realpath(str(base))
+        base_prefix = base_str + os.sep
 
-        target = cursor.resolve()
-        if not target.is_relative_to(base_resolved) or target == base_resolved:
+        # Canonical containment check before any filesystem inspection (CodeQL py/path-injection barrier)
+        candidate = os.path.normpath(os.path.join(base_str, *safe_parts))
+        if not candidate.startswith(base_prefix):
+            raise ValueError(f"Path escapes containment root: {rel_key!r}")
+
+        # Reject symlinks at every intermediate and leaf segment
+        for idx in range(1, len(safe_parts) + 1):
+            step = os.path.normpath(os.path.join(base_str, *safe_parts[:idx]))
+            if not step.startswith(base_prefix):
+                raise ValueError(f"Path escapes containment root: {rel_key!r}")
+            if os.path.islink(step):
+                raise ValueError(f"Symlink component rejected: {safe_parts[idx - 1]!r}")
+
+        resolved = os.path.realpath(candidate)
+        if not resolved.startswith(base_prefix):
+            raise ValueError(f"Path escapes containment root: {rel_key!r}")
+        target = Path(resolved)
+        if not target.is_relative_to(Path(base_str)) or target == Path(base_str):
             raise ValueError(f"Path escapes containment root: {rel_key!r}")
         return self._to_os_path(target)
 
