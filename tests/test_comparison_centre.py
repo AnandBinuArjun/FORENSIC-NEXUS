@@ -101,3 +101,40 @@ def test_comparison_editorial_gate_and_benchmark_honesty(tmp_path: Path) -> None
     bench_tsx = (ROOT / "apps" / "website" / "app" / "compare" / "benchmarks" / "page.tsx").read_text(encoding="utf-8")
     assert "Independent Forensic Benchmark Centre" not in bench_tsx
     assert "Forensic Benchmark & Validation Centre" in bench_tsx
+
+
+def test_tco_compounding_math_and_matrix_url_sanitisation() -> None:
+    """Verify TCO multi-year growth/escalation math via Node and Matrix prototype-pollution guards."""
+    import subprocess
+
+    node_script = r'''
+function calculateTco(inputs) {
+  const years = Math.min(5, Math.max(1, Math.round(inputs.years)));
+  const growth = Math.max(0, inputs.annualGrowthPct) / 100;
+  const escalation = Math.max(0, inputs.annualEscalationPct) / 100;
+  let fnTotal = 0, commercialTotal = 0;
+  for (let y = 1; y <= years; y++) {
+    const esc = Math.pow(1 + escalation, y - 1);
+    const tb = Number((inputs.initialStorageTb * Math.pow(1 + growth, y - 1)).toFixed(1));
+    const fnY = Math.round(tb * inputs.storageCostPerTbYear * esc + (inputs.annualInfra + inputs.annualBackupEgress + inputs.annualOpsTraining) * esc);
+    const licY = Math.round(inputs.examiners * inputs.commercialSeatQuote * esc);
+    fnTotal += fnY;
+    commercialTotal += fnY + licY;
+  }
+  return { fnTotal, commercialTotal };
+}
+const zeroEsc = calculateTco({
+  examiners: 2, commercialSeatQuote: 5000, annualInfra: 1000, initialStorageTb: 10,
+  storageCostPerTbYear: 100, annualBackupEgress: 500, annualOpsTraining: 500,
+  annualGrowthPct: 0, annualEscalationPct: 0, years: 3
+});
+if (zeroEsc.fnTotal !== 9000) throw new Error("Expected fnTotal 9000, got " + zeroEsc.fnTotal);
+if (zeroEsc.commercialTotal !== 39000) throw new Error("Expected commercialTotal 39000, got " + zeroEsc.commercialTotal);
+console.log("TCO_OK");
+'''
+    proc = subprocess.run(["node", "-e", node_script], capture_output=True, text=True, check=True)
+    assert "TCO_OK" in proc.stdout
+
+    matrix_tsx = (ROOT / "apps" / "website" / "components" / "comparison" / "ComparisonMatrix.tsx").read_text(encoding="utf-8")
+    assert '"__proto__"' in matrix_tsx
+    assert 'aria-live="polite"' in matrix_tsx

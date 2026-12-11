@@ -36,11 +36,12 @@ export function ComparisonMatrix() {
     const params = new URLSearchParams(window.location.search);
     const raw = params.get("products");
     if (!raw) return;
+    const forbidden = new Set(["__proto__", "constructor", "prototype"]);
     const validIds = new Set(allProducts.map((p) => p.id));
     const parsed = raw
       .split(",")
-      .map((s) => s.trim())
-      .filter((id) => validIds.has(id));
+      .map((s) => s.trim().toLowerCase())
+      .filter((id) => /^[a-z0-9-]+$/.test(id) && !forbidden.has(id) && validIds.has(id));
     if (parsed.length >= 2 && parsed.length <= 5) {
       setSelectedIds(Array.from(new Set(parsed)));
     }
@@ -285,6 +286,17 @@ export function ComparisonMatrix() {
         </div>
       </div>
 
+      {/* Announced Filter Summary (WCAG 2.2 AA Live Region) */}
+      <p
+        role="status"
+        aria-live="polite"
+        className="mono"
+        style={{ fontSize: "0.8rem", color: "var(--text-muted)", margin: "0 0 0.75rem 0" }}
+      >
+        Showing {filteredCapabilities.length} of {CAPABILITIES.length} capabilities across{" "}
+        {selectedProducts.length} selected platforms.
+      </p>
+
       {/* Interactive Matrix Table */}
       <div className="table-wrap" style={{ marginBottom: "1.5rem" }}>
         <table className="editorial-table">
@@ -399,7 +411,12 @@ export function ComparisonMatrix() {
           <p style={{ margin: "0 0 0.65rem 0", color: "var(--text-secondary)" }}>
             <strong>Status:</strong> {STATUS_META[activeCell.record.status].label} ·{" "}
             <strong>Validation:</strong> <span className="mono">{activeCell.record.validation}</span> ·{" "}
-            <strong>Checked:</strong> <span className="mono">{activeCell.record.verified_at}</span>
+            <strong>Confidence:</strong> <span className="mono">{activeCell.record.confidence_level}</span> ·{" "}
+            <strong>Checked:</strong> <span className="mono">{activeCell.record.verified_at}</span> ·{" "}
+            <strong>Next Review:</strong> <span className="mono">{activeCell.record.next_review_due}</span>
+          </p>
+          <p style={{ margin: "0 0 0.5rem 0", fontSize: "0.86rem", color: "var(--text-muted)" }}>
+            Edition: {activeCell.record.product_edition} ({activeCell.record.source_version})
           </p>
           <p style={{ margin: "0 0 0.75rem 0" }}>{activeCell.record.explanation}</p>
           <ul style={{ margin: 0, paddingLeft: "1.15rem" }}>
