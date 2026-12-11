@@ -1,10 +1,30 @@
 {
   "schema_version": "1.0.0",
   "repository": "AnandBinuArjun/FORENSIC-NEXUS",
-  "synced_at_utc": "2026-12-11T21:10:18Z",
-  "published_release_count": 0,
-  "latest_release": null,
-  "distribution_status": "NO_PUBLISHED_RELEASES",
-  "status_note": "No published GitHub Releases exist yet. Temporary CI build artefacts are excluded from public downloads.",
-  "releases": []
+  "synced_at_utc": "2026-12-11T21:45:43Z",
+  "published_release_count": 1,
+  "latest_release": "v0.1.0-alpha",
+  "distribution_status": "PUBLISHED",
+  "status_note": "1 published GitHub Release(s) verified from allowlisted GitHub release hosts.",
+  "releases": [
+    {
+      "tag_name": "v0.1.0-alpha",
+      "name": "New Release",
+      "classification": "alpha",
+      "prerelease": true,
+      "published_at": "2026-12-11T21:44:58Z",
+      "html_url": "https://github.com/AnandBinuArjun/FORENSIC-NEXUS/releases/tag/v0.1.0-alpha",
+      "has_checksums": false,
+      "has_sigstore_signature": true,
+      "os_code_signed": false,
+      "assets": [
+        {
+          "name": "AnandBinuArjun-FORENSIC-NEXUS-attestation-80044805.sigstore.json",
+          "size_bytes": 12248,
+          "content_type": "application/json",
+          "download_url": "https://github.com/AnandBinuArjun/FORENSIC-NEXUS/releases/download/v0.1.0-alpha/AnandBinuArjun-FORENSIC-NEXUS-attestation-80044805.sigstore.json"
+        }
+      ]
+    }
+  ]
 }
