@@ -2,15 +2,24 @@
   "name": "forensicnexus-desktop",
   "version": "0.1.0-alpha.1",
   "private": true,
+  "type": "module",
   "description": "ForensicNexus Desktop — NEXUS Evidence Intelligence Studio (Tauri 2)",
   "license": "Apache-2.0",
   "author": "Anand Binu Arjun <anandbinuarjun@zohomail.eu>",
   "scripts": {
-    "tauri": "tauri",
-    "dev": "tauri dev",
-    "build": "tauri build"
+    "dev": "vite",
+    "typecheck": "tsc --noEmit",
+    "build": "tsc --noEmit && vite build",
+    "tauri": "tauri"
+  },
+  "dependencies": {
+    "@tauri-apps/api": "2.2.0",
+    "@tauri-apps/plugin-dialog": "2.2.0",
+    "@tauri-apps/plugin-opener": "2.2.0"
   },
   "devDependencies": {
-    "@tauri-apps/cli": "^2.2.0"
+    "@tauri-apps/cli": "2.2.7",
+    "typescript": "5.7.3",
+    "vite": "6.1.1"
   }
 }

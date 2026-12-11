@@ -98,9 +98,27 @@ def test_tauri_config_and_capabilities_enforce_least_privilege() -> None:
     assert not any("shell" in p for p in perms), f"Arbitrary shell permission forbidden: {perms}"
     assert not any("fs:allow" in p for p in perms), f"Unrestricted FS permission forbidden: {perms}"
 
-    js_text = (ROOT / "apps" / "desktop" / "src" / "app.js").read_text(encoding="utf-8")
+    js_text = (ROOT / "apps" / "desktop" / "src" / "main.ts").read_text(encoding="utf-8")
+    assert '@tauri-apps/api/core' in js_text
+    assert "window.__TAURI__" not in js_text
     assert "innerHTML" not in js_text
     assert "localStorage" not in js_text
+
+
+def test_recursive_backend_manifest_hashes_all_files(tmp_path: Path) -> None:
+    """Verify build_recursive_manifest records every file's size and SHA-256."""
+    from build_backend import build_recursive_manifest
+
+    bundle = tmp_path / "forensicnexus-backend"
+    (bundle / "_internal").mkdir(parents=True)
+    (bundle / "forensicnexus-backend.exe").write_bytes(b"MZ-binary-payload")
+    (bundle / "_internal" / "lib.pyd").write_bytes(b"native-extension-bytes")
+
+    manifest = build_recursive_manifest(bundle, binary_name="forensicnexus-backend.exe")
+    assert manifest["schema_version"] == "2.0.0"
+    assert manifest["file_count"] == 2
+    paths = {f["path"] for f in manifest["files"]}
+    assert paths == {"forensicnexus-backend.exe", "_internal/lib.pyd"}
 
 
 def test_desktop_installer_verifier_detects_tampering_and_bad_extensions(tmp_path: Path) -> None:

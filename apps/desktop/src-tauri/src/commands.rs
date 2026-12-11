@@ -1,10 +1,11 @@
 //! Allowlisted Tauri IPC commands for ForensicNexus Desktop.
 
 use crate::diagnostics::{collect_sanitised_diagnostics, detect_forensic_engines, EngineInventoryItem, SanitisedDiagnostics};
-use crate::runtime::{RuntimeManager, RuntimeSnapshot, RuntimeState};
-use crate::security::{store_os_credential, stream_sha256_file, validate_enterprise_url, validate_evidence_file_path};
+use crate::runtime::{RuntimeManager, RuntimeSnapshot};
+use crate::security::{store_os_credential, stream_sha256_file, validate_evidence_file_path};
 use serde::Serialize;
-use tauri::State;
+use std::process::Command;
+use tauri::{AppHandle, Manager, State};
 
 #[derive(Debug, Serialize)]
 pub struct FileHashResult {
@@ -13,21 +14,52 @@ pub struct FileHashResult {
     pub size_bytes: u64,
 }
 
+#[derive(Debug, Serialize)]
+pub struct LabPrerequisites {
+    pub docker_installed: bool,
+    pub compose_available: bool,
+    pub note: &'static str,
+}
+
 #[tauri::command]
 pub fn get_runtime_status(runtime: State<'_, RuntimeManager>) -> RuntimeSnapshot {
     runtime.snapshot()
 }
 
 #[tauri::command]
-pub fn configure_enterprise_mode(url: String, runtime: State<'_, RuntimeManager>) -> Result<RuntimeSnapshot, String> {
-    let clean = validate_enterprise_url(&url)?;
-    runtime.set_mode(
-        "remote_enterprise",
-        Some(clean),
-        RuntimeState::Ready,
-        "Configured for Mode A (Remote Enterprise Client over HTTPS).",
-    );
-    Ok(runtime.snapshot())
+pub async fn configure_enterprise_mode(url: String, runtime: State<'_, RuntimeManager>) -> Result<RuntimeSnapshot, String> {
+    runtime.probe_enterprise_server(&url)
+}
+
+#[tauri::command]
+pub async fn start_local_workstation(app: AppHandle, runtime: State<'_, RuntimeManager>) -> Result<RuntimeSnapshot, String> {
+    let res_dir = app
+        .path()
+        .resource_dir()
+        .map_err(|e| format!("Cannot resolve Tauri resource directory: {e}"))?;
+    let manifest_path = res_dir.join("backend-manifest.json");
+    let dist_dir = res_dir.join("backend");
+    runtime.start_managed_backend(&manifest_path, &dist_dir)
+}
+
+#[tauri::command]
+pub fn stop_local_workstation(runtime: State<'_, RuntimeManager>) -> RuntimeSnapshot {
+    runtime.stop_managed_backend()
+}
+
+#[tauri::command]
+pub fn check_lab_prerequisites() -> LabPrerequisites {
+    let docker_ok = Command::new("docker").arg("--version").output().map(|o| o.status.success()).unwrap_or(false);
+    let compose_ok = Command::new("docker")
+        .args(["compose", "version"])
+        .output()
+        .map(|o| o.status.success())
+        .unwrap_or(false);
+    LabPrerequisites {
+        docker_installed: docker_ok,
+        compose_available: compose_ok,
+        note: "Mode C requires user-approved Docker Engine & Compose; ForensicNexus never silently installs system components.",
+    }
 }
 
 #[tauri::command]
@@ -41,14 +73,18 @@ pub fn get_sanitised_diagnostics() -> SanitisedDiagnostics {
 }
 
 #[tauri::command]
-pub fn compute_evidence_sha256(path: String) -> Result<FileHashResult, String> {
-    let valid = validate_evidence_file_path(&path)?;
-    let (sha256, size_bytes) = stream_sha256_file(&valid)?;
-    Ok(FileHashResult {
-        canonical_path: valid.to_string_lossy().to_string(),
-        sha256,
-        size_bytes,
+pub async fn compute_evidence_sha256(path: String) -> Result<FileHashResult, String> {
+    tauri::async_runtime::spawn_blocking(move || {
+        let valid = validate_evidence_file_path(&path)?;
+        let (sha256, size_bytes) = stream_sha256_file(&valid)?;
+        Ok(FileHashResult {
+            canonical_path: valid.to_string_lossy().to_string(),
+            sha256,
+            size_bytes,
+        })
     })
+    .await
+    .map_err(|e| format!("Background hashing task error: {e}"))?
 }
 
 #[tauri::command]

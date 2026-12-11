@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>ForensicNexus Desktop — NEXUS Evidence Intelligence Studio</title>
-  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="/src/styles.css" />
 </head>
 <body>
   <div class="desktop-shell">
@@ -30,28 +30,42 @@
 
       <section class="mode-grid" aria-label="Operating Modes">
         <article class="card">
-          <div class="card-kicker">MODE A · RECOMMENDED FIRST</div>
-          <h2>Remote Enterprise Client</h2>
-          <p>Connect over validated HTTPS to a ForensicNexus enterprise server with PostgreSQL 16 FORCE RLS, S3 Object Lock COMPLIANCE, and OIDC authentication.</p>
+          <div class="card-kicker">MODE A · ENTERPRISE CLIENT</div>
+          <h2>Remote Enterprise Server</h2>
+          <p>Probes HTTPS TLS connectivity, <code>/healthz</code>, and <code>/readyz</code> against an enterprise ForensicNexus deployment (PostgreSQL 16 FORCE RLS + S3 Object Lock COMPLIANCE).</p>
           <label class="field-label" for="enterprise-url">Enterprise HTTPS Endpoint</label>
           <input id="enterprise-url" class="input" type="url" placeholder="https://forensics.example.org" autocomplete="off" />
-          <button id="btn-connect-enterprise" class="btn btn-primary" type="button">Validate &amp; Connect (HTTPS)</button>
+          <button id="btn-connect-enterprise" class="btn btn-primary" type="button">Probe &amp; Connect (HTTPS)</button>
           <p id="enterprise-feedback" class="feedback" role="status"></p>
         </article>
 
         <article class="card">
           <div class="card-kicker">MODE B · SINGLE-USER OFFLINE</div>
           <h2>Local Investigator Workstation</h2>
-          <p>Runs the packaged local FastAPI sidecar bound strictly to <code>127.0.0.1</code> with per-launch 256-bit IPC token authentication.</p>
-          <p class="notice-warn"><strong>Profile Disclosure:</strong> Uses local SQLite and <code>LocalDevVault</code> (0444). Not equivalent to PostgreSQL RLS or compliance-mode WORM storage. Linux-only DFIR binaries are disabled natively on Windows.</p>
+          <p>Verifies bundled PyInstaller sidecar SHA-256 manifest and launches the managed FastAPI backend strictly on <code>127.0.0.1</code> with a per-launch 256-bit IPC token.</p>
+          <p class="notice-warn"><strong>Profile Disclosure:</strong> Uses local SQLite and <code>LocalDevVault</code> (0444). Not equivalent to PostgreSQL RLS or compliance-mode WORM storage.</p>
+          <div class="btn-row">
+            <button id="btn-start-local" class="btn btn-primary" type="button">Launch Local Backend</button>
+            <button id="btn-stop-local" class="btn btn-secondary" type="button">Stop Backend</button>
+          </div>
+          <p id="local-feedback" class="feedback" role="status"></p>
         </article>
 
         <article class="card">
-          <div class="card-kicker">MODE C · ADVANCED LOCAL LAB</div>
-          <h2>Managed Forensic Lab</h2>
-          <p>Orchestrates <code>infra/docker-compose.prod.yml</code> (PostgreSQL 16, S3 Object Lock, isolated <code>--network=none</code> DFIR sandbox, optional local Ollama).</p>
-          <p class="notice-info">Requires user-approved Docker Engine / WSL2. Docker socket is never exposed to WebView JavaScript or forensic parsers.</p>
+          <div class="card-kicker">MODE C · MANAGED LAB</div>
+          <h2>Managed Forensic Lab (Docker)</h2>
+          <p>Checks Docker Engine &amp; Docker Compose prerequisites for isolated <code>--network=none</code> DFIR containers without silently installing system components.</p>
+          <button id="btn-check-lab" class="btn btn-secondary" type="button">Check Lab Prerequisites</button>
+          <p id="lab-feedback" class="feedback" role="status"></p>
         </article>
+      </section>
+
+      <section class="panel">
+        <div class="panel-header">
+          <h2>Native Evidence SHA-256 Verification (Authorised Dialog Only)</h2>
+          <button id="btn-hash-evidence" class="btn btn-secondary" type="button">Select Evidence File…</button>
+        </div>
+        <pre id="hash-output" class="code-box">Select a local evidence file via the native OS dialog to compute its streaming 64 KiB SHA-256 digest without modifying original bytes.</pre>
       </section>
 
       <section class="panel">
@@ -68,6 +82,6 @@
       <span>Alpha Pre-Release — Not Production-Ready</span>
     </footer>
   </div>
-  <script src="app.js" defer></script>
+  <script type="module" src="/src/main.ts"></script>
 </body>
 </html>

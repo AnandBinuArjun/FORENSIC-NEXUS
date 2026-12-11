@@ -17,6 +17,9 @@ fn main() {
         .invoke_handler(tauri::generate_handler![
             commands::get_runtime_status,
             commands::configure_enterprise_mode,
+            commands::start_local_workstation,
+            commands::stop_local_workstation,
+            commands::check_lab_prerequisites,
             commands::detect_engines,
             commands::get_sanitised_diagnostics,
             commands::compute_evidence_sha256,

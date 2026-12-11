@@ -4,7 +4,8 @@
   "version": "0.1.0-alpha.1",
   "identifier": "online.abarjun.forensicnexus",
   "build": {
-    "frontendDist": "../src"
+    "beforeBuildCommand": "npm run build",
+    "frontendDist": "../dist"
   },
   "app": {
     "withGlobalTauri": false,

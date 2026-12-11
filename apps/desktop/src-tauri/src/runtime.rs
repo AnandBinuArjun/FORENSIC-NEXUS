@@ -1,13 +1,24 @@
-//! Managed backend runtime lifecycle controller for ForensicNexus Desktop.
+//! Managed backend runtime lifecycle controller & enterprise HTTPS probe state machine.
 
+use crate::security::{stream_sha256_file, validate_enterprise_url};
+use rand::RngCore;
+use reqwest::blocking::Client;
 use serde::{Deserialize, Serialize};
-use std::process::Child;
+use std::net::TcpListener;
+use std::path::Path;
+use std::process::{Child, Command, Stdio};
 use std::sync::Mutex;
+use std::thread;
+use std::time::{Duration, Instant};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "SCREAMING_SNAKE_CASE")]
 pub enum RuntimeState {
     NotConfigured,
+    Configured,
+    Connecting,
+    AuthenticationRequired,
+    Authenticated,
     Starting,
     Ready,
     Degraded,
@@ -24,6 +35,19 @@ pub struct RuntimeSnapshot {
     pub detail: String,
 }
 
+#[derive(Debug, Deserialize)]
+struct ManifestFileEntry {
+    path: String,
+    size_bytes: u64,
+    sha256: String,
+}
+
+#[derive(Debug, Deserialize)]
+struct BackendManifest {
+    binary_name: String,
+    files: Vec<ManifestFileEntry>,
+}
+
 pub struct RuntimeManager {
     snapshot: Mutex<RuntimeSnapshot>,
     child: Mutex<Option<Child>>,
@@ -36,7 +60,7 @@ impl RuntimeManager {
                 state: RuntimeState::NotConfigured,
                 mode: "unconfigured".into(),
                 endpoint: None,
-                detail: "Complete the First-Launch Setup Wizard to select Mode A, B, or C.".into(),
+                detail: "Select Mode A, B, or C to initialise ForensicNexus Desktop.".into(),
             }),
             child: Mutex::new(None),
         }
@@ -54,29 +78,153 @@ impl RuntimeManager {
             })
     }
 
-    pub fn set_mode(&self, mode: &str, endpoint: Option<String>, state: RuntimeState, detail: &str) {
+    fn update(&self, mode: &str, endpoint: Option<String>, state: RuntimeState, detail: String) -> RuntimeSnapshot {
         if let Ok(mut s) = self.snapshot.lock() {
             s.mode = mode.to_string();
             s.endpoint = endpoint;
             s.state = state;
-            s.detail = detail.to_string();
+            s.detail = detail;
+            return s.clone();
+        }
+        self.snapshot()
+    }
+
+    /// Real Mode A HTTPS/TLS enterprise server probe (/healthz & /readyz). Never reports READY from syntax alone.
+    pub fn probe_enterprise_server(&self, raw_url: &str) -> Result<RuntimeSnapshot, String> {
+        let clean = validate_enterprise_url(raw_url)?;
+        self.update("remote_enterprise", Some(clean.clone()), RuntimeState::Connecting, "Validating HTTPS TLS and server health...".into());
+
+        let client = Client::builder()
+            .timeout(Duration::from_secs(8))
+            .https_only(true)
+            .build()
+            .map_err(|e| format!("Failed to initialise TLS HTTP client: {e}"))?;
+
+        let health_url = format!("{clean}/healthz");
+        let h_resp = client.get(&health_url).send().map_err(|e| {
+            let msg = format!("Enterprise server unreachable or TLS validation failed: {e}");
+            self.update("remote_enterprise", Some(clean.clone()), RuntimeState::Failed, msg.clone());
+            msg
+        })?;
+        if !h_resp.status().is_success() {
+            let msg = format!("Enterprise /healthz returned HTTP {}", h_resp.status());
+            self.update("remote_enterprise", Some(clean.clone()), RuntimeState::Failed, msg.clone());
+            return Err(msg);
+        }
+
+        let ready_url = format!("{clean}/readyz");
+        let r_ok = client
+            .get(&ready_url)
+            .send()
+            .map(|r| r.status().is_success())
+            .unwrap_or(false);
+
+        if r_ok {
+            Ok(self.update(
+                "remote_enterprise",
+                Some(clean),
+                RuntimeState::AuthenticationRequired,
+                "HTTPS TLS, /healthz, and /readyz verified. Proceed with OIDC sign-in.".into(),
+            ))
+        } else {
+            Ok(self.update(
+                "remote_enterprise",
+                Some(clean),
+                RuntimeState::Degraded,
+                "Server /healthz responded over TLS, but /readyz reported degraded readiness.".into(),
+            ))
         }
     }
 
-    /// Gracefully stop any managed local sidecar process without affecting unrelated user processes.
-    pub fn stop_managed_backend(&self) {
-        if let Ok(mut s) = self.snapshot.lock() {
-            s.state = RuntimeState::Stopping;
+    /// Verify every bundled file in backend-manifest.json before spawning the local Python sidecar.
+    pub fn verify_backend_resources(manifest_path: &Path, dist_dir: &Path) -> Result<String, String> {
+        let raw = std::fs::read_to_string(manifest_path)
+            .map_err(|e| format!("Missing or unreadable backend-manifest.json: {e}"))?;
+        let manifest: BackendManifest =
+            serde_json::from_str(&raw).map_err(|e| format!("Malformed backend-manifest.json: {e}"))?;
+        if manifest.files.is_empty() {
+            return Err("Backend manifest contains zero verified resource entries".into());
         }
+        for entry in &manifest.files {
+            if entry.path.contains("..") || Path::new(&entry.path).is_absolute() {
+                return Err(format!("Unsafe relative path in backend manifest: {}", entry.path));
+            }
+            let target = dist_dir.join(&entry.path);
+            let (actual_sha, actual_size) = stream_sha256_file(&target)?;
+            if actual_size != entry.size_bytes || actual_sha != entry.sha256.to_lowercase() {
+                return Err(format!("Integrity mismatch on bundled runtime file: {}", entry.path));
+            }
+        }
+        Ok(manifest.binary_name)
+    }
+
+    /// Start the verified local FastAPI workstation sidecar bound strictly to 127.0.0.1 with a CSPRNG IPC token.
+    pub fn start_managed_backend(&self, manifest_path: &Path, dist_dir: &Path) -> Result<RuntimeSnapshot, String> {
+        self.stop_managed_backend();
+        self.update("local_workstation", None, RuntimeState::Starting, "Verifying bundled runtime manifest...".into());
+
+        let binary_name = Self::verify_backend_resources(manifest_path, dist_dir).map_err(|e| {
+            self.update("local_workstation", None, RuntimeState::Failed, e.clone());
+            e
+        })?;
+        let exe_path = dist_dir.join(&binary_name);
+
+        let listener = TcpListener::bind("127.0.0.1:0").map_err(|e| format!("Cannot bind loopback port: {e}"))?;
+        let port = listener.local_addr().map_err(|e| format!("Cannot read port: {e}"))?.port();
+        drop(listener);
+
+        let mut token_bytes = [0u8; 32];
+        rand::thread_rng().fill_bytes(&mut token_bytes);
+        let ipc_token = hex::encode(token_bytes);
+
+        let child = Command::new(&exe_path)
+            .args(["--host", "127.0.0.1", "--port", &port.to_string()])
+            .env("FORENSICNEXUS_DESKTOP_IPC_TOKEN", &ipc_token)
+            .stdout(Stdio::null())
+            .stderr(Stdio::null())
+            .spawn()
+            .map_err(|e| {
+                let msg = format!("Failed to launch verified sidecar: {e}");
+                self.update("local_workstation", None, RuntimeState::Failed, msg.clone());
+                msg
+            })?;
+
+        if let Ok(mut guard) = self.child.lock() {
+            *guard = Some(child);
+        }
+
+        let endpoint = format!("http://127.0.0.1:{port}");
+        let health_url = format!("{endpoint}/healthz");
+        let client = Client::builder().timeout(Duration::from_secs(2)).build().ok();
+        let deadline = Instant::now() + Duration::from_secs(15);
+        while Instant::now() < deadline {
+            if let Some(ref c) = client {
+                if c.get(&health_url).send().map(|r| r.status().is_success()).unwrap_or(false) {
+                    return Ok(self.update(
+                        "local_workstation",
+                        Some(endpoint),
+                        RuntimeState::Ready,
+                        "Verified local workstation backend running on 127.0.0.1 (SQLite + LocalDevVault profile).".into(),
+                    ));
+                }
+            }
+            thread::sleep(Duration::from_millis(250));
+        }
+
+        self.stop_managed_backend();
+        let msg = "Local workstation backend failed readiness probe within 15s timeout".to_string();
+        self.update("local_workstation", None, RuntimeState::Failed, msg.clone());
+        Err(msg)
+    }
+
+    /// Gracefully stop any managed local sidecar process without affecting unrelated user processes.
+    pub fn stop_managed_backend(&self) -> RuntimeSnapshot {
         if let Ok(mut guard) = self.child.lock() {
             if let Some(mut proc) = guard.take() {
                 let _ = proc.kill();
                 let _ = proc.wait();
             }
         }
-        if let Ok(mut s) = self.snapshot.lock() {
-            s.state = RuntimeState::Stopped;
-            s.detail = "Managed local backend stopped cleanly.".into();
-        }
+        self.update("unconfigured", None, RuntimeState::Stopped, "Managed local backend stopped cleanly.".into())
     }
 }
