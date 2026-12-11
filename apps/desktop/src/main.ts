@@ -1,6 +1,5 @@
 // Strict CSP-safe Desktop Control UI controller (uses official @tauri-apps/api, textContent only, OS keyring).
 import { invoke } from "@tauri-apps/api/core";
-import { open } from "@tauri-apps/plugin-dialog";
 
 interface RuntimeSnapshot {
   state: string;
@@ -103,13 +102,9 @@ btnCheckLab.addEventListener("click", async () => {
 
 btnHashEvidence.addEventListener("click", async () => {
   try {
-    const selected = await open({ multiple: false, directory: false, title: "Select Evidence File (Read-Only)" });
-    if (!selected || Array.isArray(selected)) {
-      return;
-    }
-    hashBox.textContent = "Streaming SHA-256 calculation in progress...";
-    const res = await invoke<FileHashResult>("compute_evidence_sha256", { path: selected });
-    hashBox.textContent = JSON.stringify(res, null, 2);
+    hashBox.textContent = "Awaiting OS file selection & streaming SHA-256 calculation...";
+    const res = await invoke<FileHashResult | null>("select_and_hash_evidence");
+    hashBox.textContent = res ? JSON.stringify(res, null, 2) : "Selection cancelled.";
   } catch (err) {
     hashBox.textContent = `Evidence hashing rejected: ${String(err)}`;
   }

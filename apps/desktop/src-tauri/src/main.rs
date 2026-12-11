@@ -22,7 +22,7 @@ fn main() {
             commands::check_lab_prerequisites,
             commands::detect_engines,
             commands::get_sanitised_diagnostics,
-            commands::compute_evidence_sha256,
+            commands::select_and_hash_evidence,
             commands::store_credential_secure,
         ])
         .build(tauri::generate_context!())

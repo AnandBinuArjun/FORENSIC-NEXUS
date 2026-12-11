@@ -121,6 +121,25 @@ def test_recursive_backend_manifest_hashes_all_files(tmp_path: Path) -> None:
     assert paths == {"forensicnexus-backend.exe", "_internal/lib.pyd"}
 
 
+def test_desktop_version_binding_resource_mapping_and_dialog_only_ipc() -> None:
+    """Verify consistent 0.1.0-alpha.1 version across Cargo/Tauri/npm, bundled backend resources, and no arbitrary path IPC."""
+    pkg = json.loads((ROOT / "apps" / "desktop" / "package.json").read_text(encoding="utf-8"))
+    tauri_conf = json.loads((ROOT / "apps" / "desktop" / "src-tauri" / "tauri.conf.json").read_text(encoding="utf-8"))
+    cargo_toml = (ROOT / "apps" / "desktop" / "src-tauri" / "Cargo.toml").read_text(encoding="utf-8")
+
+    assert pkg["version"] == tauri_conf["version"] == "0.1.0-alpha.1"
+    assert 'version = "0.1.0-alpha.1"' in cargo_toml
+
+    resources = tauri_conf["bundle"].get("resources", {})
+    assert "resources/backend-manifest.json" in resources
+    assert "resources/backend/**/*" in resources
+
+    commands_rs = (ROOT / "apps" / "desktop" / "src-tauri" / "src" / "commands.rs").read_text(encoding="utf-8")
+    assert "pub async fn select_and_hash_evidence" in commands_rs
+    assert "blocking_pick_file" in commands_rs
+    assert "pub async fn compute_evidence_sha256" not in commands_rs
+
+
 def test_desktop_installer_verifier_detects_tampering_and_bad_extensions(tmp_path: Path) -> None:
     """Verify scripts/desktop/verify_installer.py accepts valid installers and rejects tampered/bad files."""
     installer = tmp_path / "ForensicNexus-Setup-x64.exe"

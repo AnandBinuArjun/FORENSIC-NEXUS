@@ -6,6 +6,7 @@ use crate::security::{store_os_credential, stream_sha256_file, validate_evidence
 use serde::Serialize;
 use std::process::Command;
 use tauri::{AppHandle, Manager, State};
+use tauri_plugin_dialog::DialogExt;
 
 #[derive(Debug, Serialize)]
 pub struct FileHashResult {
@@ -72,16 +73,30 @@ pub fn get_sanitised_diagnostics() -> SanitisedDiagnostics {
     collect_sanitised_diagnostics()
 }
 
+/// Open the native OS file picker inside Rust and stream SHA-256 of the user-authorised file.
+/// Frontend JavaScript NEVER supplies an arbitrary filesystem path over IPC.
 #[tauri::command]
-pub async fn compute_evidence_sha256(path: String) -> Result<FileHashResult, String> {
+pub async fn select_and_hash_evidence(app: AppHandle) -> Result<Option<FileHashResult>, String> {
     tauri::async_runtime::spawn_blocking(move || {
-        let valid = validate_evidence_file_path(&path)?;
+        let picked = app
+            .dialog()
+            .file()
+            .set_title("Select Evidence File (Read-Only SHA-256)")
+            .blocking_pick_file();
+        let Some(file_path) = picked else {
+            return Ok(None);
+        };
+        let path_buf = file_path
+            .into_path()
+            .map_err(|e| format!("Selected item is not a local filesystem path: {e}"))?;
+        let raw_str = path_buf.to_string_lossy().to_string();
+        let valid = validate_evidence_file_path(&raw_str)?;
         let (sha256, size_bytes) = stream_sha256_file(&valid)?;
-        Ok(FileHashResult {
+        Ok(Some(FileHashResult {
             canonical_path: valid.to_string_lossy().to_string(),
             sha256,
             size_bytes,
-        })
+        }))
     })
     .await
     .map_err(|e| format!("Background hashing task error: {e}"))?

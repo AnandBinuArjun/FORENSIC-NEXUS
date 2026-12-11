@@ -93,6 +93,7 @@ nav:
       - Upgrade & Rollback Runbook: operations/UPGRADE_AND_ROLLBACK.md
       - Container Registry (GHCR): deployment/CONTAINER_REGISTRY.md
       - Desktop Feasibility Audit: desktop/DESKTOP_FEASIBILITY_AUDIT.md
+      - Desktop Validation Report: desktop/DESKTOP_VALIDATION_REPORT.md
       - Recovery Procedure: RECOVERY_PROCEDURE.md
       - Investigator UAT Protocol: INVESTIGATOR_UAT_PROTOCOL.md
       - Case Study Template: case-studies/CASE_STUDY_TEMPLATE.md

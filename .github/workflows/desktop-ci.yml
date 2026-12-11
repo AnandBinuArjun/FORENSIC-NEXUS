@@ -44,13 +44,14 @@ jobs:
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
         with:
           python-version: "3.12"
-      - name: Install locked desktop frontend deps & build Vite TypeScript bundle
+      - name: Install locked desktop frontend deps, audit & build Vite TypeScript bundle
         working-directory: apps/desktop
         run: |
           npm ci --no-audit --no-fund
+          npm audit --audit-level=high
           npm run build
-      - name: Install backend & PyInstaller packaging dependencies
-        run: pip install -r services/api/requirements.txt pyinstaller
+      - name: Install backend & pinned PyInstaller dependencies
+        run: pip install -r services/api/requirements.txt pyinstaller==6.12.0
       - name: Run desktop security & loopback IPC regression tests
         run: python -m pytest tests/desktop/test_desktop_security.py -v
       - name: Build auditable --onedir Python backend sidecar & recursive SHA-256 manifest
@@ -64,7 +65,7 @@ jobs:
             services/desktop-runtime/manifests/backend-manifest.json
 
   build-windows-installers:
-    name: Build & Verify Windows 11 x64 EXE & MSI Installers
+    name: Build & Verify Windows 11 x64 EXE & MSI Installers (Bundled Backend)
     needs: [desktop-frontend-and-python-tests]
     runs-on: windows-latest
     timeout-minutes: 40
@@ -78,17 +79,42 @@ jobs:
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
         with:
           python-version: "3.12"
+      - name: Download verified Windows x64 Python backend sidecar artifact
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: desktop-sidecar-windows-latest
+          path: apps/desktop/src-tauri/resources_raw
+      - name: Stage & verify every backend resource SHA-256, platform & commit before Tauri bundle
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force apps/desktop/src-tauri/resources/backend | Out-Null
+          Copy-Item apps/desktop/src-tauri/resources_raw/manifests/backend-manifest.json apps/desktop/src-tauri/resources/backend-manifest.json
+          Copy-Item -Recurse apps/desktop/src-tauri/resources_raw/dist/forensicnexus-backend/* apps/desktop/src-tauri/resources/backend/
+          python - <<'PY'
+          import hashlib, json, os
+          from pathlib import Path
+          res = Path("apps/desktop/src-tauri/resources")
+          manifest = json.loads((res / "backend-manifest.json").read_text(encoding="utf-8"))
+          assert manifest["platform"] == "windows", manifest["platform"]
+          assert manifest["backend_version"] == "0.1.0-alpha.1", manifest["backend_version"]
+          assert manifest["source_commit"] == os.environ["GITHUB_SHA"], (manifest["source_commit"], os.environ["GITHUB_SHA"])
+          for entry in manifest["files"]:
+              f = res / "backend" / entry["path"]
+              assert f.is_file(), f"Missing bundled backend file: {f}"
+              assert hashlib.sha256(f.read_bytes()).hexdigest() == entry["sha256"], f"SHA mismatch: {f}"
+          print(f"Verified all {len(manifest['files'])} Windows backend runtime resources prior to Tauri bundling.")
+          PY
       - name: Install locked desktop frontend deps & build
         working-directory: apps/desktop
         run: |
           npm ci --no-audit --no-fund
           npm run build
-      - name: Run Rust clippy & Tauri 2 Windows NSIS + MSI production build
+      - name: Run Rust clippy & Tauri 2 Windows NSIS + MSI production build (with bundled backend)
         working-directory: apps/desktop
         run: |
           cargo clippy --manifest-path src-tauri/Cargo.toml --all-targets
           npx tauri build --bundles nsis,msi
-      - name: Verify generated Windows EXE & MSI installers and compute SHA-256 checksums
+      - name: Verify generated Windows EXE & MSI installers
         shell: pwsh
         run: |
           $nsis = Get-ChildItem -Recurse apps/desktop/src-tauri/target/release/bundle/nsis -Filter *.exe | Select-Object -First 1
@@ -105,6 +131,7 @@ jobs:
             apps/desktop/src-tauri/target/release/forensicnexus-desktop.exe
             apps/desktop/src-tauri/target/release/bundle/nsis/*.exe
             apps/desktop/src-tauri/target/release/bundle/msi/*.msi
+            apps/desktop/src-tauri/resources/backend-manifest.json
 
   desktop-tauri-rust-check:
     name: Tauri 2 Rust Check (${{ matrix.os }})
@@ -127,9 +154,12 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf libsecret-1-dev
-      - name: Build locked desktop frontend & check Rust Tauri 2 shell
+      - name: Prepare resource placeholders for compile check, build frontend & run cargo check
         working-directory: apps/desktop
         run: |
+          mkdir -p src-tauri/resources/backend
+          echo '{}' > src-tauri/resources/backend-manifest.json
+          touch src-tauri/resources/backend/.keep
           npm ci --no-audit --no-fund
           npm run build
           cargo check --manifest-path src-tauri/Cargo.toml

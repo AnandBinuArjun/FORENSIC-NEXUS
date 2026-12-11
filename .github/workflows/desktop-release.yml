@@ -1,12 +1,12 @@
-name: ForensicNexus Desktop Release (Unsigned Alpha — Windows/Linux/macOS)
+name: ForensicNexus Desktop Release (Unsigned Alpha — Windows x64)
 
 on:
   workflow_dispatch:
     inputs:
       version_tag:
-        description: "Strict SemVer release tag (e.g. v0.1.0-alpha)"
+        description: "Strict SemVer desktop release tag matching Cargo/Tauri version (e.g. v0.1.0-alpha.1)"
         required: true
-        default: "v0.1.0-alpha"
+        default: "v0.1.0-alpha.1"
 
 permissions:
   contents: read
@@ -17,7 +17,7 @@ concurrency:
 
 jobs:
   validate-desktop-release:
-    name: Validate SemVer, Release Gates & Security Tests
+    name: Validate Version Binding, Gates & Security Tests
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -27,7 +27,7 @@ jobs:
           python-version: "3.12"
       - name: Install verification dependencies
         run: pip install -r services/api/requirements.txt PyYAML
-      - name: Enforce SemVer & canonical release acceptance gates
+      - name: Enforce SemVer, desktop version consistency & canonical release acceptance gates
         env:
           RELEASE_VERSION: ${{ inputs.version_tag }}
         run: |
@@ -36,11 +36,20 @@ jobs:
             --expected-version "$RELEASE_VERSION" \
             --check-gates docs/validation/validation-register.json \
             --json
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          expected = os.environ["RELEASE_VERSION"].lstrip("v")
+          pkg = json.loads(Path("apps/desktop/package.json").read_text(encoding="utf-8"))["version"]
+          tauri = json.loads(Path("apps/desktop/src-tauri/tauri.conf.json").read_text(encoding="utf-8"))["version"]
+          assert pkg == expected and tauri == expected, f"Desktop version mismatch: requested={expected}, package.json={pkg}, tauri.conf.json={tauri}"
+          print(f"Desktop version binding verified: {expected}")
+          PY
       - name: Run desktop security regression tests
         run: python -m pytest tests/desktop/test_desktop_security.py -v
 
   build-windows-release:
-    name: Build Windows x64 NSIS & MSI Installers (Unsigned Alpha)
+    name: Build & Attest Windows x64 NSIS & MSI Installers (Unsigned Alpha + Bundled Backend)
     needs: [validate-desktop-release]
     runs-on: windows-latest
     timeout-minutes: 45
@@ -59,10 +68,19 @@ jobs:
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
         with:
           python-version: "3.12"
+      - name: Build pinned PyInstaller --onedir Windows backend & stage into Tauri resources
+        shell: pwsh
+        run: |
+          pip install -r services/api/requirements.txt pyinstaller==6.12.0
+          python scripts/desktop/build_backend.py
+          New-Item -ItemType Directory -Force apps/desktop/src-tauri/resources/backend | Out-Null
+          Copy-Item services/desktop-runtime/manifests/backend-manifest.json apps/desktop/src-tauri/resources/backend-manifest.json
+          Copy-Item -Recurse services/desktop-runtime/dist/forensicnexus-backend/* apps/desktop/src-tauri/resources/backend/
       - name: Build locked desktop frontend & Windows NSIS/MSI bundles
         working-directory: apps/desktop
         run: |
           npm ci --no-audit --no-fund
+          npm audit --audit-level=high
           npm run build
           npx tauri build --bundles nsis,msi
       - name: Verify installers & generate SHA256SUMS-windows.txt
@@ -71,16 +89,19 @@ jobs:
           New-Item -ItemType Directory -Force desktop_release_win | Out-Null
           Copy-Item apps/desktop/src-tauri/target/release/bundle/nsis/*.exe desktop_release_win/
           Copy-Item apps/desktop/src-tauri/target/release/bundle/msi/*.msi desktop_release_win/
+          Copy-Item apps/desktop/src-tauri/resources/backend-manifest.json desktop_release_win/
           $lines = @()
-          foreach ($f in Get-ChildItem desktop_release_win) {
-            python scripts/desktop/verify_installer.py --artifact $f.FullName
+          foreach ($f in Get-ChildItem desktop_release_win | Sort-Object Name) {
+            if ($f.Extension -in '.exe','.msi') {
+              python scripts/desktop/verify_installer.py --artifact $f.FullName
+            }
             $h = (Get-FileHash $f.FullName -Algorithm SHA256).Hash.ToLower()
             $lines += "$h  $($f.Name)"
           }
           $lines | Set-Content -Encoding utf8 desktop_release_win/SHA256SUMS-windows.txt
       - name: Install Sigstore Cosign & sign SHA256SUMS-windows.txt
         uses: sigstore/cosign-installer@398d4b0eeef1380460a10c8013a76f728fb906ac # v3
-      - name: Sign & verify installer checksums via Sigstore OIDC
+      - name: Sign & verify installer checksums via Sigstore OIDC (Authenticode signing pending certificate)
         env:
           REPO_NAME: ${{ github.repository }}
           SOURCE_REF: ${{ github.ref }}
@@ -88,15 +109,22 @@ jobs:
         run: |
           cosign sign-blob --yes --bundle desktop_release_win/SHA256SUMS-windows.txt.sigstore.json desktop_release_win/SHA256SUMS-windows.txt
           cosign verify-blob --bundle desktop_release_win/SHA256SUMS-windows.txt.sigstore.json --certificate-identity "https://github.com/$env:REPO_NAME/.github/workflows/desktop-release.yml@$env:SOURCE_REF" --certificate-oidc-issuer "https://token.actions.githubusercontent.com" desktop_release_win/SHA256SUMS-windows.txt
-      - name: Generate GitHub Build Provenance Attestation
+      - name: Generate & verify GitHub Build Provenance Attestation
         uses: actions/attest-build-provenance@e8998f949152b193b063cb0ec769d69d929409be # v2
         with:
           subject-path: |
             desktop_release_win/*.exe
             desktop_release_win/*.msi
             desktop_release_win/SHA256SUMS-windows.txt
+      - name: Independently verify GitHub Build Provenance Attestation
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO_NAME: ${{ github.repository }}
+        shell: pwsh
+        run: |
+          gh attestation verify desktop_release_win/SHA256SUMS-windows.txt --repo $env:REPO_NAME
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: forensicnexus-desktop-windows-release
+          name: forensicnexus-desktop-windows-release-unsigned-alpha
           retention-days: 30
           path: desktop_release_win/

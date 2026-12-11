@@ -22,6 +22,7 @@ node_modules/
 apps/web/tsconfig.tsbuildinfo
 apps/desktop/dist/
 apps/desktop/src-tauri/target/
+apps/desktop/src-tauri/resources/
 services/desktop-runtime/dist/
 
 # Documentation Build Output
