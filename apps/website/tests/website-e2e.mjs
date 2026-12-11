@@ -1,5 +1,7 @@
 // Standalone Playwright E2E verification for ForensicNexus Official Website (apps/website).
 // Run in CI against http://127.0.0.1:3100 after `npm run build` + `npm run start`.
+import fs from "node:fs";
+import path from "node:path";
 import { chromium } from "playwright";
 
 const BASE = process.env.WEBSITE_BASE_URL || "http://127.0.0.1:3100";
@@ -73,6 +75,11 @@ async function main() {
     if (!helpBody || !helpBody.includes("Troubleshooting")) {
       throw new Error("Help & Troubleshooting page did not render expected heading");
     }
+    await page.goto(`${BASE}/contribute`, { waitUntil: "networkidle" });
+    const contribH1 = await page.locator("h1").textContent();
+    if (!contribH1 || !contribH1.includes("open-source digital forensics")) {
+      throw new Error(`Unexpected Contribution Centre heading: ${contribH1}`);
+    }
 
     // 7. Mobile viewport check (390x844)
     await page.setViewportSize({ width: 390, height: 844 });
@@ -84,6 +91,18 @@ async function main() {
       throw new Error(`Uncaught browser page errors: ${pageErrors.join("; ")}`);
     }
     console.log("WEBSITE_PLAYWRIGHT_E2E_PASSED");
+  } catch (err) {
+    try {
+      const outDir = path.resolve("test-results");
+      fs.mkdirSync(outDir, { recursive: true });
+      const pages = browser.contexts().flatMap((c) => c.pages());
+      if (pages.length > 0) {
+        await pages[0].screenshot({ path: path.join(outDir, "e2e-failure.png"), fullPage: true });
+      }
+    } catch {
+      // Ignore screenshot capture failure during teardown
+    }
+    throw err;
   } finally {
     await browser.close();
   }

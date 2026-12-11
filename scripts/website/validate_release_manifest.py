@@ -119,6 +119,10 @@ def validate_manifest(manifest_path: Path) -> dict[str, Any]:
         if v_status == "CRYPTOGRAPHICALLY_VERIFIED":
             if not rel.get("signing_identity") or not rel.get("oidc_issuer"):
                 errors.append(f"Release[{idx}] claims CRYPTOGRAPHICALLY_VERIFIED without signing_identity/oidc_issuer")
+            if not isinstance(trust, dict) or trust.get("sigstore_signature_verified") is not True:
+                errors.append(f"Release[{idx}] claims CRYPTOGRAPHICALLY_VERIFIED while trust_states.sigstore_signature_verified is not true")
+            if not isinstance(trust, dict) or trust.get("sha256_integrity_verified") is not True:
+                errors.append(f"Release[{idx}] claims CRYPTOGRAPHICALLY_VERIFIED while trust_states.sha256_integrity_verified is not true")
         html_url = str(rel.get("html_url", ""))
         if not is_allowed_download_url(html_url, DEFAULT_REPO):
             errors.append(f"Release[{idx}] html_url is not an allowlisted HTTPS GitHub URL: {html_url!r}")

@@ -1,0 +1,604 @@
+{
+  "schema_version": "1.0.0",
+  "source_commit": "32b60f28ef6efceb03307d9db2ac1f003bdaa05e",
+  "openapi_endpoint_count": 27,
+  "total_documented_pages": 26,
+  "pages": [
+    {
+      "page": "/docs",
+      "title": "Documentation Centre",
+      "audience": [
+        "All Roles"
+      ],
+      "edition": [
+        "All Editions"
+      ],
+      "feature_maturity": "AVAILABLE",
+      "product_version": "v0.1.0-alpha",
+      "source_commit": "32b60f28ef6efceb03307d9db2ac1f003bdaa05e",
+      "last_reviewed": "2026-12-11",
+      "source_files": [
+        "apps/website/app/docs/page.tsx",
+        "apps/website/lib/documentation/registry.ts"
+      ],
+      "validation_state": "AUTOMATED_TEST_VALIDATED",
+      "publication_state": "PUBLISHED"
+    },
+    {
+      "page": "/docs/api",
+      "title": "Interactive OpenAPI Reference",
+      "audience": [
+        "Developer",
+        "Backend Engineer",
+        "Integrator"
+      ],
+      "edition": [
+        "Enterprise",
+        "Local Workstation"
+      ],
+      "feature_maturity": "AVAILABLE",
+      "product_version": "v0.1.0-alpha",
+      "source_commit": "32b60f28ef6efceb03307d9db2ac1f003bdaa05e",
+      "last_reviewed": "2026-12-11",
+      "source_files": [
+        "contracts/openapi.json",
+        "apps/website/content/documentation/openapi-summary.json"
+      ],
+      "validation_state": "AUTOMATED_TEST_VALIDATED",
+      "publication_state": "PUBLISHED"
+    },
+    {
+      "page": "/contribute",
+      "title": "Contribution Centre",
+      "audience": [
+        "Contributor",
+        "Developer",
+        "Forensic Researcher",
+        "Security Researcher"
+      ],
+      "edition": [
+        "Source Repository"
+      ],
+      "feature_maturity": "AVAILABLE",
+      "product_version": "v0.1.0-alpha",
+      "source_commit": "32b60f28ef6efceb03307d9db2ac1f003bdaa05e",
+      "last_reviewed": "2026-12-11",
+      "source_files": [
+        "CONTRIBUTING.md",
+        "AGENTS.md",
+        "SECURITY.md"
+      ],
+      "validation_state": "AUTOMATED_TEST_VALIDATED",
+      "publication_state": "PUBLISHED"
+    },
+    {
+      "page": "/learn",
+      "title": "Learning Academy",
+      "audience": [
+        "Student",
+        "Investigator",
+        "Researcher",
+        "Administrator"
+      ],
+      "edition": [
+        "All Editions"
+      ],
+      "feature_maturity": "AVAILABLE",
+      "product_version": "v0.1.0-alpha",
+      "source_commit": "32b60f28ef6efceb03307d9db2ac1f003bdaa05e",
+      "last_reviewed": "2026-12-11",
+      "source_files": [
+        "FORENSIC_METHODOLOGY.md",
+        "apps/website/app/learn/page.tsx"
+      ],
+      "validation_state": "AUTOMATED_TEST_VALIDATED",
+      "publication_state": "PUBLISHED"
+    },
+    {
+      "page": "/help",
+      "title": "Help & Troubleshooting Centre",
+      "audience": [
+        "Investigator",
+        "Administrator",
+        "Evaluator"
+      ],
+      "edition": [
+        "All Editions"
+      ],
+      "feature_maturity": "AVAILABLE",
+      "product_version": "v0.1.0-alpha",
+      "source_commit": "32b60f28ef6efceb03307d9db2ac1f003bdaa05e",
+      "last_reviewed": "2026-12-11",
+      "source_files": [
+        "SECURITY.md",
+        "apps/website/app/help/page.tsx"
+      ],
+      "validation_state": "AUTOMATED_TEST_VALIDATED",
+      "publication_state": "PUBLISHED"
+    },
+    {
+      "page": "/docs/getting-started/installation",
+      "title": "Installing ForensicNexus",
+      "audience": [
+        "Investigator",
+        "System Administrator",
+        "Developer"
+      ],
+      "edition": [
+        "Windows Desktop (Alpha)",
+        "Linux / macOS Source"
+      ],
+      "feature_maturity": "ALPHA",
+      "product_version": "v0.1.0-alpha",
+      "source_commit": "32b60f28ef6efceb03307d9db2ac1f003bdaa05e",
+      "last_reviewed": "2026-12-11",
+      "source_files": [
+        ".github/workflows/desktop-release.yml",
+        "apps/desktop/src-tauri/tauri.conf.json"
+      ],
+      "validation_state": "AUTOMATED_TEST_VALIDATED",
+      "publication_state": "PUBLISHED"
+    },
+    {
+      "page": "/docs/getting-started/verify-download",
+      "title": "Verifying Downloads, SHA-256 & Provenance",
+      "audience": [
+        "Investigator",
+        "Security Engineer",
+        "System Administrator"
+      ],
+      "edition": [
+        "Windows Desktop (Alpha)",
+        "Release CLI"
+      ],
+      "feature_maturity": "AVAILABLE",
+      "product_version": "v0.1.0-alpha",
+      "source_commit": "32b60f28ef6efceb03307d9db2ac1f003bdaa05e",
+      "last_reviewed": "2026-12-11",
+      "source_files": [
+        "tools/verify_release.py",
+        "scripts/website/sync_releases.py"
+      ],
+      "validation_state": "AUTOMATED_TEST_VALIDATED",
+      "publication_state": "PUBLISHED"
+    },
+    {
+      "page": "/docs/getting-started/first-investigation",
+      "title": "Your First Investigation Walkthrough",
+      "audience": [
+        "Investigator",
+        "Student",
+        "Evaluator"
+      ],
+      "edition": [
+        "Web Studio",
+        "Desktop Workstation (Alpha)"
+      ],
+      "feature_maturity": "ALPHA",
+      "product_version": "v0.1.0-alpha",
+      "source_commit": "32b60f28ef6efceb03307d9db2ac1f003bdaa05e",
+      "last_reviewed": "2026-12-11",
+      "source_files": [
+        "docs/case-studies/CASE_01_WINDOWS_ENDPOINT_LAB.md",
+        "tools/verify_report.py"
+      ],
+      "validation_state": "LAB_VALIDATED",
+      "publication_state": "PUBLISHED"
+    },
+    {
+      "page": "/docs/user-guide/case-management",
+      "title": "Case Management & Tenant Isolation",
+      "audience": [
+        "Investigator",
+        "SOC Analyst",
+        "Administrator"
+      ],
+      "edition": [
+        "Web Studio",
+        "Self-Hosted Enterprise",
+        "Desktop Workstation (Alpha)"
+      ],
+      "feature_maturity": "AVAILABLE",
+      "product_version": "v0.1.0-alpha",
+      "source_commit": "32b60f28ef6efceb03307d9db2ac1f003bdaa05e",
+      "last_reviewed": "2026-12-11",
+      "source_files": [
+        "services/api/app/routes/cases.py",
+        "database/migrations/"
+      ],
+      "validation_state": "AUTOMATED_TEST_VALIDATED",
+      "publication_state": "PUBLISHED"
+    },
+    {
+      "page": "/docs/user-guide/evidence-vault",
+      "title": "Evidence Vault, Hashing & Preservation",
+      "audience": [
+        "Investigator",
+        "System Administrator"
+      ],
+      "edition": [
+        "Web Studio",
+        "Self-Hosted Enterprise",
+        "Desktop Workstation (Alpha)"
+      ],
+      "feature_maturity": "AVAILABLE",
+      "product_version": "v0.1.0-alpha",
+      "source_commit": "32b60f28ef6efceb03307d9db2ac1f003bdaa05e",
+      "last_reviewed": "2026-12-11",
+      "source_files": [
+        "services/api/app/vault.py",
+        "EVIDENCE_SCHEMA.md"
+      ],
+      "validation_state": "AUTOMATED_TEST_VALIDATED",
+      "publication_state": "PUBLISHED"
+    },
+    {
+      "page": "/docs/user-guide/chain-of-custody",
+      "title": "Cryptographic Chain of Custody",
+      "audience": [
+        "Investigator",
+        "Auditor",
+        "Forensic Reviewer"
+      ],
+      "edition": [
+        "Web Studio",
+        "Self-Hosted Enterprise",
+        "Desktop Workstation (Alpha)"
+      ],
+      "feature_maturity": "AVAILABLE",
+      "product_version": "v0.1.0-alpha",
+      "source_commit": "32b60f28ef6efceb03307d9db2ac1f003bdaa05e",
+      "last_reviewed": "2026-12-11",
+      "source_files": [
+        "CHAIN_OF_CUSTODY.md",
+        "services/api/app/custody.py"
+      ],
+      "validation_state": "AUTOMATED_TEST_VALIDATED",
+      "publication_state": "PUBLISHED"
+    },
+    {
+      "page": "/docs/user-guide/reports",
+      "title": "Signed Forensic Reporting & Offline Verification",
+      "audience": [
+        "Investigator",
+        "Reviewer",
+        "Legal / DPO"
+      ],
+      "edition": [
+        "Web Studio",
+        "Self-Hosted Enterprise",
+        "Desktop Workstation (Alpha)"
+      ],
+      "feature_maturity": "AVAILABLE",
+      "product_version": "v0.1.0-alpha",
+      "source_commit": "32b60f28ef6efceb03307d9db2ac1f003bdaa05e",
+      "last_reviewed": "2026-12-11",
+      "source_files": [
+        "tools/verify_report.py",
+        "services/api/app/report_exporters.py"
+      ],
+      "validation_state": "AUTOMATED_TEST_VALIDATED",
+      "publication_state": "PUBLISHED"
+    },
+    {
+      "page": "/docs/desktop/local-workstation",
+      "title": "ForensicNexus Desktop & Rust IPC Architecture",
+      "audience": [
+        "Investigator",
+        "Security Engineer",
+        "Developer"
+      ],
+      "edition": [
+        "Windows Desktop (Alpha)"
+      ],
+      "feature_maturity": "ALPHA",
+      "product_version": "v0.1.0-alpha (Desktop 0.1.0-1)",
+      "source_commit": "32b60f28ef6efceb03307d9db2ac1f003bdaa05e",
+      "last_reviewed": "2026-12-11",
+      "source_files": [
+        "apps/desktop/src-tauri/src/runtime.rs",
+        "apps/desktop/src-tauri/src/commands.rs"
+      ],
+      "validation_state": "AUTOMATED_TEST_VALIDATED",
+      "publication_state": "PUBLISHED"
+    },
+    {
+      "page": "/docs/ai/local-models",
+      "title": "Local-First AI, Ollama & Citation Guardrails",
+      "audience": [
+        "Investigator",
+        "AI Engineer",
+        "Security Architect"
+      ],
+      "edition": [
+        "Web Studio",
+        "Self-Hosted Enterprise"
+      ],
+      "feature_maturity": "EXPERIMENTAL",
+      "product_version": "v0.1.0-alpha",
+      "source_commit": "32b60f28ef6efceb03307d9db2ac1f003bdaa05e",
+      "last_reviewed": "2026-12-11",
+      "source_files": [
+        "AI_GOVERNANCE.md",
+        "services/api/app/routes/ai.py",
+        "tools/eval_live_ollama.py"
+      ],
+      "validation_state": "LAB_VALIDATED",
+      "publication_state": "PUBLISHED"
+    },
+    {
+      "page": "/docs/deployment/enterprise",
+      "title": "Self-Hosted Enterprise Deployment (Linux)",
+      "audience": [
+        "System Administrator",
+        "DevSecOps Engineer"
+      ],
+      "edition": [
+        "Self-Hosted Enterprise"
+      ],
+      "feature_maturity": "ALPHA",
+      "product_version": "v0.1.0-alpha",
+      "source_commit": "32b60f28ef6efceb03307d9db2ac1f003bdaa05e",
+      "last_reviewed": "2026-12-11",
+      "source_files": [
+        "DEPLOYMENT.md",
+        "infra/docker-compose.prod.yml",
+        "docs/operations/UPGRADE_AND_ROLLBACK.md"
+      ],
+      "validation_state": "AUTOMATED_TEST_VALIDATED",
+      "publication_state": "PUBLISHED"
+    },
+    {
+      "page": "/docs/security/architecture",
+      "title": "Security Architecture & Trust Boundaries",
+      "audience": [
+        "Security Architect",
+        "Penetration Tester",
+        "Auditor"
+      ],
+      "edition": [
+        "Web Studio",
+        "Desktop Workstation (Alpha)",
+        "Self-Hosted Enterprise"
+      ],
+      "feature_maturity": "AVAILABLE",
+      "product_version": "v0.1.0-alpha",
+      "source_commit": "32b60f28ef6efceb03307d9db2ac1f003bdaa05e",
+      "last_reviewed": "2026-12-11",
+      "source_files": [
+        "SECURITY.md",
+        "docs/THREAT_MODEL.md",
+        ".github/workflows/security.yml"
+      ],
+      "validation_state": "AUTOMATED_TEST_VALIDATED",
+      "publication_state": "PUBLISHED"
+    },
+    {
+      "page": "/docs/developers/architecture",
+      "title": "Repository Structure & Developer Setup",
+      "audience": [
+        "Software Developer",
+        "Contributor"
+      ],
+      "edition": [
+        "Web Studio",
+        "Desktop",
+        "Website",
+        "Backend API"
+      ],
+      "feature_maturity": "AVAILABLE",
+      "product_version": "v0.1.0-alpha",
+      "source_commit": "32b60f28ef6efceb03307d9db2ac1f003bdaa05e",
+      "last_reviewed": "2026-12-11",
+      "source_files": [
+        "AGENTS.md",
+        "ARCHITECTURE.md",
+        "pytest.ini"
+      ],
+      "validation_state": "AUTOMATED_TEST_VALIDATED",
+      "publication_state": "PUBLISHED"
+    },
+    {
+      "page": "/docs/contributing/getting-started",
+      "title": "Contributing to ForensicNexus",
+      "audience": [
+        "Contributor",
+        "Forensic Researcher",
+        "Security Researcher"
+      ],
+      "edition": [
+        "All Editions"
+      ],
+      "feature_maturity": "AVAILABLE",
+      "product_version": "v0.1.0-alpha",
+      "source_commit": "32b60f28ef6efceb03307d9db2ac1f003bdaa05e",
+      "last_reviewed": "2026-12-11",
+      "source_files": [
+        "CONTRIBUTING.md",
+        "AGENTS.md",
+        "CODE_OF_CONDUCT.md",
+        "SECURITY.md"
+      ],
+      "validation_state": "SOURCE_INSPECTED",
+      "publication_state": "PUBLISHED"
+    },
+    {
+      "page": "/docs/releases/changelog",
+      "title": "Release Notes, Versioning & Support Policy",
+      "audience": [
+        "All Users"
+      ],
+      "edition": [
+        "All Editions"
+      ],
+      "feature_maturity": "ALPHA",
+      "product_version": "v0.1.0-alpha",
+      "source_commit": "32b60f28ef6efceb03307d9db2ac1f003bdaa05e",
+      "last_reviewed": "2026-12-11",
+      "source_files": [
+        "CHANGELOG.md",
+        "version.json",
+        "apps/website/content/releases-manifest.json"
+      ],
+      "validation_state": "AUTOMATED_TEST_VALIDATED",
+      "publication_state": "PUBLISHED"
+    },
+    {
+      "page": "/docs/glossary",
+      "title": "DFIR & ForensicNexus Technical Glossary",
+      "audience": [
+        "Student",
+        "Investigator",
+        "All Users"
+      ],
+      "edition": [
+        "All Editions"
+      ],
+      "feature_maturity": "AVAILABLE",
+      "product_version": "v0.1.0-alpha",
+      "source_commit": "32b60f28ef6efceb03307d9db2ac1f003bdaa05e",
+      "last_reviewed": "2026-12-11",
+      "source_files": [
+        "FORENSIC_METHODOLOGY.md",
+        "CHAIN_OF_CUSTODY.md"
+      ],
+      "validation_state": "SOURCE_INSPECTED",
+      "publication_state": "PUBLISHED"
+    },
+    {
+      "page": "/docs/contributing/development-setup",
+      "title": "Local Development Environment Setup",
+      "audience": [
+        "Contributor",
+        "Developer"
+      ],
+      "edition": [
+        "Source Repository"
+      ],
+      "feature_maturity": "AVAILABLE",
+      "product_version": "v0.1.0-alpha",
+      "source_commit": "32b60f28ef6efceb03307d9db2ac1f003bdaa05e",
+      "last_reviewed": "2026-12-11",
+      "source_files": [
+        "CONTRIBUTING.md",
+        "AGENTS.md",
+        "services/api/requirements.txt"
+      ],
+      "validation_state": "AUTOMATED_TEST_VALIDATED",
+      "publication_state": "PUBLISHED"
+    },
+    {
+      "page": "/docs/contributing/forensic-research",
+      "title": "Forensic Research & Dataset Validation Guide",
+      "audience": [
+        "Forensic Researcher",
+        "Investigator",
+        "Contributor"
+      ],
+      "edition": [
+        "Forensic Validation"
+      ],
+      "feature_maturity": "AVAILABLE",
+      "product_version": "v0.1.0-alpha",
+      "source_commit": "32b60f28ef6efceb03307d9db2ac1f003bdaa05e",
+      "last_reviewed": "2026-12-11",
+      "source_files": [
+        "FORENSIC_METHODOLOGY.md",
+        "docs/METHOD_REGISTER.md",
+        "docs/validation/validation-register.json"
+      ],
+      "validation_state": "SOURCE_INSPECTED",
+      "publication_state": "PUBLISHED"
+    },
+    {
+      "page": "/docs/contributing/security",
+      "title": "Security Research & Responsible Disclosure",
+      "audience": [
+        "Security Researcher",
+        "Contributor"
+      ],
+      "edition": [
+        "All Editions"
+      ],
+      "feature_maturity": "AVAILABLE",
+      "product_version": "v0.1.0-alpha",
+      "source_commit": "32b60f28ef6efceb03307d9db2ac1f003bdaa05e",
+      "last_reviewed": "2026-12-11",
+      "source_files": [
+        "SECURITY.md",
+        "AGENTS.md"
+      ],
+      "validation_state": "SOURCE_INSPECTED",
+      "publication_state": "PUBLISHED"
+    },
+    {
+      "page": "/docs/developers/backend",
+      "title": "FastAPI Backend & Database Architecture",
+      "audience": [
+        "Developer",
+        "Backend Engineer"
+      ],
+      "edition": [
+        "Enterprise",
+        "Local Workstation"
+      ],
+      "feature_maturity": "AVAILABLE",
+      "product_version": "v0.1.0-alpha",
+      "source_commit": "32b60f28ef6efceb03307d9db2ac1f003bdaa05e",
+      "last_reviewed": "2026-12-11",
+      "source_files": [
+        "services/api/app/vault.py",
+        "services/api/app/custody.py",
+        "services/api/app/report_exporters.py",
+        "contracts/openapi.json"
+      ],
+      "validation_state": "AUTOMATED_TEST_VALIDATED",
+      "publication_state": "PUBLISHED"
+    },
+    {
+      "page": "/docs/developers/desktop",
+      "title": "Tauri 2 & Rust Desktop Runtime Architecture",
+      "audience": [
+        "Developer",
+        "Rust Engineer",
+        "Desktop Engineer"
+      ],
+      "edition": [
+        "Windows Desktop (Alpha)"
+      ],
+      "feature_maturity": "ALPHA",
+      "product_version": "v0.1.0-alpha",
+      "source_commit": "32b60f28ef6efceb03307d9db2ac1f003bdaa05e",
+      "last_reviewed": "2026-12-11",
+      "source_files": [
+        "apps/desktop/src-tauri/src/runtime.rs",
+        "apps/desktop/src-tauri/src/commands.rs",
+        "apps/desktop/src/main.ts"
+      ],
+      "validation_state": "AUTOMATED_TEST_VALIDATED",
+      "publication_state": "PUBLISHED"
+    },
+    {
+      "page": "/docs/developers/forensic-workers",
+      "title": "Isolated Forensic Worker & Adapter Development",
+      "audience": [
+        "Developer",
+        "Forensic Engineer"
+      ],
+      "edition": [
+        "Enterprise",
+        "Managed Lab"
+      ],
+      "feature_maturity": "EXPERIMENTAL",
+      "product_version": "v0.1.0-alpha",
+      "source_commit": "32b60f28ef6efceb03307d9db2ac1f003bdaa05e",
+      "last_reviewed": "2026-12-11",
+      "source_files": [
+        "FORENSIC_METHODOLOGY.md",
+        "AGENTS.md"
+      ],
+      "validation_state": "AUTOMATED_TEST_VALIDATED",
+      "publication_state": "PUBLISHED"
+    }
+  ]
+}

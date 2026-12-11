@@ -61,7 +61,7 @@ export function SiteFooter() {
             <h4>Developers</h4>
             <ul>
               <li><Link href="/docs/api">Interactive API Reference</Link></li>
-              <li><Link href="/docs/contributing/getting-started">Contribution Centre</Link></li>
+              <li><Link href="/contribute">Contribution Centre</Link></li>
               <li><a href={SITE.repoUrl} target="_blank" rel="noopener noreferrer">GitHub Repository</a></li>
               <li><a href={`${SITE.repoUrl}/blob/main/ARCHITECTURE.md`} target="_blank" rel="noopener noreferrer">Architecture</a></li>
               <li><a href={SITE.issuesUrl} target="_blank" rel="noopener noreferrer">Issue Tracker</a></li>

@@ -370,6 +370,7 @@ def main() -> int:
     parser.add_argument("--offline", action="store_true", help="Write verified empty manifest without network access")
     parser.add_argument("--verify-binaries", action="store_true", help="Download each installer and verify actual SHA-256 against SHA256SUMS")
     parser.add_argument("--check-only", action="store_true", help="Verify without overwriting the manifest file")
+    parser.add_argument("--require-sigstore", action="store_true", help="Fail closed if Cosign Sigstore verification does not succeed for every published release")
     args = parser.parse_args()
 
     raw: list[dict[str, Any]] = []
@@ -386,8 +387,26 @@ def main() -> int:
         fetch_checksums=not args.offline,
         verify_binaries=args.verify_binaries,
     )
+    if args.require_sigstore:
+        for rel in manifest.get("releases", []):
+            if not rel.get("trust_states", {}).get("sigstore_signature_verified"):
+                print(
+                    f"ERROR: --require-sigstore failed for {rel.get('release_tag')}: "
+                    f"verification_status={rel.get('verification_status')}",
+                    file=sys.stderr,
+                )
+                return 1
     if not args.check_only:
         write_manifest_atomic(args.out, manifest)
+    release_summaries = [
+        {
+            "release_tag": r.get("release_tag"),
+            "verification_status": r.get("verification_status"),
+            "trust_states": r.get("trust_states"),
+            "provenance_status": r.get("provenance_status"),
+        }
+        for r in manifest.get("releases", [])
+    ]
     print(
         json.dumps(
             {
@@ -395,6 +414,7 @@ def main() -> int:
                 "schema_version": manifest["schema_version"],
                 "published_release_count": manifest["published_release_count"],
                 "distribution_status": manifest["distribution_status"],
+                "release_summaries": release_summaries,
             },
             indent=2,
         )

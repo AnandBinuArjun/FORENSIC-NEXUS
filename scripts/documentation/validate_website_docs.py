@@ -25,8 +25,10 @@ REQUIRED_FILES = [
     ROOT / "apps" / "website" / "app" / "docs" / "page.tsx",
     ROOT / "apps" / "website" / "app" / "docs" / "[...slug]" / "page.tsx",
     ROOT / "apps" / "website" / "app" / "docs" / "api" / "page.tsx",
+    ROOT / "apps" / "website" / "app" / "contribute" / "page.tsx",
     ROOT / "apps" / "website" / "app" / "learn" / "page.tsx",
     ROOT / "apps" / "website" / "app" / "help" / "page.tsx",
+    ROOT / "docs" / "validation" / "documentation-coverage-register.json",
     ROOT / "apps" / "website" / "components" / "documentation" / "DocsSearch.tsx",
     ROOT / "apps" / "website" / "components" / "documentation" / "DocsShell.tsx",
     ROOT / "apps" / "website" / "components" / "documentation" / "ApiExplorer.tsx",
@@ -95,7 +97,7 @@ def validate() -> list[str]:
     llms_text = LLMS_TXT.read_text(encoding="utf-8")
     if "Zero published GitHub Releases exist yet" in llms_text:
         errors.append("apps/website/public/llms.txt contains stale 'Zero published GitHub Releases exist yet' claim")
-    for route in ("/docs", "/docs/api", "/learn", "/help", "/compare"):
+    for route in ("/docs", "/docs/api", "/contribute", "/learn", "/help", "/compare"):
         if route not in llms_text:
             errors.append(f"apps/website/public/llms.txt is missing route reference: {route}")
 

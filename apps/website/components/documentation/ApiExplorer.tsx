@@ -12,12 +12,18 @@ const METHOD_COLORS: Record<string, string> = {
   DELETE: "#b91c1c",
 };
 
-function buildExampleSnippet(ep: OpenApiEndpoint, lang: "curl" | "python" | "powershell"): string {
+function buildExampleSnippet(ep: OpenApiEndpoint, lang: "curl" | "python" | "javascript" | "powershell"): string {
   const prefix = ep.path.startsWith("/api/") || ep.path.startsWith("/health") ? "" : "/api/v1";
   const url = `http://127.0.0.1:8000${prefix}${ep.path}`;
   const authHeader = ep.requires_auth ? ' -H "Authorization: Bearer $FORENSICNEXUS_TOKEN"' : "";
   if (lang === "curl") {
     return `curl -X ${ep.method}${authHeader} -H "Accept: application/json" "${url}"`;
+  }
+  if (lang === "javascript") {
+    const jsHdr = ep.requires_auth
+      ? '  headers: { Authorization: `Bearer ${process.env.FORENSICNEXUS_TOKEN}`, Accept: "application/json" },\n'
+      : '  headers: { Accept: "application/json" },\n';
+    return `const res = await fetch("${url}", {\n  method: "${ep.method}",\n${jsHdr}});\nconsole.log(res.status, await res.json());`;
   }
   if (lang === "powershell") {
     const hdr = ep.requires_auth
@@ -35,7 +41,7 @@ export function ApiExplorer({ summary }: { summary: OpenApiSummary }) {
   const [selectedTag, setSelectedTag] = useState<string>("ALL");
   const [selectedMethod, setSelectedMethod] = useState<string>("ALL");
   const [query, setQuery] = useState<string>("");
-  const [lang, setLang] = useState<"curl" | "python" | "powershell">("curl");
+  const [lang, setLang] = useState<"curl" | "python" | "javascript" | "powershell">("curl");
 
   const availableTags = useMemo(() => {
     const tagSet = new Set<string>();
@@ -150,8 +156,8 @@ export function ApiExplorer({ summary }: { summary: OpenApiSummary }) {
           <span style={{ display: "block", fontSize: "0.82rem", fontWeight: 600, marginBottom: "0.35rem" }}>
             Example Language
           </span>
-          <div style={{ display: "flex", gap: "0.35rem" }}>
-            {(["curl", "python", "powershell"] as const).map((l) => (
+          <div style={{ display: "flex", gap: "0.35rem", flexWrap: "wrap" }}>
+            {(["curl", "python", "javascript", "powershell"] as const).map((l) => (
               <button
                 key={l}
                 type="button"
