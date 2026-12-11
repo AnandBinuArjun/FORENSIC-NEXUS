@@ -88,3 +88,31 @@ def test_release_manifest_validator_rejects_security_tampering(tmp_path: Path) -
         r5 = validate_manifest(p5)
         assert r5["verified"] is False
         assert any("without signing_identity" in e for e in r5["errors"])
+
+        # 6. Mutable branch name in source_commit rejected
+        mutable = json.loads(json.dumps(base))
+        mutable["releases"][0]["source_commit"] = "main"
+        p6 = tmp_path / "m6.json"
+        p6.write_text(json.dumps(mutable), encoding="utf-8")
+        r6 = validate_manifest(p6)
+        assert r6["verified"] is False
+        assert any("immutable 40-char commit SHA" in e for e in r6["errors"])
+
+        # 7. Prerelease claiming production_ready=true rejected
+        bad_prod = json.loads(json.dumps(base))
+        bad_prod["releases"][0]["trust_states"]["production_ready"] = True
+        p7 = tmp_path / "m7.json"
+        p7.write_text(json.dumps(bad_prod), encoding="utf-8")
+        r7 = validate_manifest(p7)
+        assert r7["verified"] is False
+        assert any("production_ready=true" in e for e in r7["errors"])
+
+
+def test_website_faq_and_readme_do_not_contradict_published_release() -> None:
+    """Prevent stale 'no published release' statements when published_release_count > 0."""
+    manifest = json.loads((ROOT / "apps" / "website" / "content" / "releases-manifest.json").read_text(encoding="utf-8"))
+    if manifest["published_release_count"] > 0:
+        faq_tsx = (ROOT / "apps" / "website" / "app" / "faq" / "page.tsx").read_text(encoding="utf-8")
+        readme_md = (ROOT / "README.md").read_text(encoding="utf-8")
+        assert "not yet available for direct download" not in faq_tsx
+        assert "no published GitHub Release yet" not in readme_md

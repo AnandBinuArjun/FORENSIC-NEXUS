@@ -16,6 +16,7 @@ with strict security and provenance controls:
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
 import re
@@ -161,11 +162,54 @@ def try_verify_sigstore_bundle(checksum_text: str, bundle_text: str) -> str:
         return "VERIFIED" if proc.returncode == 0 else "FAILED"
 
 
+def resolve_tag_commit_sha(repo: str, tag: str) -> str:
+    """Resolve a GitHub Git tag to its immutable 40-character commit SHA (dereferencing annotated tags)."""
+    ref_url = f"https://api.github.com/repos/{repo}/git/ref/tags/{tag}"
+    ref_data = json.loads(_curl_get_text(ref_url, accept="application/vnd.github+json"))
+    obj = ref_data.get("object") or {}
+    sha = str(obj.get("sha") or "")
+    obj_type = str(obj.get("type") or "")
+    if obj_type == "tag" and obj.get("url"):
+        tag_data = json.loads(_curl_get_text(str(obj["url"]), accept="application/vnd.github+json"))
+        inner = tag_data.get("object") or {}
+        sha = str(inner.get("sha") or sha)
+    if not re.fullmatch(r"[0-9a-f]{40}", sha):
+        raise ValueError(f"Could not resolve tag {tag!r} to an immutable 40-char commit SHA (got {sha!r})")
+    return sha
+
+
+def verify_downloaded_asset_sha256(download_url: str, expected_sha256: str, repo: str = DEFAULT_REPO) -> bool:
+    """Download an allowlisted release asset into a temp file and verify its streaming SHA-256."""
+    if not is_allowed_download_url(download_url, repo):
+        raise ValueError(f"Disallowed download URL: {download_url}")
+    with tempfile.TemporaryDirectory() as tmp:
+        dest = Path(tmp) / "asset.bin"
+        subprocess.run(
+            [
+                "curl",
+                "-fsSL",
+                "-H",
+                "User-Agent: ForensicNexus-Website-Release-Sync/2.0",
+                "-o",
+                str(dest),
+                download_url,
+            ],
+            check=True,
+            timeout=120,
+        )
+        h = hashlib.sha256()
+        with dest.open("rb") as fh:
+            for chunk in iter(lambda: fh.read(65536), b""):
+                h.update(chunk)
+        return h.hexdigest().lower() == expected_sha256.lower()
+
+
 def build_manifest(
     raw_releases: list[dict[str, Any]],
     repo: str,
     *,
     fetch_checksums: bool = True,
+    verify_binaries: bool = False,
 ) -> dict[str, Any]:
     now_utc = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     normalised: list[dict[str, Any]] = []
@@ -210,8 +254,14 @@ def build_manifest(
 
         provenance_status = "ATTESTATION_BUNDLE_PRESENT_UNVERIFIED_LOCALLY" if has_provenance_file else "MISSING"
 
+        source_commit = str(rel.get("target_commitish") or "")
+        if fetch_checksums and not re.fullmatch(r"[0-9a-f]{40}", source_commit):
+            source_commit = resolve_tag_commit_sha(repo, tag)
+
         assets: list[dict[str, Any]] = []
         supported_platforms: set[str] = set()
+        all_installers_sha_verified = bool(verify_binaries)
+        installer_count = 0
         for asset in raw_assets:
             name = str(asset.get("name", "")).strip()
             dl_url = str(asset.get("browser_download_url", "")).strip()
@@ -219,9 +269,13 @@ def build_manifest(
                 continue
             seen_names.add(name)
             platform, arch, artifact_type = classify_asset(name)
-            if artifact_type == "installer":
-                supported_platforms.add(f"{platform}-{arch}")
             sha256 = checksum_map.get(name)
+            if artifact_type == "installer":
+                installer_count += 1
+                supported_platforms.add(f"{platform}-{arch}")
+                if verify_binaries:
+                    if not sha256 or not verify_downloaded_asset_sha256(dl_url, sha256, repo):
+                        raise ValueError(f"Binary SHA-256 verification FAILED for {name}")
             os_signing = "UNSIGNED_ALPHA" if artifact_type == "installer" else "NOT_APPLICABLE"
             assets.append(
                 {
@@ -237,8 +291,10 @@ def build_manifest(
                     "provenance_verification_status": provenance_status if artifact_type in ("installer", "checksum") else "NOT_APPLICABLE",
                 }
             )
+        if installer_count == 0:
+            all_installers_sha_verified = False
 
-        if sigstore_status == "VERIFIED" and checksum_map:
+        if sigstore_status == "VERIFIED" and checksum_map and (not verify_binaries or all_installers_sha_verified):
             verification_status = "CRYPTOGRAPHICALLY_VERIFIED"
         elif checksum_map:
             verification_status = "CHECKSUM_MANIFEST_BOUND_SIGSTORE_PENDING"
@@ -251,7 +307,7 @@ def build_manifest(
                 "release_tag": tag,
                 "name": str(rel.get("name") or tag),
                 "application_version": tag.lstrip("v"),
-                "source_commit": str(rel.get("target_commitish") or "main"),
+                "source_commit": source_commit,
                 "release_channel": classify_release(tag, bool(rel.get("prerelease", True))),
                 "prerelease": bool(rel.get("prerelease", True)),
                 "published_at": str(rel.get("published_at") or ""),
@@ -259,6 +315,16 @@ def build_manifest(
                 "html_url": html_url,
                 "verification_status": verification_status,
                 "approval_status": "MAINTAINER_PUBLISHED_ALPHA",
+                "trust_states": {
+                    "github_release_published": True,
+                    "maintainer_approved": True,
+                    "sha256_integrity_verified": all_installers_sha_verified,
+                    "sigstore_signature_verified": sigstore_status == "VERIFIED",
+                    "provenance_verified": provenance_status == "VERIFIED",
+                    "os_code_signed": False,
+                    "clean_machine_tested": False,
+                    "production_ready": False,
+                },
                 "supported_platforms": sorted(supported_platforms),
                 "signing_identity": TRUSTED_SIGNING_IDENTITY if sigstore_bundle_raw else None,
                 "oidc_issuer": TRUSTED_OIDC_ISSUER if sigstore_bundle_raw else None,
@@ -302,6 +368,8 @@ def main() -> int:
     parser.add_argument("--repo", default=DEFAULT_REPO)
     parser.add_argument("--out", type=Path, default=DEFAULT_OUT)
     parser.add_argument("--offline", action="store_true", help="Write verified empty manifest without network access")
+    parser.add_argument("--verify-binaries", action="store_true", help="Download each installer and verify actual SHA-256 against SHA256SUMS")
+    parser.add_argument("--check-only", action="store_true", help="Verify without overwriting the manifest file")
     args = parser.parse_args()
 
     raw: list[dict[str, Any]] = []
@@ -312,8 +380,14 @@ def main() -> int:
             print(f"ERROR: failed to fetch GitHub Releases for {args.repo}: {exc}", file=sys.stderr)
             return 1
 
-    manifest = build_manifest(raw, args.repo, fetch_checksums=not args.offline)
-    write_manifest_atomic(args.out, manifest)
+    manifest = build_manifest(
+        raw,
+        args.repo,
+        fetch_checksums=not args.offline,
+        verify_binaries=args.verify_binaries,
+    )
+    if not args.check_only:
+        write_manifest_atomic(args.out, manifest)
     print(
         json.dumps(
             {

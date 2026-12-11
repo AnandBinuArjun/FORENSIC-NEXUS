@@ -27,9 +27,9 @@ const FAQ_ITEMS = [
       "No. External cloud AI is disabled by default (CLOUD_AI_ENABLED=false). Optional AI assistance runs locally (for example via self-hosted Ollama) with citation grounding, abstention guardrails, and zero write, execution, or approval permissions.",
   },
   {
-    question: "Why are desktop installers not yet available for direct download?",
+    question: "Which desktop installers are currently published, and are they OS code-signed?",
     answer:
-      "ForensicNexus enforces a strict release policy: temporary GitHub Actions CI artefacts are never published as public downloads. Public installers will appear on the Download page only after clean-machine Windows validation and an official GitHub Release with SHA-256 checksums and Sigstore provenance.",
+      "Unsigned alpha Windows 11 x64 installers (NSIS .exe and WiX .msi) are published under the v0.1.0-alpha GitHub pre-release alongside SHA256SUMS-windows.txt, a Sigstore Cosign bundle, and a GitHub SLSA Build Provenance attestation. Windows Authenticode and macOS Apple Developer certificates are not yet configured, and native Linux/macOS packages remain source-build only until published.",
   },
   {
     question: "How does ForensicNexus protect multi-tenant investigation data?",

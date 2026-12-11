@@ -1,7 +1,7 @@
 {
   "schema_version": "2.0.0",
   "repository": "AnandBinuArjun/FORENSIC-NEXUS",
-  "synced_at_utc": "2026-12-11T22:19:26Z",
+  "synced_at_utc": "2026-12-11T22:45:02Z",
   "published_release_count": 1,
   "latest_release": "v0.1.0-alpha",
   "distribution_status": "PUBLISHED",
@@ -12,14 +12,24 @@
       "release_tag": "v0.1.0-alpha",
       "name": "ForensicNexus v0.1.0-alpha (Unsigned Alpha)",
       "application_version": "0.1.0-alpha",
-      "source_commit": "main",
+      "source_commit": "222430c849557e1cdef254065b0dd4c8b5d03fca",
       "release_channel": "alpha",
       "prerelease": true,
       "published_at": "2026-12-11T21:44:58Z",
-      "verified_at": "2026-12-11T22:19:26Z",
+      "verified_at": "2026-12-11T22:45:02Z",
       "html_url": "https://github.com/AnandBinuArjun/FORENSIC-NEXUS/releases/tag/v0.1.0-alpha",
       "verification_status": "CHECKSUM_MANIFEST_BOUND_SIGSTORE_PENDING",
       "approval_status": "MAINTAINER_PUBLISHED_ALPHA",
+      "trust_states": {
+        "github_release_published": true,
+        "maintainer_approved": true,
+        "sha256_integrity_verified": true,
+        "sigstore_signature_verified": false,
+        "provenance_verified": false,
+        "os_code_signed": false,
+        "clean_machine_tested": false,
+        "production_ready": false
+      },
       "supported_platforms": [
         "windows-x64"
       ],

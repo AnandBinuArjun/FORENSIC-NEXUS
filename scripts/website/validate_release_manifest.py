@@ -27,6 +27,7 @@ from sync_releases import DEFAULT_REPO, SEMVER_TAG_RE, is_allowed_download_url  
 REPO_ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_MANIFEST = REPO_ROOT / "apps" / "website" / "content" / "releases-manifest.json"
 SHA256_HEX_RE = re.compile(r"^[0-9a-f]{64}$")
+COMMIT_SHA_RE = re.compile(r"^[0-9a-f]{40}$")
 
 ALLOWED_TOP_KEYS = frozenset(
     {
@@ -97,6 +98,19 @@ def validate_manifest(manifest_path: Path) -> dict[str, Any]:
         tag = str(rel.get("release_tag", ""))
         if not SEMVER_TAG_RE.match(tag):
             errors.append(f"Release[{idx}] has invalid SemVer release_tag: {tag!r}")
+        src_commit = str(rel.get("source_commit", ""))
+        if not COMMIT_SHA_RE.match(src_commit):
+            errors.append(
+                f"Release[{idx}] source_commit must be an immutable 40-char commit SHA (got mutable/invalid {src_commit!r})"
+            )
+        trust = rel.get("trust_states")
+        if not isinstance(trust, dict):
+            errors.append(f"Release[{idx}] missing explicit trust_states object")
+        else:
+            if rel.get("prerelease") and trust.get("production_ready") is True:
+                errors.append(f"Release[{idx}] prerelease cannot set trust_states.production_ready=true")
+            if trust.get("sigstore_signature_verified") is True and rel.get("verification_status") != "CRYPTOGRAPHICALLY_VERIFIED":
+                errors.append(f"Release[{idx}] inconsistent sigstore_signature_verified=true vs verification_status")
         if rel.get("revocation_status") != "ACTIVE":
             errors.append(f"Release[{idx}] is not ACTIVE (revocation_status={rel.get('revocation_status')!r})")
         v_status = rel.get("verification_status")

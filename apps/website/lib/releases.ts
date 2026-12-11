@@ -35,6 +35,16 @@ export interface PublishedRelease {
   html_url: string;
   verification_status: string;
   approval_status: string;
+  trust_states?: {
+    github_release_published: boolean;
+    maintainer_approved: boolean;
+    sha256_integrity_verified: boolean;
+    sigstore_signature_verified: boolean;
+    provenance_verified: boolean;
+    os_code_signed: boolean;
+    clean_machine_tested: boolean;
+    production_ready: boolean;
+  };
   supported_platforms: string[];
   signing_identity: string | null;
   oidc_issuer: string | null;
