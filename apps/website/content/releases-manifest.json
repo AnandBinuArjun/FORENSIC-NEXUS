@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "repository": "AnandBinuArjun/FORENSIC-NEXUS",
-  "synced_at_utc": "2026-12-11T21:45:43Z",
+  "synced_at_utc": "2026-12-11T22:07:57Z",
   "published_release_count": 1,
   "latest_release": "v0.1.0-alpha",
   "distribution_status": "PUBLISHED",
@@ -9,12 +9,12 @@
   "releases": [
     {
       "tag_name": "v0.1.0-alpha",
-      "name": "New Release",
+      "name": "ForensicNexus v0.1.0-alpha (Unsigned Alpha)",
       "classification": "alpha",
       "prerelease": true,
       "published_at": "2026-12-11T21:44:58Z",
       "html_url": "https://github.com/AnandBinuArjun/FORENSIC-NEXUS/releases/tag/v0.1.0-alpha",
-      "has_checksums": false,
+      "has_checksums": true,
       "has_sigstore_signature": true,
       "os_code_signed": false,
       "assets": [
@@ -23,6 +23,36 @@
           "size_bytes": 12248,
           "content_type": "application/json",
           "download_url": "https://github.com/AnandBinuArjun/FORENSIC-NEXUS/releases/download/v0.1.0-alpha/AnandBinuArjun-FORENSIC-NEXUS-attestation-80044805.sigstore.json"
+        },
+        {
+          "name": "backend-manifest.json",
+          "size_bytes": 22103,
+          "content_type": "application/json",
+          "download_url": "https://github.com/AnandBinuArjun/FORENSIC-NEXUS/releases/download/v0.1.0-alpha/backend-manifest.json"
+        },
+        {
+          "name": "ForensicNexus_0.1.0-1_x64-setup.exe",
+          "size_bytes": 24394820,
+          "content_type": "application/x-msdownload",
+          "download_url": "https://github.com/AnandBinuArjun/FORENSIC-NEXUS/releases/download/v0.1.0-alpha/ForensicNexus_0.1.0-1_x64-setup.exe"
+        },
+        {
+          "name": "ForensicNexus_0.1.0-1_x64_en-US.msi",
+          "size_bytes": 29478698,
+          "content_type": "application/octet-stream",
+          "download_url": "https://github.com/AnandBinuArjun/FORENSIC-NEXUS/releases/download/v0.1.0-alpha/ForensicNexus_0.1.0-1_x64_en-US.msi"
+        },
+        {
+          "name": "SHA256SUMS-windows.txt",
+          "size_bytes": 295,
+          "content_type": "text/plain; charset=utf-8",
+          "download_url": "https://github.com/AnandBinuArjun/FORENSIC-NEXUS/releases/download/v0.1.0-alpha/SHA256SUMS-windows.txt"
+        },
+        {
+          "name": "SHA256SUMS-windows.txt.sigstore.json",
+          "size_bytes": 9413,
+          "content_type": "application/json",
+          "download_url": "https://github.com/AnandBinuArjun/FORENSIC-NEXUS/releases/download/v0.1.0-alpha/SHA256SUMS-windows.txt.sigstore.json"
         }
       ]
     }
