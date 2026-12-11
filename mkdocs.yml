@@ -92,6 +92,7 @@ nav:
       - Case 04 Network Forensics: case-studies/CASE_04_NETWORK_FORENSICS.md
       - Case 05 Cloud Forensics: case-studies/CASE_05_CLOUD_FORENSICS.md
   - Audits:
+      - Wiki Validation Report: audits/WIKI_VALIDATION_REPORT.md
       - Application Security Review: audits/APPLICATION_SECURITY_REVIEW.md
       - Final Remediation Report: audits/FINAL_REMEDIATION_REPORT.md
       - Defect Register: audits/DEFECT_REGISTER.md

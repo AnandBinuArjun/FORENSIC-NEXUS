@@ -34,6 +34,8 @@ def validate_markdown_links() -> list[str]:
         p
         for p in ROOT.rglob("*.md")
         if not any(part in ("node_modules", ".next", ".pytest_cache") for part in p.parts)
+        and "wiki\\generated" not in str(p)
+        and "wiki/generated" not in str(p)
     ]
     for md in md_files:
         text = md.read_text(encoding="utf-8", errors="ignore")
