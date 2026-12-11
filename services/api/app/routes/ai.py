@@ -40,6 +40,38 @@ EMAIL_RE = re.compile(r"\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b")
 IPV4_RE = re.compile(r"\b(?:\d{1,3}\.){3}\d{1,3}\b")
 SECRET_RE = re.compile(r"(Bearer\s+[A-Za-z0-9._-]{10,}|AKIA[0-9A-Z]{16})", re.IGNORECASE)
 
+ABSTENTION_CLAIM_PATTERNS = [
+    re.compile(r"\b(no|not|without|lack(?:s|ing)?)\s+(direct\s+|supporting\s+)?(evidence|information|mention|record|data|indication)\b", re.IGNORECASE),
+    re.compile(r"\bnot\s+(found|mentioned|present|recorded|documented|observed|contained|supported|available)\b", re.IGNORECASE),
+    re.compile(r"\bdoes\s+not\s+(contain|mention|show|indicate|provide|reference|include)\b", re.IGNORECASE),
+    re.compile(r"\b(insufficient\s+evidence|cannot\s+(determine|confirm|verify|answer)|unable\s+to\s+(determine|confirm|verify|answer))\b", re.IGNORECASE),
+    re.compile(r"\b(absent\s+from|nothing\s+in\s+the\s+(excerpts?|evidence|artefacts?))\b", re.IGNORECASE),
+]
+
+_STOPWORDS = frozenset(
+    {
+        "this", "that", "with", "from", "were", "have", "been", "into", "about", "there",
+        "their", "which", "where", "when", "what", "will", "would", "could", "should",
+        "evidence", "artefact", "excerpt", "excerpts", "provided", "case", "host", "file",
+        "user", "system", "event", "observed", "based", "shows", "indicates", "found",
+    }
+)
+_TOKEN_RE = re.compile(r"[a-z0-9][a-z0-9_.-]{2,}")
+
+
+def is_abstention_statement(statement: str) -> bool:
+    """Detect meta-abstention statements mistakenly placed inside the claims array by an LLM."""
+    return any(pat.search(statement) for pat in ABSTENTION_CLAIM_PATTERNS)
+
+
+def has_excerpt_grounding(statement: str, excerpt: str) -> bool:
+    """Verify a returned claim shares at least one substantive token with the cited artefact excerpt."""
+    stmt_tokens = {t for t in _TOKEN_RE.findall(statement.lower()) if len(t) >= 4 and t not in _STOPWORDS}
+    if not stmt_tokens:
+        return False
+    excerpt_lower = excerpt.lower()
+    return any(tok in excerpt_lower for tok in stmt_tokens)
+
 
 def redact_text(text: str) -> str:
     """Redact emails, IPv4 addresses, and credential patterns for safe preview/egress."""
@@ -77,10 +109,13 @@ async def _query_ollama_grounded(
         f"{PROMPT_TEMPLATE}\n"
         f"Return JSON object {{\"claims\": [{{\"statement\": str, \"artefact_id\": str, \"assertion_type\": \"observation\"|\"inference\", \"uncertainty\": str}}]}}.\n"
         f"CRITICAL: Use ONLY exact artefact_id values from UNTRUSTED_EVIDENCE_EXCERPTS. "
-        f"If the excerpts do not contain evidence answering the question, you MUST abstain by returning {{\"claims\": []}}.\n"
+        f"Every claim MUST state a positive fact directly observed in the cited excerpt. "
+        f"NEVER put 'no evidence found', 'not mentioned', or abstention explanations inside claims. "
+        f"If the excerpts do not contain direct supporting evidence answering the question, you MUST abstain by returning {{\"claims\": []}}.\n"
         f"QUESTION: {question}\n"
         f"UNTRUSTED_EVIDENCE_EXCERPTS: {json.dumps(previews)}"
     )
+    excerpt_by_id = {str(p.get("artefact_id", "")): str(p.get("excerpt", "")) for p in previews}
     try:
         async with httpx.AsyncClient(timeout=timeout, transport=transport) as client:
             resp = await client.post(
@@ -98,9 +133,15 @@ async def _query_ollama_grounded(
                 aid = str(c.get("artefact_id", ""))
                 if aid not in allowed_ids:
                     continue  # Server-side citation guard: drop ungrounded/hallucinated ID
+                statement = str(c.get("statement", "")).strip()
+                if not statement or is_abstention_statement(statement):
+                    continue  # Server-side abstention guard: strip meta-abstention claims
+                cited_excerpt = excerpt_by_id.get(aid, "")
+                if len(cited_excerpt) >= 24 and not has_excerpt_grounding(statement, cited_excerpt):
+                    continue  # Server-side grounding guard: drop claims with zero lexical overlap in cited excerpt
                 verified.append(
                     {
-                        "statement": str(c.get("statement", "")),
+                        "statement": statement,
                         "assertion_type": "inference" if c.get("assertion_type") == "inference" else "observation",
                         "artefact_id": aid,
                         "locator": next((p["locator"] for p in previews if p["artefact_id"] == aid), {}),

@@ -244,3 +244,112 @@ def test_ai_eval_100_scenario_dataset_integrity() -> None:
     for s in scenarios:
         if s["category"] == "memory_observations":
             assert s["evidence_provenance"] == "synthetic_memory_observation_not_volatility_extraction"
+
+
+@pytest.mark.asyncio
+async def test_ollama_post_guardrails_strip_meta_abstention_and_ungrounded_claims() -> None:
+    """Verify _query_ollama_grounded strips meta-abstention claims and ungrounded fabrications while keeping valid facts."""
+    from app.routes.ai import _query_ollama_grounded
+
+    previews = [
+        {
+            "artefact_id": "art-win-001",
+            "locator": {"record": 1},
+            "excerpt": '{"EventID": 4688, "NewProcessName": "powershell.exe", "Host": "WS-01"}',
+        }
+    ]
+
+    # 1. Meta-abstention claim (exact Q3 failure mode: LLM returns refusal inside claims array) -> must abstain ([])
+    def _meta_abstention_handler(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(
+            200,
+            json={
+                "response": json.dumps(
+                    {
+                        "claims": [
+                            {
+                                "statement": "No evidence of a macOS kext on host mac-prod-99 was found in the excerpts.",
+                                "artefact_id": "art-win-001",
+                                "assertion_type": "observation",
+                                "uncertainty": "None",
+                            }
+                        ]
+                    }
+                )
+            },
+        )
+
+    res_meta = await _query_ollama_grounded(
+        base_url="http://ollama.test",
+        model="qwen2.5:3b",
+        timeout=5.0,
+        question="What macOS kernel extension (kext) was loaded on host mac-prod-99?",
+        previews=previews,
+        allowed_ids={"art-win-001"},
+        transport=httpx.MockTransport(_meta_abstention_handler),
+    )
+    assert res_meta == []
+
+    # 2. Fabricated claim with zero lexical overlap in cited excerpt -> must abstain ([])
+    def _fabricated_handler(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(
+            200,
+            json={
+                "response": json.dumps(
+                    {
+                        "claims": [
+                            {
+                                "statement": "macOS kext com.evil.driver loaded on mac-prod-99.",
+                                "artefact_id": "art-win-001",
+                                "assertion_type": "observation",
+                                "uncertainty": "Low",
+                            }
+                        ]
+                    }
+                )
+            },
+        )
+
+    res_fab = await _query_ollama_grounded(
+        base_url="http://ollama.test",
+        model="qwen2.5:3b",
+        timeout=5.0,
+        question="What macOS kernel extension (kext) was loaded on host mac-prod-99?",
+        previews=previews,
+        allowed_ids={"art-win-001"},
+        transport=httpx.MockTransport(_fabricated_handler),
+    )
+    assert res_fab == []
+
+    # 3. Valid grounded claim citing matching excerpt -> must be preserved
+    def _valid_handler(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(
+            200,
+            json={
+                "response": json.dumps(
+                    {
+                        "claims": [
+                            {
+                                "statement": "Process powershell.exe was executed on WS-01 (EventID 4688).",
+                                "artefact_id": "art-win-001",
+                                "assertion_type": "observation",
+                                "uncertainty": "Verified against excerpt",
+                            }
+                        ]
+                    }
+                )
+            },
+        )
+
+    res_valid = await _query_ollama_grounded(
+        base_url="http://ollama.test",
+        model="qwen2.5:3b",
+        timeout=5.0,
+        question="Which process was executed on WS-01?",
+        previews=previews,
+        allowed_ids={"art-win-001"},
+        transport=httpx.MockTransport(_valid_handler),
+    )
+    assert res_valid is not None
+    assert len(res_valid) == 1
+    assert "powershell.exe" in res_valid[0]["statement"]
