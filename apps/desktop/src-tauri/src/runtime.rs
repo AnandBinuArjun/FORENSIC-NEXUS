@@ -163,9 +163,8 @@ impl RuntimeManager {
         self.stop_managed_backend();
         self.update("local_workstation", None, RuntimeState::Starting, "Verifying bundled runtime manifest...".into());
 
-        let binary_name = Self::verify_backend_resources(manifest_path, dist_dir).map_err(|e| {
+        let binary_name = Self::verify_backend_resources(manifest_path, dist_dir).inspect_err(|e| {
             self.update("local_workstation", None, RuntimeState::Failed, e.clone());
-            e
         })?;
         let exe_path = dist_dir.join(&binary_name);
 
