@@ -22,7 +22,7 @@
   ],
   "test_suite": {
     "backend_pytest_local": {
-      "passed": 74,
+      "passed": 76,
       "failed": 0,
       "skipped": 2,
       "skipped_reason": "POSTGRES_TEST_URL and MINIO_TEST_ENDPOINT not set on local Windows host; executed in Linux CI"

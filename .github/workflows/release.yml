@@ -8,7 +8,7 @@ on:
         required: true
         default: "v0.1.0-alpha"
       publish_ghcr:
-        description: "Publish previously scanned container images to GHCR & sign by digest (opt-in)"
+        description: "Publish previously scanned container images to GHCR & sign by digest (requires matching Git tag)"
         required: false
         type: boolean
         default: false
@@ -32,29 +32,34 @@ jobs:
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
         with:
           python-version: "3.12"
-      - name: Enforce authorised release ref (main or matching refs/tags/v*)
+      - name: Enforce staging vs publication ref authority
         env:
           CURRENT_REF: ${{ github.ref }}
           RELEASE_VERSION: ${{ inputs.version_tag }}
           PUBLISH_GHCR: ${{ inputs.publish_ghcr }}
         run: |
-          if [[ "$CURRENT_REF" != "refs/heads/main" && "$CURRENT_REF" != refs/tags/v* ]]; then
-            echo "ERROR: Release workflow may only run from main or a version tag; got $CURRENT_REF" >&2
-            exit 1
-          fi
-          if [[ "$CURRENT_REF" == refs/tags/v* && "$CURRENT_REF" != "refs/tags/${RELEASE_VERSION}" ]]; then
-            echo "ERROR: Tag ref ($CURRENT_REF) does not match requested version_tag ($RELEASE_VERSION)" >&2
-            exit 1
+          if [[ "$PUBLISH_GHCR" == "true" ]]; then
+            if [[ "$CURRENT_REF" != "refs/tags/${RELEASE_VERSION}" ]]; then
+              echo "ERROR: GHCR publication requires running from matching Git tag refs/tags/${RELEASE_VERSION}; got $CURRENT_REF" >&2
+              exit 1
+            fi
+          else
+            if [[ "$CURRENT_REF" != "refs/heads/main" && "$CURRENT_REF" != "refs/tags/${RELEASE_VERSION}" ]]; then
+              echo "ERROR: Staging runs may only execute from main or matching tag refs/tags/${RELEASE_VERSION}; got $CURRENT_REF" >&2
+              exit 1
+            fi
           fi
       - name: Install backend & validation dependencies
         run: pip install -r services/api/requirements.txt PyYAML
       - name: Validate strict SemVer & enforce canonical release acceptance gates
         env:
           RELEASE_VERSION: ${{ inputs.version_tag }}
+          SOURCE_COMMIT: ${{ github.sha }}
         run: |
           python tools/verify_release.py \
             --validate-version-only \
             --expected-version "$RELEASE_VERSION" \
+            --expected-commit "$SOURCE_COMMIT" \
             --check-gates docs/validation/validation-register.json \
             --json
       - name: Run full backend test suite & static governance checks
@@ -65,7 +70,7 @@ jobs:
           python scripts/repository/validate_repo_health.py
 
   build-and-scan-containers:
-    name: Build, Syft SBOM & Blocking Trivy Scan (${{ matrix.name }})
+    name: Build, Syft SBOM & Vulnerability Policy (${{ matrix.name }})
     needs: [validate-release-inputs]
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -85,6 +90,9 @@ jobs:
             dockerfile: services/worker/Dockerfile.forensics
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: "3.12"
       - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3
       - name: Build container image locally without publishing & record archive SHA-256
         env:
@@ -103,17 +111,7 @@ jobs:
           image: local/${{ matrix.name }}:validated
           format: cyclonedx-json
           output-file: sbom-container-${{ matrix.name }}.cdx.json
-      - name: Blocking Trivy vulnerability scan (fail on fixable CRITICAL or HIGH CVEs)
-        uses: aquasecurity/trivy-action@a9c7b0f06e461e9d4b4d1711f154ee024b8d7ab8 # v0.36.0
-        with:
-          input: image-${{ matrix.name }}.tar
-          severity: "CRITICAL,HIGH"
-          ignore-unfixed: true
-          exit-code: "1"
-          format: "json"
-          output: trivy-blocking-${{ matrix.name }}.json
-      - name: Full Trivy vulnerability inventory (including unfixed CRITICAL/HIGH)
-        if: always()
+      - name: Run full Trivy vulnerability scan (CRITICAL & HIGH, including unfixed)
         uses: aquasecurity/trivy-action@a9c7b0f06e461e9d4b4d1711f154ee024b8d7ab8 # v0.36.0
         with:
           input: image-${{ matrix.name }}.tar
@@ -121,7 +119,17 @@ jobs:
           exit-code: "0"
           format: "json"
           output: trivy-full-${{ matrix.name }}.json
+      - name: Enforce comprehensive vulnerability & exception policy (fail closed)
+        env:
+          IMG_NAME: ${{ matrix.name }}
+        run: |
+          pip install cryptography==50.0.2
+          python tools/verify_release.py \
+            --evaluate-trivy "trivy-full-${IMG_NAME}.json" \
+            --exceptions docs/security/vulnerability-exceptions.json \
+            --json
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
         with:
           name: validated-image-${{ matrix.name }}
           retention-days: 7
@@ -129,11 +137,10 @@ jobs:
             image-${{ matrix.name }}.tar
             image-${{ matrix.name }}.tar.sha256
             sbom-container-${{ matrix.name }}.cdx.json
-            trivy-blocking-${{ matrix.name }}.json
             trivy-full-${{ matrix.name }}.json
 
   prepare-and-sign-release:
-    name: Assemble Release Bundle, Keyless Sigstore Sign & Attest
+    name: Assemble Release Bundle, Keyless Sigstore Sign & Verify Attestation
     needs: [validate-release-inputs, build-and-scan-containers]
     runs-on: ubuntu-latest
     timeout-minutes: 25
@@ -235,14 +242,21 @@ jobs:
           subject-path: |
             release_bundle/SHA256SUMS.txt
             release_bundle/sbom.cdx.json
+      - name: Cryptographically verify GitHub Build Provenance Attestation
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO_NAME: ${{ github.repository }}
+        run: |
+          gh attestation verify release_bundle/SHA256SUMS.txt --repo "$REPO_NAME"
+          gh attestation verify release_bundle/sbom.cdx.json --repo "$REPO_NAME"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: forensicnexus-release-bundle
           retention-days: 30
           path: release_bundle/
 
-  publish-and-sign-containers:
-    name: Stage, Cosign by Digest, Verify & Promote (${{ matrix.name }})
+  stage-and-sign-containers:
+    name: Stage, Cosign & Attest Container Digest (${{ matrix.name }})
     needs: [prepare-and-sign-release]
     if: ${{ inputs.publish_ghcr == true }}
     runs-on: ubuntu-latest
@@ -262,27 +276,57 @@ jobs:
           - forensic-nexus-worker
           - forensic-nexus-forensics
     steps:
-      - name: Download exact previously scanned container archive & SHA-256 binding
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: "3.12"
+      - name: Download signed release bundle & previously scanned container archive
         uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: forensicnexus-release-bundle
+          path: signed_bundle
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
           name: validated-image-${{ matrix.name }}
           path: validated_img
-      - name: Verify scanned archive SHA-256 integrity before loading (no rebuild)
+      - name: Install Sigstore Cosign
+        uses: sigstore/cosign-installer@398d4b0eeef1380460a10c8013a76f728fb906ac # v3
+      - name: Verify signed bundle & bind container archive SHA-256 against signed provenance before load
         env:
           IMG_NAME: ${{ matrix.name }}
+          RELEASE_VERSION: ${{ inputs.version_tag }}
+          SOURCE_COMMIT: ${{ github.sha }}
+          REPO_NAME: ${{ github.repository }}
+          SOURCE_REF: ${{ github.ref }}
         run: |
-          (cd validated_img && sha256sum -c "image-${IMG_NAME}.tar.sha256")
+          pip install cryptography==50.0.2
+          python tools/verify_release.py \
+            --dir signed_bundle \
+            --expected-version "$RELEASE_VERSION" \
+            --expected-commit "$SOURCE_COMMIT" \
+            --require-signature \
+            --expected-cert-identity "https://github.com/${REPO_NAME}/.github/workflows/release.yml@${SOURCE_REF}" \
+            --expected-oidc-issuer "https://token.actions.githubusercontent.com" \
+            --json
+          EXPECTED_SHA=$(python -c "import json; d=json.load(open('signed_bundle/release-provenance.json')); print(d['container_archives']['${IMG_NAME}'])")
+          ACTUAL_SHA=$(sha256sum "validated_img/image-${IMG_NAME}.tar" | awk '{print $1}')
+          if [[ "$EXPECTED_SHA" != "$ACTUAL_SHA" ]]; then
+            echo "ERROR: Container archive SHA-256 mismatch against signed provenance ($ACTUAL_SHA != $EXPECTED_SHA)" >&2
+            exit 1
+          fi
       - name: Log in to GitHub Container Registry
         uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
-      - name: Push to staging tag & capture immutable registry digest (final tag withheld until signed)
+      - name: Push to staging tag, sign immutable digest, verify signature & attest
         id: stage
         env:
           IMG_NAME: ${{ matrix.name }}
           SOURCE_COMMIT: ${{ github.sha }}
+          REPO_NAME: ${{ github.repository }}
+          SOURCE_REF: ${{ github.ref }}
         run: |
           docker load --input "validated_img/image-${IMG_NAME}.tar"
           docker tag "local/${IMG_NAME}:validated" "ghcr.io/anandbinuarjun/${IMG_NAME}:staging-sha-${SOURCE_COMMIT}"
@@ -292,33 +336,97 @@ jobs:
             echo "ERROR: Invalid or missing registry digest: $DIGEST" >&2
             exit 1
           fi
-          echo "digest=${DIGEST}" >> "$GITHUB_OUTPUT"
-      - name: Install Sigstore Cosign
-        uses: sigstore/cosign-installer@398d4b0eeef1380460a10c8013a76f728fb906ac # v3
-      - name: Sign immutable digest with Cosign & independently verify signature
-        env:
-          IMG_NAME: ${{ matrix.name }}
-          IMG_DIGEST: ${{ steps.stage.outputs.digest }}
-          REPO_NAME: ${{ github.repository }}
-          SOURCE_REF: ${{ github.ref }}
-        run: |
-          cosign sign --yes "ghcr.io/anandbinuarjun/${IMG_NAME}@${IMG_DIGEST}"
+          cosign sign --yes "ghcr.io/anandbinuarjun/${IMG_NAME}@${DIGEST}"
           cosign verify \
             --certificate-identity "https://github.com/${REPO_NAME}/.github/workflows/release.yml@${SOURCE_REF}" \
             --certificate-oidc-issuer "https://token.actions.githubusercontent.com" \
-            "ghcr.io/anandbinuarjun/${IMG_NAME}@${IMG_DIGEST}"
+            "ghcr.io/anandbinuarjun/${IMG_NAME}@${DIGEST}"
+          echo "$DIGEST" > "digest-${IMG_NAME}.txt"
+          echo "digest=${DIGEST}" >> "$GITHUB_OUTPUT"
       - name: Generate GitHub Build Provenance Attestation for verified digest
         uses: actions/attest-build-provenance@e8998f949152b193b063cb0ec769d69d929409be # v2
         with:
           subject-name: ghcr.io/anandbinuarjun/${{ matrix.name }}
           subject-digest: ${{ steps.stage.outputs.digest }}
           push-to-registry: true
-      - name: Promote verified & signed digest to final release version tag
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: staged-digest-${{ matrix.name }}
+          retention-days: 7
+          path: digest-${{ matrix.name }}.txt
+
+  promote-verified-release:
+    name: Coordinate All-4-Image Final Promotion & Signed Manifest
+    needs: [stage-and-sign-containers]
+    if: ${{ inputs.publish_ghcr == true }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: release-approval
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
+    steps:
+      - name: Download all four verified container digests
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          pattern: staged-digest-*
+          path: staged_digests
+          merge-multiple: true
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Install Sigstore Cosign
+        uses: sigstore/cosign-installer@398d4b0eeef1380460a10c8013a76f728fb906ac # v3
+      - name: Verify complete 4-image set, sign final manifest & promote verified digests to version tag
         env:
-          IMG_NAME: ${{ matrix.name }}
-          IMG_DIGEST: ${{ steps.stage.outputs.digest }}
           RELEASE_VERSION: ${{ inputs.version_tag }}
+          SOURCE_COMMIT: ${{ github.sha }}
+          REPO_NAME: ${{ github.repository }}
+          SOURCE_REF: ${{ github.ref }}
         run: |
-          docker buildx imagetools create \
-            --tag "ghcr.io/anandbinuarjun/${IMG_NAME}:${RELEASE_VERSION}" \
-            "ghcr.io/anandbinuarjun/${IMG_NAME}@${IMG_DIGEST}"
+          python - <<'PY'
+          import json, os, re
+          from pathlib import Path
+
+          imgs = ["forensic-nexus-api", "forensic-nexus-web", "forensic-nexus-worker", "forensic-nexus-forensics"]
+          digests = {}
+          for img in imgs:
+              p = Path("staged_digests") / f"digest-{img}.txt"
+              if not p.is_file():
+                  raise SystemExit(f"Incomplete release set: missing {p}")
+              d = p.read_text(encoding="utf-8").strip()
+              if not re.fullmatch(r"sha256:[0-9a-f]{64}", d):
+                  raise SystemExit(f"Invalid digest for {img}: {d}")
+              digests[img] = d
+          manifest = {
+              "release_version": os.environ["RELEASE_VERSION"],
+              "source_commit": os.environ["SOURCE_COMMIT"],
+              "source_ref": os.environ["SOURCE_REF"],
+              "repository": os.environ["REPO_NAME"],
+              "container_digests": digests,
+          }
+          Path("final-release-manifest.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
+          PY
+          cosign sign-blob --yes --bundle final-release-manifest.json.sigstore.json final-release-manifest.json
+          cosign verify-blob \
+            --bundle final-release-manifest.json.sigstore.json \
+            --certificate-identity "https://github.com/${REPO_NAME}/.github/workflows/release.yml@${SOURCE_REF}" \
+            --certificate-oidc-issuer "https://token.actions.githubusercontent.com" \
+            final-release-manifest.json
+          for img in forensic-nexus-api forensic-nexus-web forensic-nexus-worker forensic-nexus-forensics; do
+            DIGEST=$(cat "staged_digests/digest-${img}.txt")
+            docker buildx imagetools create \
+              --tag "ghcr.io/anandbinuarjun/${img}:${RELEASE_VERSION}" \
+              "ghcr.io/anandbinuarjun/${img}@${DIGEST}"
+          done
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: final-signed-release-manifest
+          retention-days: 30
+          path: |
+            final-release-manifest.json
+            final-release-manifest.json.sigstore.json

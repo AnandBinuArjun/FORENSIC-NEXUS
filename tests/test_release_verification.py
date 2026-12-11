@@ -17,8 +17,10 @@ sys.path.insert(0, str(ROOT / "tools"))
 from generate_sbom import build_sbom  # noqa: E402
 from verify_release import (  # noqa: E402
     enforce_release_acceptance_gates,
+    evaluate_trivy_report,
     parse_sha256sums,
     validate_release_version,
+    validate_vulnerability_exceptions,
     verify_release_dir,
 )
 
@@ -296,3 +298,85 @@ def test_release_verifier_rejects_archive_substitution_missing_container_sboms_a
     res_sbom = verify_release_dir(rel_dir, expected_version="v0.1.0-alpha")
     assert res_sbom["verified"] is False
     assert any("invalid bomFormat" in e for e in res_sbom["errors"])
+
+
+def test_release_verifier_rejects_unauthenticated_mandatory_files_and_incomplete_container_set(tmp_path: Path) -> None:
+    """Task 9: Reject mandatory files omitted from SHA256SUMS.txt and incomplete 4-image release sets."""
+    rel_dir, _, _ = _create_valid_release_dir(tmp_path)
+
+    # 1. Incomplete container digest set (only 1 of 4 images)
+    prov_path = rel_dir / "release-provenance.json"
+    prov = json.loads(prov_path.read_text(encoding="utf-8"))
+    prov["container_digests"] = {"forensic-nexus-api": "sha256:" + ("1" * 64)}
+    prov_path.write_text(json.dumps(prov, indent=2) + "\n", encoding="utf-8")
+    files = ["sbom.cdx.json", "release-provenance.json", "LICENSE"]
+    sums = "\n".join(f"{hashlib.sha256((rel_dir / f).read_bytes()).hexdigest()}  {f}" for f in files) + "\n"
+    (rel_dir / "SHA256SUMS.txt").write_text(sums, encoding="utf-8")
+
+    res_inc = verify_release_dir(rel_dir, require_all_container_digests=True)
+    assert res_inc["verified"] is False
+    assert any("Incomplete container release set" in e for e in res_inc["errors"])
+
+    # 2. Mandatory sbom.cdx.json omitted from SHA256SUMS.txt
+    partial_sums = f"{hashlib.sha256((rel_dir / 'LICENSE').read_bytes()).hexdigest()}  LICENSE\n"
+    (rel_dir / "SHA256SUMS.txt").write_text(partial_sums, encoding="utf-8")
+    res_unauth = verify_release_dir(rel_dir, allow_unexpected_files=True)
+    assert res_unauth["verified"] is False
+    assert any("not listed in SHA256SUMS.txt" in e for e in res_unauth["errors"])
+
+
+def test_trivy_policy_enforces_unfixed_critical_fixable_high_and_rejects_expired_exceptions(tmp_path: Path) -> None:
+    """Task 3 & 9: Fail closed on unapproved unfixed CRITICAL, fixable HIGH, malformed reports, and expired exceptions."""
+    # 1. Canonical empty exceptions file is valid
+    _, canonical_errs = validate_vulnerability_exceptions(ROOT / "docs" / "security" / "vulnerability-exceptions.json")
+    assert canonical_errs == []
+
+    # 2. Malformed Trivy report fails closed
+    bad_trivy = tmp_path / "bad.json"
+    bad_trivy.write_text('{"not_results": []}', encoding="utf-8")
+    assert any("missing 'Results'" in e for e in evaluate_trivy_report(bad_trivy))
+
+    # 3. Unfixed CRITICAL + fixable HIGH blocked without exceptions
+    trivy_rep = tmp_path / "trivy.json"
+    trivy_rep.write_text(
+        json.dumps(
+            {
+                "Results": [
+                    {
+                        "Vulnerabilities": [
+                            {"VulnerabilityID": "CVE-2026-99991", "Severity": "CRITICAL", "PkgName": "openssl"},
+                            {"VulnerabilityID": "CVE-2026-99992", "Severity": "HIGH", "PkgName": "zlib", "FixedVersion": "1.3.2"},
+                        ]
+                    }
+                ]
+            }
+        ),
+        encoding="utf-8",
+    )
+    errs = evaluate_trivy_report(trivy_rep, ROOT / "docs" / "security" / "vulnerability-exceptions.json")
+    assert any("CVE-2026-99991" in e and "unfixed CRITICAL" in e for e in errs)
+    assert any("CVE-2026-99992" in e and "fixable HIGH" in e for e in errs)
+
+    # 4. Expired exception is rejected
+    exp_file = tmp_path / "expired.json"
+    exp_file.write_text(
+        json.dumps(
+            {
+                "exceptions": [
+                    {
+                        "cve_id": "CVE-2026-99991",
+                        "component": "openssl",
+                        "severity": "CRITICAL",
+                        "exploitability_assessment": "Not reachable",
+                        "compensating_controls": "Network isolated",
+                        "owner": "@AnandBinuArjun",
+                        "expires_at": "2020-01-01T00:00:00Z",
+                        "remediation_plan": "Upgrade base image",
+                    }
+                ]
+            }
+        ),
+        encoding="utf-8",
+    )
+    exp_errs = evaluate_trivy_report(trivy_rep, exp_file)
+    assert any("Expired vulnerability exception rejected" in e for e in exp_errs)

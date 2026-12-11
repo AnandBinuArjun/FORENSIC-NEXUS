@@ -210,6 +210,80 @@ def validate_cyclonedx_sbom(sbom_path: Path, *, expected_version: str | None = N
     return len(components), errors
 
 
+def validate_vulnerability_exceptions(exceptions_path: Path) -> tuple[dict[str, dict[str, Any]], list[str]]:
+    """Validate vulnerability exception policy JSON and reject any expired or incomplete exception."""
+    errors: list[str] = []
+    valid_map: dict[str, dict[str, Any]] = {}
+    if not exceptions_path.is_file():
+        return valid_map, [f"Missing vulnerability exceptions policy file: {exceptions_path}"]
+    try:
+        data = json.loads(exceptions_path.read_text(encoding="utf-8"))
+    except Exception as exc:
+        return valid_map, [f"Malformed vulnerability exceptions JSON: {exc}"]
+
+    raw = data.get("exceptions")
+    if not isinstance(raw, list):
+        return valid_map, ["vulnerability-exceptions.json must contain an 'exceptions' list"]
+
+    required_fields = (
+        "cve_id", "component", "severity", "exploitability_assessment",
+        "compensating_controls", "owner", "expires_at", "remediation_plan",
+    )
+    now = datetime.now(timezone.utc)
+    for idx, exc in enumerate(raw):
+        if not isinstance(exc, dict):
+            errors.append(f"Exception[{idx}] must be a JSON object")
+            continue
+        missing = [f for f in required_fields if not exc.get(f)]
+        if missing:
+            errors.append(f"Exception[{idx}] ({exc.get('cve_id', 'unknown')}) missing required fields: {missing}")
+            continue
+        try:
+            exp = datetime.fromisoformat(str(exc["expires_at"]).replace("Z", "+00:00"))
+        except ValueError:
+            errors.append(f"Exception {exc['cve_id']!r} has invalid ISO-8601 expires_at: {exc['expires_at']!r}")
+            continue
+        if exp <= now:
+            errors.append(f"Expired vulnerability exception rejected: {exc['cve_id']} (expired {exc['expires_at']})")
+            continue
+        valid_map[str(exc["cve_id"])] = exc
+    return valid_map, errors
+
+
+def evaluate_trivy_report(report_path: Path, exceptions_path: Path | None = None) -> list[str]:
+    """
+    Fail closed on malformed Trivy JSON reports, any unapproved fixable CRITICAL/HIGH CVE,
+    or any unapproved unfixed CRITICAL CVE.
+    """
+    if not report_path.is_file():
+        return [f"Missing Trivy vulnerability report: {report_path}"]
+    try:
+        report = json.loads(report_path.read_text(encoding="utf-8"))
+    except Exception as exc:
+        return [f"Malformed Trivy JSON report {report_path.name}: {exc}"]
+    if not isinstance(report, dict) or "Results" not in report:
+        return [f"Invalid Trivy report schema in {report_path.name}: missing 'Results'"]
+
+    approved: dict[str, dict[str, Any]] = {}
+    errors: list[str] = []
+    if exceptions_path is not None:
+        approved, exc_errs = validate_vulnerability_exceptions(exceptions_path)
+        errors.extend(exc_errs)
+
+    for res in report.get("Results") or []:
+        for vuln in res.get("Vulnerabilities") or []:
+            cve = str(vuln.get("VulnerabilityID", "UNKNOWN"))
+            sev = str(vuln.get("Severity", "")).upper()
+            pkg = str(vuln.get("PkgName", "unknown"))
+            fixed = bool(vuln.get("FixedVersion"))
+            if sev == "CRITICAL" and cve not in approved:
+                status = "fixable" if fixed else "unfixed"
+                errors.append(f"Blocking {status} CRITICAL vulnerability in {pkg}: {cve} (no active approved exception)")
+            elif sev == "HIGH" and fixed and cve not in approved:
+                errors.append(f"Blocking fixable HIGH vulnerability in {pkg}: {cve} (no active approved exception)")
+    return errors
+
+
 def _sha256_file(path: Path) -> str:
     h = hashlib.sha256()
     with path.open("rb") as fh:
@@ -288,6 +362,7 @@ def verify_release_dir(
     expected_image_digests: dict[str, str] | None = None,
     expected_archive_hashes: dict[str, str] | None = None,
     require_container_sboms: bool = False,
+    require_all_container_digests: bool = False,
     allow_unexpected_files: bool = False,
 ) -> dict[str, Any]:
     errors: list[str] = []
@@ -363,7 +438,11 @@ def verify_release_dir(
         if unexpected:
             errors.append(f"Unexpected unverified artefact(s) in release directory: {unexpected}")
 
-    # 3. Validate Application CycloneDX SBOM & optional Container SBOMs
+    # 3. Validate Application CycloneDX SBOM & optional Container SBOMs (must be authenticated in SHA256SUMS.txt)
+    if "sbom.cdx.json" not in expected_sums:
+        errors.append("Mandatory application SBOM 'sbom.cdx.json' is not listed in SHA256SUMS.txt")
+    if "release-provenance.json" not in expected_sums:
+        errors.append("Mandatory provenance file 'release-provenance.json' is not listed in SHA256SUMS.txt")
     sbom_count, sbom_errs = validate_cyclonedx_sbom(release_dir / "sbom.cdx.json", expected_version=expected_version)
     errors.extend(sbom_errs)
     checks["sbom_components"] = sbom_count
@@ -428,6 +507,11 @@ def verify_release_dir(
                         prov_errs.append(
                             f"Container digest mismatch for {img!r}: expected {exp_dig!r}, got {rec_d.get(img)!r}"
                         )
+            if require_all_container_digests:
+                rec_d = recorded_digests if isinstance(recorded_digests, dict) else {}
+                missing_imgs = [img for img in MANDATORY_CONTAINER_IMAGES if not DIGEST_RE.fullmatch(str(rec_d.get(img, "")))]
+                if missing_imgs:
+                    prov_errs.append(f"Incomplete container release set; missing valid digests for: {missing_imgs}")
         except Exception as exc:
             prov_errs.append(f"Failed to parse release-provenance.json: {exc}")
     else:
@@ -489,6 +573,9 @@ def main() -> int:
     parser.add_argument("--expected-cert-identity", default=None, help="Exact Sigstore OIDC certificate identity URL")
     parser.add_argument("--expected-oidc-issuer", default="https://token.actions.githubusercontent.com", help="Expected Sigstore OIDC issuer URL")
     parser.add_argument("--require-container-sboms", action="store_true", help="Require all 4 mandatory container CycloneDX SBOMs")
+    parser.add_argument("--require-all-container-digests", action="store_true", help="Require all 4 container digests in provenance")
+    parser.add_argument("--evaluate-trivy", type=Path, default=None, help="Evaluate a Trivy JSON report against vulnerability-exceptions.json")
+    parser.add_argument("--exceptions", type=Path, default=None, help="Path to vulnerability-exceptions.json policy")
     parser.add_argument("--check-gates", type=Path, default=None, help="Path to validation-register.json to enforce release classification gates")
     parser.add_argument("--require-commit-match", action="store_true", help="Require validation register reference_commit to match --expected-commit")
     parser.add_argument("--validate-version-only", action="store_true", help="Validate --expected-version (and optional --check-gates) without scanning a directory")
@@ -498,7 +585,10 @@ def main() -> int:
     errors: list[str] = []
     result: dict[str, Any] = {"verified": True, "errors": [], "checks": {}}
 
-    if args.validate_version_only:
+    if args.evaluate_trivy is not None:
+        trivy_errs = evaluate_trivy_report(args.evaluate_trivy, args.exceptions)
+        result = {"verified": len(trivy_errs) == 0, "errors": trivy_errs, "checks": {"trivy_report": str(args.evaluate_trivy)}}
+    elif args.validate_version_only:
         if not args.expected_version:
             errors.append("--expected-version is required with --validate-version-only")
         else:
@@ -532,6 +622,7 @@ def main() -> int:
             expected_cert_identity=args.expected_cert_identity,
             expected_oidc_issuer=args.expected_oidc_issuer,
             require_container_sboms=args.require_container_sboms,
+            require_all_container_digests=args.require_all_container_digests,
         )
         if args.check_gates is not None and args.expected_version:
             gate_errs = enforce_release_acceptance_gates(
