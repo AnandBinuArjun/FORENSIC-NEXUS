@@ -3,7 +3,7 @@
   "specVersion": "1.5",
   "version": 1,
   "metadata": {
-    "timestamp": "2026-12-11T17:53:15.358129+00:00",
+    "timestamp": "2026-12-11T18:04:11.326517+00:00",
     "component": {
       "type": "application",
       "bom-ref": "pkg:github/AnandBinuArjun/FORENSIC-NEXUS@0.1.0-alpha",
@@ -20,7 +20,7 @@
     "properties": [
       {
         "name": "forensicnexus:source_commit",
-        "value": "571742cfbb1d2df078c531ec27dd00cf689f5bd1"
+        "value": "8f49d28fe85c89f86fae2ae7fee049abc2547e9d"
       },
       {
         "name": "forensicnexus:release_classification",
@@ -28,7 +28,7 @@
       },
       {
         "name": "forensicnexus:lockfile_sha256:services/api/requirements.txt",
-        "value": "44ce09abe14630c3c6edb62ae8510878721e2d37889d6777fb37774c9a6e31aa"
+        "value": "cfa485cb609f72814bbf5e6b65fa12e14e4dc943cfdb939c933c0df426b2336c"
       },
       {
         "name": "forensicnexus:lockfile_sha256:services/worker/requirements.txt",
@@ -93,6 +93,13 @@
       "name": "typescript",
       "version": "5.7.3",
       "purl": "pkg:npm/typescript@5.7.3"
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:pypi/PyJWT@2.15.1",
+      "name": "PyJWT",
+      "version": "2.15.1",
+      "purl": "pkg:pypi/PyJWT@2.15.1"
     },
     {
       "type": "library",
@@ -177,13 +184,6 @@
       "name": "pytest",
       "version": "9.2.0",
       "purl": "pkg:pypi/pytest@9.2.0"
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:pypi/python-jose@3.5.0",
-      "name": "python-jose",
-      "version": "3.5.0",
-      "purl": "pkg:pypi/python-jose@3.5.0"
     },
     {
       "type": "library",

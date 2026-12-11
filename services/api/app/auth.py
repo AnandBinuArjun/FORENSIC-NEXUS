@@ -12,7 +12,8 @@ from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric import rsa
 from fastapi import Depends, Request
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
-from jose import JWTError, jwt
+import jwt
+from jwt import PyJWK, PyJWTError
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -86,6 +87,8 @@ def _int_to_b64url(val: int) -> str:
     return base64.urlsafe_b64encode(raw).rstrip(b"=").decode("ascii")
 
 
+_KTY_TO_ALG = {"RSA": "RS256", "EC": "ES256", "OKP": "EdDSA"}
+
 _DEV_IDP = DevLocalIdP()
 _JWKS_CACHE: dict[str, tuple[float, list[dict[str, Any]]]] = {}
 
@@ -112,7 +115,7 @@ async def verify_bearer_token(token: str, settings: Settings) -> CurrentUser:
     """Validate OIDC JWT signature, issuer, audience, and expiry."""
     try:
         unverified_header = jwt.get_unverified_header(token)
-    except JWTError as exc:
+    except PyJWTError as exc:
         raise ProblemException(401, "Unauthorized", "Malformed JWT header") from exc
 
     alg = unverified_header.get("alg")
@@ -129,16 +132,23 @@ async def verify_bearer_token(token: str, settings: Settings) -> CurrentUser:
     if key_dict is None:
         raise ProblemException(401, "Unauthorized", "Signing key not found in JWKS")
 
+    # Pin the verification algorithm to the JWK key type (prevents algorithm-confusion attacks):
+    # the token header 'alg' must equal the algorithm implied by the trusted key's 'kty'.
+    expected_alg = _KTY_TO_ALG.get(str(key_dict.get("kty", "")))
+    if expected_alg is None or alg != expected_alg:
+        raise ProblemException(401, "Unauthorized", "JWT algorithm does not match trusted signing key type")
+
     try:
+        verification_key = PyJWK.from_dict(key_dict).key
         claims = jwt.decode(
             token,
-            key_dict,
-            algorithms=["RS256", "ES256", "EdDSA"],
+            verification_key,
+            algorithms=[expected_alg],
             audience=settings.oidc_audience,
             issuer=settings.oidc_issuer,
-            options={"require_exp": True, "require_sub": True},
+            options={"require": ["exp", "sub", "iss", "aud"]},
         )
-    except JWTError as exc:
+    except PyJWTError as exc:
         raise ProblemException(401, "Unauthorized", f"Invalid token: {exc}") from exc
 
     subject = str(claims["sub"])
