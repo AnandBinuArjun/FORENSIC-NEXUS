@@ -337,6 +337,8 @@ def main() -> int:
             cdp.call("Runtime.enable")
             cdp.call("Emulation.setDeviceMetricsOverride", {"width": 1920, "height": 1080, "deviceScaleFactor": 1, "mobile": False})
 
+            commit_short = subprocess.run(["git", "rev-parse", "--short", "HEAD"], capture_output=True, text=True).stdout.strip() or "uncommitted"
+
             def snap(filename: str, route: str, dataset: str) -> None:
                 p = OUT_DIR / filename
                 sha = cdp.screenshot(p)
@@ -345,6 +347,10 @@ def main() -> int:
                         "file": filename,
                         "route": route,
                         "viewport": "1920x1080",
+                        "app_version": "0.1.0-alpha",
+                        "capture_commit": commit_short,
+                        "capture_origin": "local-headless-edge-cdp",
+                        "workflow_run_id": None,
                         "browser": "Microsoft Edge Headless (CDP)",
                         "dataset": dataset,
                         "sha256": sha,
@@ -364,50 +370,99 @@ def main() -> int:
             time.sleep(2.2)
             snap("02-dashboard.png", "/", f"synthetic-lab-cases:{case_id}")
 
-            # 03: Case Workspace — Evidence Vault, Hex/ASCII Explorer & Chain of Custody
+            def click_tab(label: str) -> None:
+                cdp.eval_js(
+                    f"(() => {{ const b = Array.from(document.querySelectorAll('nav[aria-label=\"Case workspace tabs\"] button')).find(x => x.textContent && x.textContent.includes({json.dumps(label)})); if (b) b.click(); }})()"
+                )
+
+            # 03: Case Workspace — Evidence Vault, Hex/ASCII Explorer & Trust Lens
             cdp.call("Page.navigate", {"url": f"http://127.0.0.1:3000/cases/{case_id}"})
             time.sleep(2.5)
-            # Click first Inspect button to open Hex/ASCII viewer & custody chain
-            cdp.eval_js(
-                "(() => { const b = Array.from(document.querySelectorAll('button')).find(x => x.textContent && x.textContent.includes('Inspect')); if (b) b.click(); })()"
-            )
-            time.sleep(1.5)
             snap("03-case-workspace.png", f"/cases/{case_id}#evidence", f"synthetic-lab:{case_id}")
 
             # 04: Jobs & Runs tab
-            cdp.eval_js(
-                "(() => { const b = Array.from(document.querySelectorAll('button')).find(x => x.textContent && x.textContent.trim() === 'Jobs & Runs'); if (b) b.click(); })()"
-            )
+            click_tab("Jobs & Runs")
             time.sleep(1.2)
             snap("04-jobs-runs.png", f"/cases/{case_id}#runs", f"synthetic-lab:{case_id}")
 
             # 05: Timeline tab
-            cdp.eval_js(
-                "(() => { const b = Array.from(document.querySelectorAll('button')).find(x => x.textContent && x.textContent.trim() === 'Timeline'); if (b) b.click(); })()"
-            )
+            click_tab("Timeline")
             time.sleep(1.2)
             snap("05-investigation-timeline.png", f"/cases/{case_id}#timeline", f"synthetic-lab:{case_id}")
 
             # 06: Findings & Reports tab
-            cdp.eval_js(
-                "(() => { const b = Array.from(document.querySelectorAll('button')).find(x => x.textContent && x.textContent.trim() === 'Findings & Reports'); if (b) b.click(); })()"
-            )
+            click_tab("Findings & Reports")
             time.sleep(1.2)
             snap("06-findings-reports.png", f"/cases/{case_id}#findings", f"synthetic-lab:{case_id}")
 
             # 07: Entity Graph tab
-            cdp.eval_js(
-                "(() => { const b = Array.from(document.querySelectorAll('button')).find(x => x.textContent && x.textContent.trim() === 'Entity Graph'); if (b) b.click(); })()"
-            )
+            click_tab("Entity Graph")
             time.sleep(1.2)
             snap("07-entity-graph.png", f"/cases/{case_id}#graph", f"synthetic-lab:{case_id}")
 
-            # 08: Local AI Panel tab
-            cdp.eval_js(
-                "(() => { const b = Array.from(document.querySelectorAll('button')).find(x => x.textContent && x.textContent.trim() === 'Local AI Panel'); if (b) b.click(); })()"
-            )
+            # 08: Nexus Copilot tab
+            click_tab("Nexus Copilot")
             time.sleep(1.2)
             snap("08-ai-assistant.png", f"/cases/{case_id}#ai", f"synthetic-lab:{case_id}")
+
+            # 12: Custody Ledger tab
+            click_tab("Custody Ledger")
+            time.sleep(1.2)
+            snap("12-custody-ledger.png", f"/cases/{case_id}#custody", f"synthetic-lab:{case_id}")
+
+            # 13: Case Admin (RBAC & Audit) tab
+            click_tab("Case Admin")
+            time.sleep(1.2)
+            snap("13-case-admin.png", f"/cases/{case_id}#admin", f"synthetic-lab:{case_id}")
+
+            # 09: Platinum Light Theme on Case Workspace (Evidence & Trust Lens)
+            click_tab("Evidence & Hex")
+            cdp.eval_js("document.documentElement.setAttribute('data-theme', 'light');")
+            time.sleep(1.0)
+            snap("09-light-theme.png", f"/cases/{case_id}#light", f"synthetic-lab:{case_id}")
+
+            # 10: Command Palette overlay in Carbon Dark
+            cdp.eval_js(
+                "(() => { document.documentElement.setAttribute('data-theme', 'dark'); const b = document.querySelector('button[aria-label=\"Open command palette\"]'); if (b) b.click(); })()"
+            )
+            time.sleep(0.8)
+            snap("10-command-palette.png", f"/cases/{case_id}#cmd", f"synthetic-lab:{case_id}")
+            cdp.eval_js("document.querySelector('[role=\"dialog\"] button')?.click();")
+            time.sleep(0.4)
+
+            # 14: Specialist Forensic Studios & Method Register
+            cdp.call("Page.navigate", {"url": "http://127.0.0.1:3000/studios"})
+            time.sleep(2.0)
+            snap("14-forensic-studios.png", "/studios", "live-method-register")
+
+            # 15: System Health & Security Posture
+            cdp.call("Page.navigate", {"url": "http://127.0.0.1:3000/health"})
+            time.sleep(2.0)
+            snap("15-system-health.png", "/health", "live-health-probes")
+
+            # 11: Mobile 390x844 responsive Command Centre + overflow check
+            cdp.call("Emulation.setDeviceMetricsOverride", {"width": 390, "height": 844, "deviceScaleFactor": 2, "mobile": True})
+            cdp.call("Page.navigate", {"url": "http://127.0.0.1:3000/"})
+            time.sleep(2.0)
+            overflow = cdp.eval_js("document.documentElement.scrollWidth > window.innerWidth")
+            p11 = OUT_DIR / "11-mobile-dashboard.png"
+            sha11 = cdp.screenshot(p11)
+            records.append(
+                {
+                    "file": "11-mobile-dashboard.png",
+                    "route": "/",
+                    "viewport": "390x844",
+                    "app_version": "0.1.0-alpha",
+                    "capture_commit": commit_short,
+                    "capture_origin": "local-headless-edge-cdp",
+                    "workflow_run_id": None,
+                    "browser": "Microsoft Edge Headless (CDP)",
+                    "dataset": f"synthetic-lab-mobile:{case_id} (overflow={overflow})",
+                    "sha256": sha11,
+                    "captured_at": now_iso,
+                }
+            )
+            print(f"[CAPTURED] 11-mobile-dashboard.png ({p11.stat().st_size} bytes, sha256={sha11[:12]}..., overflow={overflow})")
 
         finally:
             cdp.close()

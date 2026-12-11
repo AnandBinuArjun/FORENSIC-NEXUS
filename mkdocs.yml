@@ -48,6 +48,9 @@ nav:
       - Linux Lab Setup: LINUX_LAB_SETUP.md
       - Windows WSL2 Setup: WINDOWS_WSL_SETUP.md
       - Screenshots: SCREENSHOTS.md
+      - Design System: DESIGN_SYSTEM.md
+      - Screen Inventory: SCREEN_INVENTORY.md
+      - Accessibility: ACCESSIBILITY.md
       - FAQ: FAQ.md
       - Troubleshooting: TROUBLESHOOTING.md
       - Glossary: GLOSSARY.md
@@ -72,6 +75,7 @@ nav:
       - Cryptographic & DR Validation: validation/CRYPTOGRAPHIC_VALIDATION.md
       - Disaster Recovery Results: validation/DISASTER_RECOVERY_RESULTS.md
       - Final Technical Validation Report: validation/FINAL_TECHNICAL_VALIDATION_REPORT.md
+      - UI Validation Report: validation/UI_VALIDATION_REPORT.md
       - Validation Summary: validation/VALIDATION_SUMMARY.md
       - Release Acceptance Criteria: RELEASE_ACCEPTANCE_CRITERIA.md
       - Release Notes v0.1.0-alpha: RELEASE_NOTES_v0.1.0-alpha.md
@@ -86,6 +90,7 @@ nav:
       - Case 04 Network Forensics: case-studies/CASE_04_NETWORK_FORENSICS.md
       - Case 05 Cloud Forensics: case-studies/CASE_05_CLOUD_FORENSICS.md
   - Audits:
+      - UI Migration Report: audits/UI_MIGRATION_REPORT.md
       - Final Showcase Validation: audits/FINAL_SHOWCASE_VALIDATION.md
       - Final Documentation Review: audits/FINAL_DOCUMENTATION_REVIEW.md
       - Phase 6 Implementation Report: audits/PHASE_6_IMPLEMENTATION_REPORT.md

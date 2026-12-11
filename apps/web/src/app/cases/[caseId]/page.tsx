@@ -1,103 +1,72 @@
 "use client";
 
-import React, { use, useEffect, useState } from "react";
+import React, { use, useCallback, useEffect, useState } from "react";
+import Link from "next/link";
 import {
-  API_BASE,
+  AIPolicyResponse,
   apiFetch,
+  ArtefactItem,
+  AuditLogItem,
   CaseItem,
   CustodyChainResponse,
+  EventItem,
   EvidenceItem,
+  EvidencePreviewResponse,
+  FindingItem,
+  GraphResponse,
   makeIdempotencyKey,
+  MembershipItem,
+  ReportItem,
+  RunItem,
 } from "@/lib/api";
+import { useWorkspace } from "@/lib/workspace-context";
+import { EntityGraphCanvas } from "@/components/EntityGraphCanvas";
+import { TrustLensPanel } from "@/components/case/TrustLensPanel";
+import { EvidenceVaultTab } from "@/components/case/EvidenceVaultTab";
+import { CustodyLedgerTab } from "@/components/case/CustodyLedgerTab";
+import { ForensicStudiosTab } from "@/components/case/ForensicStudiosTab";
+import { TimelineTab } from "@/components/case/TimelineTab";
+import { FindingsReportsTab } from "@/components/case/FindingsReportsTab";
+import { CopilotTab } from "@/components/case/CopilotTab";
+import { CaseAdminTab } from "@/components/case/CaseAdminTab";
+import {
+  IconClock,
+  IconCpu,
+  IconDatabase,
+  IconFileCheck,
+  IconLink,
+  IconMaximize,
+  IconNetwork,
+  IconSparkles,
+  IconUsers,
+} from "@/components/ui/Icons";
+import {
+  CopyHashChip,
+  EmptyState,
+  ErrorAlert,
+  mapStatusToTone,
+  SkeletonBlock,
+  StatusBadge,
+} from "@/components/ui/Primitives";
 
-type TabId = "evidence" | "runs" | "timeline" | "findings" | "graph" | "ai";
-
-interface RunItem {
-  id: string;
-  evidence_id: string;
-  method_id: string;
-  method_version: string;
-  status: string;
-  manifest: Record<string, unknown>;
-  created_by: string;
-  created_at: string;
-}
-
-interface EventItem {
-  id: string;
-  artefact_id: string;
-  event_type: string;
-  original_time: string | null;
-  utc_time: string | null;
-  uncertainty: Record<string, unknown>;
-}
-
-interface ArtefactItem {
-  id: string;
-  run_id: string;
-  locator: Record<string, unknown>;
-  payload: Record<string, unknown>;
-}
-
-interface FindingItem {
-  id: string;
-  revision: number;
-  author: string;
-  reviewer: string | null;
-  status: string;
-  body: Record<string, unknown>;
-}
-
-interface ReportItem {
-  id: string;
-  title: string;
-  manifest_hash: string;
-  key_id: string;
-  created_by: string;
-  created_at: string;
-}
-
-interface GraphResponse {
-  nodes: Array<{ id: string; entity_type: string; label: string }>;
-  edges: Array<{
-    id: string;
-    source_label: string;
-    relation: string;
-    target_label: string;
-    artefact_id: string;
-    assertion_type: string;
-    confidence: number;
-  }>;
-}
-
-interface AIResponse {
-  status: string;
-  provider: string;
-  abstained: boolean;
-  summary: string;
-  claims: Array<{ statement: string; assertion_type: string; artefact_id: string; uncertainty: string }>;
-  injection_warnings: string[];
-  redacted_excerpts_preview: Array<{ artefact_id: string; excerpt: string }>;
-}
-
-async function sha256File(file: File): Promise<string> {
-  const buf = await file.arrayBuffer();
-  const digest = await crypto.subtle.digest("SHA-256", buf);
-  return Array.from(new Uint8Array(digest))
-    .map((b) => b.toString(16).padStart(2, "0"))
-    .join("");
-}
+type TabId = "evidence" | "custody" | "runs" | "timeline" | "findings" | "graph" | "ai" | "admin";
 
 export default function CaseWorkspacePage({ params }: { params: Promise<{ caseId: string }> }) {
   const { caseId } = use(params);
-  const [token, setToken] = useState("");
+  const { token, methods, pushNotification } = useWorkspace();
+
   const [activeTab, setActiveTab] = useState<TabId>("evidence");
+  const [leftOpen, setLeftOpen] = useState(true);
+  const [rightOpen, setRightOpen] = useState(true);
+  const [loading, setLoading] = useState(false);
 
   const [caseData, setCaseData] = useState<CaseItem | null>(null);
   const [evidenceList, setEvidenceList] = useState<EvidenceItem[]>([]);
   const [selectedEvidence, setSelectedEvidence] = useState<EvidenceItem | null>(null);
   const [custody, setCustody] = useState<CustodyChainResponse | null>(null);
-  const [preview, setPreview] = useState<{ hex_dump: string; safe_ascii: string; total_size_bytes: number } | null>(null);
+  const [preview, setPreview] = useState<EvidencePreviewResponse | null>(null);
+  const [previewOffset, setPreviewOffset] = useState(0);
+  const [previewLength, setPreviewLength] = useState(512);
   const [manifestJson, setManifestJson] = useState<string | null>(null);
 
   const [runs, setRuns] = useState<RunItem[]>([]);
@@ -106,52 +75,116 @@ export default function CaseWorkspacePage({ params }: { params: Promise<{ caseId
   const [findings, setFindings] = useState<FindingItem[]>([]);
   const [reports, setReports] = useState<ReportItem[]>([]);
   const [graph, setGraph] = useState<GraphResponse | null>(null);
-  const [showOriginalTime, setShowOriginalTime] = useState(false);
+  const [aiPolicy, setAiPolicy] = useState<AIPolicyResponse | null>(null);
+  const [memberships, setMemberships] = useState<MembershipItem[]>([]);
+  const [auditLogs, setAuditLogs] = useState<AuditLogItem[]>([]);
+  const [auditBlocked, setAuditBlocked] = useState(false);
+
+  const [caseNotes, setCaseNotes] = useState("");
+  const [bookmarkedEvents, setBookmarkedEvents] = useState<string[]>([]);
 
   const [error, setError] = useState<string | null>(null);
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
 
-  // Ingest state
-  const [file, setFile] = useState<File | null>(null);
-  const [sourceType, setSourceType] = useState("evtx");
-  const [sourceIdentifier, setSourceIdentifier] = useState("");
-  const [acqTool, setAcqTool] = useState("lab-export");
-  const [acqToolVersion, setAcqToolVersion] = useState("1.0");
-  const [acqAuthority, setAcqAuthority] = useState("");
-  const [ingesting, setIngesting] = useState(false);
+  // Strict cross-case state reset when switching investigations
+  useEffect(() => {
+    setCaseData(null);
+    setEvidenceList([]);
+    setSelectedEvidence(null);
+    setCustody(null);
+    setPreview(null);
+    setPreviewOffset(0);
+    setManifestJson(null);
+    setRuns([]);
+    setArtefacts([]);
+    setEvents([]);
+    setFindings([]);
+    setReports([]);
+    setGraph(null);
+    setAiPolicy(null);
+    setMemberships([]);
+    setAuditLogs([]);
+    setAuditBlocked(false);
+    setError(null);
+    setStatusMsg(null);
 
-  // Run queue state
-  const [runEvidenceId, setRunEvidenceId] = useState("");
-  const [runMethodId, setRunMethodId] = useState("windows.evtx");
+    if (typeof window !== "undefined") {
+      setCaseNotes(window.sessionStorage.getItem(`fn_notes_${caseId}`) ?? "");
+      try {
+        const rawBm = window.sessionStorage.getItem(`fn_bookmarks_${caseId}`);
+        setBookmarkedEvents(rawBm ? (JSON.parse(rawBm) as string[]) : []);
+      } catch {
+        setBookmarkedEvents([]);
+      }
+    }
+  }, [caseId]);
 
-  // Finding & Report state
-  const [findingClaim, setFindingClaim] = useState("");
-  const [findingClass, setFindingClass] = useState("observed_fact");
-  const [findingRationale, setFindingRationale] = useState("");
-  const [findingArtefactId, setFindingArtefactId] = useState("");
-  const [reportTitle, setReportTitle] = useState("");
+  const inspectEvidence = useCallback(
+    async (ev: EvidenceItem, offset = 0, length = 512) => {
+      if (!token) return;
+      setSelectedEvidence(ev);
+      setPreviewOffset(offset);
+      setPreviewLength(length);
+      setPreview(null);
+      setManifestJson(null);
+      try {
+        const chain = await apiFetch<CustodyChainResponse>(
+          `/api/v1/cases/${caseId}/evidence/${ev.id}/custody`,
+          token,
+        );
+        setCustody(chain);
+        if (ev.status === "verified") {
+          try {
+            const p = await apiFetch<EvidencePreviewResponse>(
+              `/api/v1/cases/${caseId}/evidence/${ev.id}/preview?offset=${offset}&length=${length}`,
+              token,
+            );
+            setPreview(p);
+          } catch {
+            // Auditors are denied /preview by design — leave preview null gracefully
+            setPreview(null);
+          }
+        }
+      } catch (err) {
+        setError(err instanceof Error ? err.message : "Failed to inspect evidence");
+      }
+    },
+    [caseId, token],
+  );
 
-  // AI state
-  const [aiQuestion, setAiQuestion] = useState("");
-  const [aiResult, setAiResult] = useState<AIResponse | null>(null);
+  const refreshAdmin = useCallback(async () => {
+    if (!token) return;
+    try {
+      const m = await apiFetch<MembershipItem[]>(`/api/v1/cases/${caseId}/memberships`, token);
+      setMemberships(m);
+    } catch {
+      // ignore if restricted
+    }
+    try {
+      const a = await apiFetch<AuditLogItem[]>(`/api/v1/cases/${caseId}/audit`, token);
+      setAuditLogs(a);
+      setAuditBlocked(false);
+    } catch {
+      setAuditLogs([]);
+      setAuditBlocked(true);
+    }
+  }, [caseId, token]);
 
-  // Hold / Transfer state
-  const [holdReason, setHoldReason] = useState("");
-  const [transferTo, setTransferTo] = useState("");
-  const [transferReason, setTransferReason] = useState("");
-
-  async function refreshAll(activeToken: string) {
+  const refreshAll = useCallback(async () => {
+    if (!token) return;
+    setLoading(true);
     setError(null);
     try {
-      const [c, evs, r, arts, tl, fnds, reps, gr] = await Promise.all([
-        apiFetch<CaseItem>(`/api/v1/cases/${caseId}`, activeToken),
-        apiFetch<EvidenceItem[]>(`/api/v1/cases/${caseId}/evidence`, activeToken),
-        apiFetch<RunItem[]>(`/api/v1/cases/${caseId}/runs`, activeToken),
-        apiFetch<ArtefactItem[]>(`/api/v1/cases/${caseId}/artefacts`, activeToken),
-        apiFetch<EventItem[]>(`/api/v1/cases/${caseId}/events`, activeToken),
-        apiFetch<FindingItem[]>(`/api/v1/cases/${caseId}/findings`, activeToken),
-        apiFetch<ReportItem[]>(`/api/v1/cases/${caseId}/reports`, activeToken),
-        apiFetch<GraphResponse>(`/api/v1/cases/${caseId}/graph`, activeToken),
+      const [c, evs, r, arts, tl, fnds, reps, gr, pol] = await Promise.all([
+        apiFetch<CaseItem>(`/api/v1/cases/${caseId}`, token),
+        apiFetch<EvidenceItem[]>(`/api/v1/cases/${caseId}/evidence`, token),
+        apiFetch<RunItem[]>(`/api/v1/cases/${caseId}/runs`, token),
+        apiFetch<ArtefactItem[]>(`/api/v1/cases/${caseId}/artefacts`, token),
+        apiFetch<EventItem[]>(`/api/v1/cases/${caseId}/events`, token),
+        apiFetch<FindingItem[]>(`/api/v1/cases/${caseId}/findings`, token),
+        apiFetch<ReportItem[]>(`/api/v1/cases/${caseId}/reports`, token),
+        apiFetch<GraphResponse>(`/api/v1/cases/${caseId}/graph`, token),
+        apiFetch<AIPolicyResponse>(`/api/v1/cases/${caseId}/ai/policy`, token).catch(() => null),
       ]);
       setCaseData(c);
       setEvidenceList(evs);
@@ -161,206 +194,34 @@ export default function CaseWorkspacePage({ params }: { params: Promise<{ caseId
       setFindings(fnds);
       setReports(reps);
       setGraph(gr);
-      if (evs.length > 0 && !runEvidenceId) setRunEvidenceId(evs[0].id);
-      if (arts.length > 0 && !findingArtefactId) setFindingArtefactId(arts[0].id);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to load case workspace");
-    }
-  }
+      setAiPolicy(pol);
+      await refreshAdmin();
 
-  useEffect(() => {
-    const saved = window.sessionStorage.getItem("fn_bearer_token") ?? "";
-    setToken(saved);
-    if (saved) void refreshAll(saved);
-  }, [caseId]);
-
-  async function inspectEvidence(ev: EvidenceItem) {
-    setSelectedEvidence(ev);
-    setPreview(null);
-    setManifestJson(null);
-    setError(null);
-    try {
-      const chain = await apiFetch<CustodyChainResponse>(`/api/v1/cases/${caseId}/evidence/${ev.id}/custody`, token);
-      setCustody(chain);
-      if (ev.status === "verified") {
-        const p = await apiFetch<{ hex_dump: string; safe_ascii: string; total_size_bytes: number }>(
-          `/api/v1/cases/${caseId}/evidence/${ev.id}/preview?offset=0&length=256`,
-          token,
-        );
-        setPreview(p);
+      if (evs.length > 0) {
+        const target = evs.find((e) => e.id === selectedEvidence?.id) ?? evs[0];
+        await inspectEvidence(target, 0, previewLength);
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to inspect evidence");
-    }
-  }
-
-  async function handleIngest(e: React.FormEvent) {
-    e.preventDefault();
-    if (!file) return;
-    setIngesting(true);
-    setError(null);
-    setStatusMsg("Computing client-side SHA-256...");
-    try {
-      const expectedSha = await sha256File(file);
-      const reserved = await apiFetch<EvidenceItem>(`/api/v1/cases/${caseId}/evidence`, token, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          filename: file.name,
-          expected_sha256: expectedSha,
-          expected_size_bytes: file.size,
-          source: {
-            source_type: sourceType,
-            source_identifier: sourceIdentifier,
-            acquisition_tool: acqTool,
-            acquisition_tool_version: acqToolVersion,
-            acquisition_authority: acqAuthority,
-          },
-        }),
-      });
-      const uploadResp = await fetch(`${API_BASE}${reserved.upload_url}`, {
-        method: "PUT",
-        headers: { Authorization: `Bearer ${token}` },
-        body: file,
-      });
-      if (!uploadResp.ok) throw new Error(`Upload failed with HTTP ${uploadResp.status}`);
-      const finalized = await apiFetch<EvidenceItem>(
-        `/api/v1/cases/${caseId}/evidence/${reserved.id}/finalize`,
-        token,
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ upload_session_id: reserved.upload_session_id }),
-        },
-      );
-      setStatusMsg(`Verified and locked: ${finalized.sha256}`);
-      setFile(null);
-      await refreshAll(token);
-      await inspectEvidence(finalized);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Ingest failed");
-      setStatusMsg(null);
+      setError(err instanceof Error ? err.message : "Failed to load investigation workspace");
     } finally {
-      setIngesting(false);
+      setLoading(false);
     }
-  }
+  }, [caseId, token, inspectEvidence, previewLength, refreshAdmin, selectedEvidence?.id]);
 
-  async function handleQueueRun(e: React.FormEvent) {
-    e.preventDefault();
-    setError(null);
-    try {
-      await apiFetch(`/api/v1/cases/${caseId}/runs`, token, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ evidence_id: runEvidenceId, method_id: runMethodId, method_version: "1.0.0", parameters: {} }),
-      });
-      setStatusMsg(`Queued allowlisted method ${runMethodId}`);
-      await refreshAll(token);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to queue run");
+  useEffect(() => {
+    if (token) {
+      void refreshAll();
     }
-  }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [caseId, token]);
 
-  async function handleCreateFinding(e: React.FormEvent) {
-    e.preventDefault();
-    setError(null);
-    try {
-      await apiFetch(`/api/v1/cases/${caseId}/findings`, token, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          claim: findingClaim,
-          classification: findingClass,
-          source_artefact_ids: [findingArtefactId],
-          rationale: findingRationale,
-          competing_explanations: [],
-        }),
-      });
-      setFindingClaim("");
-      setFindingRationale("");
-      setStatusMsg("Draft finding created (requires independent reviewer approval)");
-      await refreshAll(token);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to create finding");
-    }
-  }
-
-  async function handleGenerateReport(e: React.FormEvent) {
-    e.preventDefault();
-    const approvedIds = findings.filter((f) => f.status === "approved").map((f) => f.id);
-    if (approvedIds.length === 0) {
-      setError("At least one independently approved finding is required to generate a signed report.");
-      return;
-    }
-    try {
-      await apiFetch(`/api/v1/cases/${caseId}/reports`, token, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ title: reportTitle, finding_ids: approvedIds, template_version: "1.0" }),
-      });
-      setReportTitle("");
-      setStatusMsg("Signed forensic report generated.");
-      await refreshAll(token);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to generate report");
-    }
-  }
-
-  async function handleAIQuery(e: React.FormEvent) {
-    e.preventDefault();
-    setError(null);
-    const boundedIds = artefacts.slice(0, 20).map((a) => a.id);
-    if (boundedIds.length === 0) {
-      setError("No verified case artefacts available for grounded AI query.");
-      return;
-    }
-    try {
-      const res = await apiFetch<AIResponse>(`/api/v1/cases/${caseId}/ai/query`, token, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ question: aiQuestion, provider_preference: "local", bounded_source_ids: boundedIds, redact_preview: true }),
-      });
-      setAiResult(res);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "AI query failed");
-    }
-  }
-
-  async function handlePlaceHold(e: React.FormEvent) {
-    e.preventDefault();
+  async function handleChangePreviewWindow(offset: number, length: number) {
     if (!selectedEvidence) return;
-    try {
-      await apiFetch(`/api/v1/cases/${caseId}/evidence/${selectedEvidence.id}/hold`, token, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ reason: holdReason }),
-      });
-      setHoldReason("");
-      await refreshAll(token);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to place hold");
-    }
-  }
-
-  async function handleOfferTransfer(e: React.FormEvent) {
-    e.preventDefault();
-    if (!selectedEvidence) return;
-    try {
-      await apiFetch(`/api/v1/cases/${caseId}/evidence/${selectedEvidence.id}/transfers`, token, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ to_custodian: transferTo, reason: transferReason }),
-      });
-      setTransferTo("");
-      setTransferReason("");
-      await inspectEvidence(selectedEvidence);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to offer transfer");
-    }
+    await inspectEvidence(selectedEvidence, offset, length);
   }
 
   async function handleExportManifest() {
-    if (!selectedEvidence) return;
+    if (!selectedEvidence || !token) return;
     try {
       const m = await apiFetch<Record<string, unknown>>(
         `/api/v1/cases/${caseId}/evidence/${selectedEvidence.id}/export-manifest`,
@@ -368,358 +229,421 @@ export default function CaseWorkspacePage({ params }: { params: Promise<{ caseId
         { method: "POST", headers: { "Idempotency-Key": makeIdempotencyKey() } },
       );
       setManifestJson(JSON.stringify(m, null, 2));
-      await inspectEvidence(selectedEvidence);
+      setActiveTab("custody");
+      setStatusMsg("Signed offline custody manifest exported.");
+      pushNotification({ level: "success", title: "Custody manifest exported", detail: selectedEvidence.id.slice(0, 8) });
+      await inspectEvidence(selectedEvidence, previewOffset, previewLength);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to export manifest");
+      setError(err instanceof Error ? err.message : "Failed to export signed manifest");
     }
   }
 
+  function handleToggleBookmark(eventId: string) {
+    setBookmarkedEvents((prev) => {
+      const next = prev.includes(eventId) ? prev.filter((id) => id !== eventId) : [...prev, eventId];
+      window.sessionStorage.setItem(`fn_bookmarks_${caseId}`, JSON.stringify(next));
+      return next;
+    });
+  }
+
+  function handleSaveNotes(val: string) {
+    setCaseNotes(val);
+    window.sessionStorage.setItem(`fn_notes_${caseId}`, val);
+  }
+
+  if (!token) {
+    return (
+      <section className="card">
+        <EmptyState
+          title="Authentication Required"
+          description="Sign in with your OIDC Bearer JWT in the Command Centre to access authorised investigations."
+          action={
+            <Link href="/" className="btn btn-primary btn-sm">
+              Return to Sign In
+            </Link>
+          }
+        />
+      </section>
+    );
+  }
+
+  const panelGridClass = !leftOpen && !rightOpen
+    ? "three-panel both-collapsed"
+    : !leftOpen
+      ? "three-panel left-collapsed"
+      : !rightOpen
+        ? "three-panel right-collapsed"
+        : "three-panel";
+
+  const tabs: Array<{ id: TabId; label: string; icon: React.ReactNode; count?: number }> = [
+    { id: "evidence", label: "Evidence & Hex", icon: <IconDatabase size={14} />, count: evidenceList.length },
+    { id: "custody", label: "Custody Ledger", icon: <IconLink size={14} />, count: custody?.events.length },
+    { id: "runs", label: "Jobs & Runs", icon: <IconCpu size={14} />, count: runs.length },
+    { id: "timeline", label: "Timeline", icon: <IconClock size={14} />, count: events.length },
+    { id: "findings", label: "Findings & Reports", icon: <IconFileCheck size={14} />, count: findings.length },
+    { id: "graph", label: "Entity Graph", icon: <IconNetwork size={14} />, count: graph?.edges.length },
+    { id: "ai", label: "Nexus Copilot", icon: <IconSparkles size={14} /> },
+    { id: "admin", label: "Case Admin", icon: <IconUsers size={14} />, count: memberships.length },
+  ];
+
   return (
     <div>
-      {error && (
-        <div role="alert" className="alert alert-error">
-          <strong>Error:</strong> {error}
-        </div>
-      )}
+      {error && <ErrorAlert message={error} onRetry={() => void refreshAll()} onDismiss={() => setError(null)} />}
       {statusMsg && (
-        <div role="status" className="alert">
-          <strong>Status:</strong> {statusMsg}
+        <div role="status" className="alert alert-ok" style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "0.5rem" }}>
+          <span><strong>Status:</strong> {statusMsg}</span>
+          <button type="button" className="btn btn-sm" onClick={() => setStatusMsg(null)}>Dismiss</button>
         </div>
       )}
 
-      {caseData && (
+      {loading && !caseData ? (
+        <div style={{ display: "grid", gap: "0.75rem", marginBottom: "1rem" }}>
+          <SkeletonBlock height={110} />
+          <SkeletonBlock height={340} />
+        </div>
+      ) : caseData ? (
         <section className="card" aria-labelledby="overview-heading">
-          <h1 id="overview-heading" style={{ marginTop: 0, fontSize: "1.2rem" }}>{caseData.title}</h1>
-          <div style={{ display: "flex", gap: "1.25rem", flexWrap: "wrap", color: "var(--text-muted)", fontSize: "0.85rem" }}>
-            <div><strong>Authority:</strong> {caseData.authority}</div>
-            <div><strong>Scope:</strong> {caseData.scope}</div>
-            <div><strong>Evidence:</strong> {evidenceList.length}</div>
-            <div><strong>Runs:</strong> {runs.length}</div>
-            <div><strong>Events:</strong> {events.length}</div>
-            <div><strong>Findings:</strong> {findings.length}</div>
-          </div>
-          <nav aria-label="Case workspace tabs" style={{ display: "flex", gap: "0.5rem", marginTop: "0.85rem", flexWrap: "wrap" }}>
-            {(
-              [
-                ["evidence", "Evidence & Custody"],
-                ["runs", "Jobs & Runs"],
-                ["timeline", "Timeline"],
-                ["findings", "Findings & Reports"],
-                ["graph", "Entity Graph"],
-                ["ai", "Local AI Panel"],
-              ] as Array<[TabId, string]>
-            ).map(([id, label]) => (
+          <div className="card-header" style={{ marginBottom: "0.8rem" }}>
+            <div>
+              <div style={{ display: "flex", alignItems: "center", gap: "0.55rem", flexWrap: "wrap" }}>
+                <h1 id="overview-heading" style={{ margin: 0, fontSize: "1.28rem", fontWeight: 700 }}>
+                  {caseData.title}
+                </h1>
+                <StatusBadge tone={mapStatusToTone(caseData.status)}>{caseData.status}</StatusBadge>
+              </div>
+              <p className="card-subtitle" style={{ marginTop: "0.3rem" }}>
+                <strong>Authority:</strong> {caseData.authority} &middot; <strong>Scope:</strong> {caseData.scope}
+              </p>
+            </div>
+            <div style={{ display: "flex", alignItems: "center", gap: "0.45rem", flexWrap: "wrap" }}>
+              <CopyHashChip value={caseData.id} />
               <button
-                key={id}
                 type="button"
-                className={`btn ${activeTab === id ? "btn-primary" : ""}`}
-                onClick={() => setActiveTab(id)}
+                className="btn btn-sm"
+                onClick={() => setLeftOpen((v) => !v)}
+                aria-pressed={leftOpen}
               >
-                {label}
+                {leftOpen ? "Hide Tree" : "Show Tree"}
+              </button>
+              <button
+                type="button"
+                className="btn btn-sm"
+                onClick={() => setRightOpen((v) => !v)}
+                aria-pressed={rightOpen}
+              >
+                {rightOpen ? "Hide Trust Lens" : "Show Trust Lens"}
+              </button>
+              <button
+                type="button"
+                className="btn btn-sm"
+                onClick={() => {
+                  const full = leftOpen || rightOpen;
+                  setLeftOpen(!full);
+                  setRightOpen(!full);
+                }}
+                title="Toggle full-screen central examination"
+              >
+                <IconMaximize size={13} />
+                <span>{leftOpen || rightOpen ? "Focus" : "3-Panel"}</span>
+              </button>
+            </div>
+          </div>
+
+          <div className="kpi-grid" style={{ marginBottom: "0.85rem" }}>
+            <div className="kpi-card">
+              <div className="kpi-label">Evidence Vault</div>
+              <div className="kpi-value">{evidenceList.length}</div>
+            </div>
+            <div className="kpi-card kpi-analysis">
+              <div className="kpi-label">Forensic Runs</div>
+              <div className="kpi-value">{runs.length}</div>
+            </div>
+            <div className="kpi-card kpi-info">
+              <div className="kpi-label">Timeline Events</div>
+              <div className="kpi-value">{events.length}</div>
+            </div>
+            <div className="kpi-card kpi-ai">
+              <div className="kpi-label">Cited Findings</div>
+              <div className="kpi-value">{findings.length}</div>
+            </div>
+            <div className="kpi-card kpi-ok">
+              <div className="kpi-label">Signed Reports</div>
+              <div className="kpi-value">{reports.length}</div>
+            </div>
+          </div>
+
+          <nav aria-label="Case workspace tabs" className="tab-bar">
+            {tabs.map((t) => (
+              <button
+                key={t.id}
+                type="button"
+                className={`tab-btn ${activeTab === t.id ? "tab-btn-active" : ""}`}
+                onClick={() => setActiveTab(t.id)}
+              >
+                {t.icon}
+                <span>{t.label}</span>
+                {t.count !== undefined && (
+                  <span style={{ fontSize: "0.68rem", opacity: 0.8 }}>({t.count})</span>
+                )}
               </button>
             ))}
           </nav>
         </section>
-      )}
+      ) : null}
 
-      {activeTab === "evidence" && (
-        <>
-          <div className="grid-2">
-            <section className="card">
-              <h2 style={{ marginTop: 0, fontSize: "1.05rem" }}>Evidence Ingest Wizard</h2>
-              <form onSubmit={handleIngest} style={{ display: "grid", gap: "0.6rem" }}>
-                <input type="file" className="input" required onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
-                <select className="select" value={sourceType} onChange={(e) => setSourceType(e.target.value)}>
-                  <option value="evtx">Windows EVTX / XML / JSONL</option>
-                  <option value="log_export">Cloud / OT / Mobile Log Export</option>
-                  <option value="pcap">Network PCAP / Email</option>
-                  <option value="binary">Binary / Static Sample</option>
-                  <option value="disk_image">Disk Image</option>
-                  <option value="memory_dump">Memory Dump</option>
-                  <option value="archive">Archive</option>
-                </select>
-                <input className="input" placeholder="Source Identifier (Host / Asset)" required value={sourceIdentifier} onChange={(e) => setSourceIdentifier(e.target.value)} />
-                <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "0.5rem" }}>
-                  <input className="input" placeholder="Acquisition Tool" required value={acqTool} onChange={(e) => setAcqTool(e.target.value)} />
-                  <input className="input" placeholder="Tool Version" required value={acqToolVersion} onChange={(e) => setAcqToolVersion(e.target.value)} />
-                </div>
-                <input className="input" placeholder="Acquisition Authority" required value={acqAuthority} onChange={(e) => setAcqAuthority(e.target.value)} />
-                <button type="submit" className="btn btn-primary" disabled={!token || !file || ingesting}>
-                  {ingesting ? "Verifying & Locking..." : "Acquire & Verify Evidence"}
-                </button>
-              </form>
-            </section>
-
-            <section className="card">
-              <h2 style={{ marginTop: 0, fontSize: "1.05rem" }}>Case Evidence Vault</h2>
-              {evidenceList.length === 0 ? (
-                <p style={{ color: "var(--text-muted)" }}>No evidence acquired yet.</p>
-              ) : (
-                <div className="table-wrap">
-                  <table>
-                    <thead>
-                      <tr><th>File</th><th>Status</th><th>Hold</th><th>Inspect</th></tr>
-                    </thead>
-                    <tbody>
-                      {evidenceList.map((ev) => (
-                        <tr key={ev.id}>
-                          <td>
-                            <div>{String(ev.source.filename ?? ev.id)}</div>
-                            <div className="mono" style={{ color: "var(--text-muted)", fontSize: "0.72rem" }}>{ev.sha256 ?? "pending"}</div>
-                          </td>
-                          <td><span className={`badge ${ev.status === "verified" ? "badge-ok" : ev.status === "quarantined" ? "badge-fail" : "badge-warn"}`}>{ev.status}</span></td>
-                          <td>{ev.legal_hold ? <span className="badge badge-warn">HOLD</span> : "No"}</td>
-                          <td><button type="button" className="btn" onClick={() => void inspectEvidence(ev)}>Inspect</button></td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              )}
-            </section>
-          </div>
-
-          {selectedEvidence && custody && (
-            <section className="card">
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "0.5rem" }}>
-                <h2 style={{ margin: 0, fontSize: "1.05rem" }}>Custody Ledger &amp; Read-Only Explorer</h2>
-                <div style={{ display: "flex", gap: "0.5rem", alignItems: "center" }}>
-                  <span className={`badge ${custody.chain_valid ? "badge-ok" : "badge-fail"}`}>{custody.chain_valid ? "CHAIN & SIGS VALID" : "INTEGRITY FAILURE"}</span>
-                  <span className="badge badge-warn">Uncheckpointed tail: {custody.uncheckpointed_tail_count}</span>
-                  <button type="button" className="btn btn-primary" onClick={() => void handleExportManifest()}>Export Signed Manifest</button>
-                </div>
-              </div>
-              {preview && (
-                <div className="card" style={{ background: "var(--bg)", marginTop: "0.75rem" }}>
-                  <pre className="mono" style={{ margin: 0, whiteSpace: "pre-wrap" }}>{preview.hex_dump}</pre>
-                  <pre className="mono" style={{ margin: "0.4rem 0 0", color: "var(--text-muted)", whiteSpace: "pre-wrap" }}>ASCII: {preview.safe_ascii}</pre>
-                </div>
-              )}
-              <div className="table-wrap" style={{ marginTop: "0.75rem" }}>
-                <table>
-                  <thead><tr><th>Seq</th><th>Action</th><th>Actor</th><th>Reason</th><th>Event Hash</th></tr></thead>
-                  <tbody>
-                    {custody.events.map((ev) => (
-                      <tr key={ev.seq}>
-                        <td>{ev.seq}</td>
-                        <td><strong>{String(ev.payload.action ?? "")}</strong></td>
-                        <td>{String(ev.payload.actor ?? "")}</td>
-                        <td>{String(ev.payload.reason ?? "")}</td>
-                        <td className="mono" style={{ fontSize: "0.72rem" }}>{ev.event_hash}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-              <div className="grid-2" style={{ marginTop: "1rem" }}>
-                <form onSubmit={handlePlaceHold} style={{ display: "grid", gap: "0.5rem" }}>
-                  <input className="input" placeholder="Legal hold reason..." required value={holdReason} onChange={(e) => setHoldReason(e.target.value)} />
-                  <button type="submit" className="btn btn-danger">Place Legal Hold</button>
-                </form>
-                <form onSubmit={handleOfferTransfer} style={{ display: "grid", gap: "0.5rem" }}>
-                  <input className="input" placeholder="Recipient subject" required value={transferTo} onChange={(e) => setTransferTo(e.target.value)} />
-                  <input className="input" placeholder="Transfer reason..." required value={transferReason} onChange={(e) => setTransferReason(e.target.value)} />
-                  <button type="submit" className="btn">Offer Transfer</button>
-                </form>
-              </div>
-              {manifestJson && <pre className="mono card" style={{ background: "var(--bg)", maxHeight: "220px", overflow: "auto", marginTop: "0.75rem" }}>{manifestJson}</pre>}
-            </section>
-          )}
-        </>
-      )}
-
-      {activeTab === "runs" && (
-        <div className="grid-2">
-          <section className="card">
-            <h2 style={{ marginTop: 0, fontSize: "1.05rem" }}>Queue Allowlisted Forensic Method</h2>
-            <form onSubmit={handleQueueRun} style={{ display: "grid", gap: "0.65rem" }}>
-              <select className="select" value={runEvidenceId} onChange={(e) => setRunEvidenceId(e.target.value)} required>
-                {evidenceList.map((e) => (
-                  <option key={e.id} value={e.id}>{String(e.source.filename ?? e.id)} ({e.status})</option>
-                ))}
-              </select>
-              <select className="select" value={runMethodId} onChange={(e) => setRunMethodId(e.target.value)}>
-                <option value="windows.evtx">windows.evtx (EVTX XML/JSONL)</option>
-                <option value="file.metadata">file.metadata (Magic, Entropy, Safe ZIP)</option>
-                <option value="cloud.audit">cloud.audit (AWS/Azure/GCP JSON)</option>
-                <option value="network.pcap_email">network.pcap_email (PCAP / EML)</option>
-                <option value="malware.static">malware.static (Static PE/ELF/IOC)</option>
-                <option value="mobile_ot.import">mobile_ot.import (Mobile/OT Import)</option>
-                <option value="disk.tsk_fls">disk.tsk_fls (Sleuth Kit CLI)</option>
-                <option value="memory.volatility3">memory.volatility3 (Volatility 3 CLI)</option>
-              </select>
-              <button type="submit" className="btn btn-primary" disabled={!runEvidenceId}>Queue Isolated Worker Run</button>
-            </form>
-          </section>
-          <section className="card">
-            <h2 style={{ marginTop: 0, fontSize: "1.05rem" }}>Job Console</h2>
-            <div className="table-wrap">
-              <table>
-                <thead><tr><th>Method</th><th>Status</th><th>Artefacts</th><th>Warnings / Error</th></tr></thead>
-                <tbody>
-                  {runs.map((r) => (
-                    <tr key={r.id}>
-                      <td><strong>{r.method_id}</strong>@{r.method_version}</td>
-                      <td><span className={`badge ${r.status === "completed" ? "badge-ok" : r.status === "failed" ? "badge-fail" : "badge-warn"}`}>{r.status}</span></td>
-                      <td>{String(r.manifest.artefact_count ?? 0)}</td>
-                      <td style={{ fontSize: "0.8rem" }}>{String(r.manifest.error ?? (Array.isArray(r.manifest.warnings) ? r.manifest.warnings.join("; ") : ""))}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+      <div className={panelGridClass}>
+        {/* LEFT PANEL: EVIDENCE TREE, BOOKMARKS, NOTES & LIVE ENGINE REGISTER */}
+        {leftOpen && (
+          <aside className="panel-card" aria-label="Evidence tree and investigation notes">
+            <div className="card-header" style={{ marginBottom: "0.6rem", paddingBottom: "0.45rem" }}>
+              <h2 className="card-title" style={{ fontSize: "0.85rem" }}>Evidence Tree</h2>
+              <span className="badge badge-info">{evidenceList.length}</span>
             </div>
-          </section>
-        </div>
-      )}
 
-      {activeTab === "timeline" && (
-        <section className="card">
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "0.75rem" }}>
-            <h2 style={{ margin: 0, fontSize: "1.05rem" }}>Case Timeline ({events.length} events)</h2>
-            <button type="button" className="btn" onClick={() => setShowOriginalTime((v) => !v)}>
-              Showing: {showOriginalTime ? "Original Timestamp" : "Normalized UTC"} (Toggle)
-            </button>
-          </div>
-          <div className="table-wrap">
-            <table>
-              <thead><tr><th>Timestamp</th><th>Event Type</th><th>Uncertainty</th><th>Artefact ID</th></tr></thead>
-              <tbody>
-                {events.map((ev) => (
-                  <tr key={ev.id}>
-                    <td className="mono">{showOriginalTime ? (ev.original_time ?? "null") : (ev.utc_time ?? "UTC unknown (no tz)")}</td>
-                    <td><strong>{ev.event_type}</strong></td>
-                    <td>{ev.uncertainty.missing_timezone ? <span className="badge badge-warn">Missing TZ (Not Assumed)</span> : <span className="badge badge-ok">Explicit TZ</span>}</td>
-                    <td className="mono" style={{ fontSize: "0.72rem" }}>{ev.artefact_id}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </section>
-      )}
-
-      {activeTab === "findings" && (
-        <div className="grid-2">
-          <section className="card">
-            <h2 style={{ marginTop: 0, fontSize: "1.05rem" }}>Draft Cited Finding</h2>
-            <form onSubmit={handleCreateFinding} style={{ display: "grid", gap: "0.6rem" }}>
-              <textarea className="textarea" rows={3} placeholder="Factual assertion..." required value={findingClaim} onChange={(e) => setFindingClaim(e.target.value)} />
-              <select className="select" value={findingClass} onChange={(e) => setFindingClass(e.target.value)}>
-                <option value="observed_fact">Observed Fact</option>
-                <option value="inference">Inference</option>
-                <option value="hypothesis">Hypothesis</option>
-                <option value="unknown">Unknown</option>
-              </select>
-              <select className="select" value={findingArtefactId} onChange={(e) => setFindingArtefactId(e.target.value)} required>
-                {artefacts.map((a) => <option key={a.id} value={a.id}>Artefact {a.id.slice(0, 8)} ({JSON.stringify(a.locator)})</option>)}
-              </select>
-              <textarea className="textarea" rows={2} placeholder="Rationale..." required value={findingRationale} onChange={(e) => setFindingRationale(e.target.value)} />
-              <button type="submit" className="btn btn-primary" disabled={!findingArtefactId}>Save Draft Finding</button>
-            </form>
-            <hr style={{ borderColor: "var(--border)", margin: "1rem 0" }} />
-            <h3 style={{ marginTop: 0, fontSize: "0.95rem" }}>Generate Signed Report (Approved Findings Only)</h3>
-            <form onSubmit={handleGenerateReport} style={{ display: "flex", gap: "0.5rem" }}>
-              <input className="input" placeholder="Report Title" required value={reportTitle} onChange={(e) => setReportTitle(e.target.value)} />
-              <button type="submit" className="btn btn-primary">Generate</button>
-            </form>
-          </section>
-
-          <section className="card">
-            <h2 style={{ marginTop: 0, fontSize: "1.05rem" }}>Findings &amp; Signed Reports</h2>
-            <div className="table-wrap">
-              <table>
-                <thead><tr><th>Claim</th><th>Class</th><th>Status</th><th>Author / Reviewer</th></tr></thead>
-                <tbody>
-                  {findings.map((f) => (
-                    <tr key={f.id}>
-                      <td>{String(f.body.claim ?? "")}</td>
-                      <td><span className="badge">{String(f.body.classification ?? "")}</span></td>
-                      <td><span className={`badge ${f.status === "approved" ? "badge-ok" : "badge-warn"}`}>{f.status}</span></td>
-                      <td>{f.author} / {f.reviewer ?? "pending"}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-            {reports.length > 0 && (
-              <div style={{ marginTop: "1rem" }}>
-                <h3 style={{ fontSize: "0.95rem" }}>Signed Reports ({reports.length})</h3>
-                {reports.map((r) => (
-                  <div key={r.id} className="card" style={{ background: "var(--bg)" }}>
-                    <strong>{r.title}</strong> — <span className="mono">{r.manifest_hash}</span> (key: {r.key_id})
-                  </div>
-                ))}
+            {evidenceList.length === 0 ? (
+              <p style={{ color: "var(--text-muted)", fontSize: "0.78rem", marginTop: 0 }}>
+                No evidence acquired yet.
+              </p>
+            ) : (
+              <div style={{ marginBottom: "0.95rem" }}>
+                {evidenceList.map((ev) => {
+                  const isSel = selectedEvidence?.id === ev.id;
+                  return (
+                    <button
+                      key={ev.id}
+                      type="button"
+                      className={`tree-item ${isSel ? "tree-item-active" : ""}`}
+                      onClick={() => void inspectEvidence(ev, 0, previewLength)}
+                    >
+                      <div style={{ fontWeight: 600, fontSize: "0.79rem", wordBreak: "break-word" }}>
+                        {String(ev.source.filename ?? ev.id.slice(0, 12))}
+                      </div>
+                      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: "0.2rem" }}>
+                        <span className="mono" style={{ fontSize: "0.67rem", color: "var(--text-muted)" }}>
+                          {String(ev.source.source_type ?? "evidence")}
+                        </span>
+                        <StatusBadge tone={mapStatusToTone(ev.status)} showIcon={false}>
+                          {ev.status}
+                        </StatusBadge>
+                      </div>
+                    </button>
+                  );
+                })}
               </div>
             )}
-          </section>
-        </div>
-      )}
 
-      {activeTab === "graph" && (
-        <section className="card">
-          <h2 style={{ marginTop: 0, fontSize: "1.05rem" }}>Entity Graph (Accessible Provenance Table)</h2>
-          {!graph || graph.edges.length === 0 ? (
-            <p style={{ color: "var(--text-muted)" }}>No entity relationships extracted yet.</p>
-          ) : (
-            <div className="table-wrap">
-              <table>
-                <thead><tr><th>Source</th><th>Relation</th><th>Target</th><th>Assertion</th><th>Supporting Artefact</th></tr></thead>
-                <tbody>
-                  {graph.edges.map((e) => (
-                    <tr key={e.id}>
-                      <td>{e.source_label}</td>
-                      <td><strong>{e.relation}</strong></td>
-                      <td>{e.target_label}</td>
-                      <td><span className="badge badge-ok">{e.assertion_type} ({e.confidence})</span></td>
-                      <td className="mono" style={{ fontSize: "0.72rem" }}>{e.artefact_id}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+            <div className="card-header" style={{ marginBottom: "0.5rem", paddingBottom: "0.4rem" }}>
+              <h2 className="card-title" style={{ fontSize: "0.82rem" }}>Live Method Register</h2>
             </div>
-          )}
-        </section>
-      )}
-
-      {activeTab === "ai" && (
-        <section className="card">
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap" }}>
-            <h2 style={{ marginTop: 0, fontSize: "1.05rem" }}>Local-First AI Drafting Panel</h2>
-            <span className="badge badge-warn">UNVERIFIED DRAFT ONLY — CLOUD AI DISABLED BY DEFAULT</span>
-          </div>
-          <form onSubmit={handleAIQuery} style={{ display: "flex", gap: "0.5rem", marginBottom: "1rem" }}>
-            <input className="input" placeholder="Ask a bounded question across verified case artefacts..." required value={aiQuestion} onChange={(e) => setAiQuestion(e.target.value)} />
-            <button type="submit" className="btn btn-primary">Query Local AI</button>
-          </form>
-          {aiResult && (
-            <div>
-              <div className="alert alert-warn">
-                <strong>{aiResult.status}</strong> ({aiResult.provider}): {aiResult.summary}
-              </div>
-              {aiResult.injection_warnings.map((w, i) => (
-                <div key={i} className="alert alert-error"><strong>Prompt Injection Guard:</strong> {w}</div>
-              ))}
-              {aiResult.claims.length > 0 && (
-                <div className="table-wrap">
-                  <table>
-                    <thead><tr><th>Claim</th><th>Type</th><th>Cited Artefact</th><th>Uncertainty</th></tr></thead>
-                    <tbody>
-                      {aiResult.claims.map((c, idx) => (
-                        <tr key={idx}>
-                          <td>{c.statement}</td>
-                          <td><span className="badge">{c.assertion_type}</span></td>
-                          <td className="mono" style={{ fontSize: "0.72rem" }}>{c.artefact_id}</td>
-                          <td>{c.uncertainty}</td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
+            <div style={{ display: "grid", gap: "0.3rem", fontSize: "0.73rem", marginBottom: "0.95rem" }}>
+              {methods.length === 0 ? (
+                <span style={{ color: "var(--text-muted)" }}>Register unavailable</span>
+              ) : (
+                methods.slice(0, 5).map((m) => (
+                  <div key={m.method_id} className="posture-row">
+                    <span className="mono" style={{ fontSize: "0.7rem", color: "var(--text-secondary)" }}>
+                      {m.method_id}
+                    </span>
+                    <StatusBadge tone={mapStatusToTone(m.validation_status)} showIcon={false}>
+                      {m.validation_status}
+                    </StatusBadge>
+                  </div>
+                ))
               )}
             </div>
+
+            <div className="card-header" style={{ marginBottom: "0.45rem", paddingBottom: "0.4rem" }}>
+              <h2 className="card-title" style={{ fontSize: "0.82rem" }}>Session Notes</h2>
+              <span className="badge badge-readonly">Local</span>
+            </div>
+            <textarea
+              aria-label="Case session notes"
+              className="textarea"
+              rows={4}
+              placeholder="Scratchpad notes (sessionStorage, scoped to this case)..."
+              value={caseNotes}
+              onChange={(e) => handleSaveNotes(e.target.value)}
+              style={{ fontSize: "0.76rem" }}
+            />
+          </aside>
+        )}
+
+        {/* CENTRAL EXAMINATION WORKBENCH */}
+        <div style={{ minWidth: 0 }}>
+          {activeTab === "evidence" && (
+            <EvidenceVaultTab
+              caseId={caseId}
+              token={token}
+              evidenceList={evidenceList}
+              selectedEvidence={selectedEvidence}
+              preview={preview}
+              previewOffset={previewOffset}
+              previewLength={previewLength}
+              onSelectEvidence={(ev) => inspectEvidence(ev, 0, previewLength)}
+              onChangePreviewWindow={handleChangePreviewWindow}
+              onRefreshAll={refreshAll}
+              onStatus={(msg) => {
+                setStatusMsg(msg);
+                pushNotification({ level: "success", title: "Evidence Vault", detail: msg });
+              }}
+              onError={setError}
+            />
           )}
-        </section>
-      )}
+
+          {activeTab === "custody" && (
+            <CustodyLedgerTab
+              caseId={caseId}
+              token={token}
+              selectedEvidence={selectedEvidence}
+              custody={custody}
+              manifestJson={manifestJson}
+              onExportManifest={handleExportManifest}
+              onRefreshEvidence={refreshAll}
+              onStatus={(msg) => {
+                setStatusMsg(msg);
+                pushNotification({ level: "success", title: "Custody Ledger", detail: msg });
+              }}
+              onError={setError}
+            />
+          )}
+
+          {activeTab === "runs" && (
+            <ForensicStudiosTab
+              caseId={caseId}
+              token={token}
+              evidenceList={evidenceList}
+              methods={methods}
+              runs={runs}
+              artefacts={artefacts}
+              onRefreshAll={refreshAll}
+              onStatus={(msg) => {
+                setStatusMsg(msg);
+                pushNotification({ level: "info", title: "Forensic Run", detail: msg });
+              }}
+              onError={setError}
+            />
+          )}
+
+          {activeTab === "timeline" && (
+            <TimelineTab
+              events={events}
+              artefacts={artefacts}
+              bookmarkedEventIds={bookmarkedEvents}
+              onToggleBookmark={handleToggleBookmark}
+            />
+          )}
+
+          {activeTab === "findings" && (
+            <FindingsReportsTab
+              caseId={caseId}
+              token={token}
+              artefacts={artefacts}
+              findings={findings}
+              reports={reports}
+              onRefreshAll={refreshAll}
+              onStatus={(msg) => {
+                setStatusMsg(msg);
+                pushNotification({ level: "success", title: "Findings & Reports", detail: msg });
+              }}
+              onError={setError}
+            />
+          )}
+
+          {activeTab === "graph" && (
+            <section className="card" style={{ marginBottom: 0 }}>
+              <div className="card-header">
+                <div>
+                  <h2 className="card-title">NEXUS Entity Graph &amp; Provenance Table</h2>
+                  <p className="card-subtitle">
+                    Every relationship edge is backed by an immutable extracted artefact UUID — never fabricated
+                  </p>
+                </div>
+                {graph && (
+                  <div style={{ display: "flex", gap: "0.45rem", flexWrap: "wrap" }}>
+                    <StatusBadge tone="info" showIcon={false}>Nodes: {graph.nodes.length}</StatusBadge>
+                    <StatusBadge tone="verified" showIcon={false}>Edges: {graph.edges.length}</StatusBadge>
+                  </div>
+                )}
+              </div>
+              {!graph || graph.edges.length === 0 ? (
+                <EmptyState
+                  title="No entity relationships extracted yet"
+                  description="Run an allowlisted forensic parser on verified evidence to populate entity relationships."
+                />
+              ) : (
+                <>
+                  <EntityGraphCanvas nodes={graph.nodes} edges={graph.edges} />
+                  <div className="table-wrap">
+                    <table>
+                      <thead>
+                        <tr>
+                          <th>Source</th>
+                          <th>Relation</th>
+                          <th>Target</th>
+                          <th>Assertion</th>
+                          <th>Supporting Artefact</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {graph.edges.map((e) => (
+                          <tr key={e.id}>
+                            <td className="mono">{e.source_label}</td>
+                            <td><strong>{e.relation}</strong></td>
+                            <td className="mono">{e.target_label}</td>
+                            <td>
+                              <StatusBadge tone={e.assertion_type === "observed" ? "verified" : "experimental"} showIcon={false}>
+                                {e.assertion_type} ({e.confidence})
+                              </StatusBadge>
+                            </td>
+                            <td><CopyHashChip value={e.artefact_id} /></td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </>
+              )}
+            </section>
+          )}
+
+          {activeTab === "ai" && (
+            <CopilotTab
+              caseId={caseId}
+              token={token}
+              artefacts={artefacts}
+              aiPolicy={aiPolicy}
+              onError={setError}
+            />
+          )}
+
+          {activeTab === "admin" && (
+            <CaseAdminTab
+              caseId={caseId}
+              token={token}
+              memberships={memberships}
+              auditLogs={auditLogs}
+              auditBlocked={auditBlocked}
+              onRefreshAdmin={refreshAdmin}
+              onStatus={(msg) => {
+                setStatusMsg(msg);
+                pushNotification({ level: "success", title: "Case Administration", detail: msg });
+              }}
+              onError={setError}
+            />
+          )}
+        </div>
+
+        {/* RIGHT PANEL: TRUST LENS & EVIDENCE DNA */}
+        {rightOpen && (
+          <TrustLensPanel
+            selectedEvidence={selectedEvidence}
+            custody={custody}
+            onExportManifest={handleExportManifest}
+            onOpenCustody={() => setActiveTab("custody")}
+            onOpenCopilot={() => setActiveTab("ai")}
+          />
+        )}
+      </div>
     </div>
   );
 }

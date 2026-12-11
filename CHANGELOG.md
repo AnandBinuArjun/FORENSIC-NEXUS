@@ -2,6 +2,21 @@
 
 All notable changes to ForensicNexus are documented in this file following Keep a Changelog conventions.
 
+## [Unreleased] — 2026-12-11
+### Added
+- **NEXUS — Evidence Intelligence Studio Modular UI/UX Redesign (`apps/web`):**
+  - Complete semantic design token system (`globals.css`, `Primitives.tsx`, `Icons.tsx`) supporting Carbon Dark (`#090B10` / `#76E6CF`), Platinum Light, and High-Contrast themes plus Comfortable/Compact density, with icon+text `<StatusBadge>` (never colour-only).
+  - Global Application Shell (`AppShell.tsx`, `workspace-context.tsx`) with Next.js client navigation, breadcrumbs, active case selector, notification centre, live `/healthz` + `/readyz` probes, keyboard-navigable `Ctrl+K` Command Palette, and mobile navigation drawer (`360px`–`2560px`).
+  - Editorial Command Centre (`/`), Specialist Forensic Studios & Live Method Validation Register (`/studios` backed by `GET /api/v1/methods`), and System Health & Security Posture (`/health` with explicit `LocalDevVault` vs WORM disclosure).
+  - Modular 3-Panel Investigation Canvas (`/cases/[caseId]`): collapsible Tree/Trust Lens/Focus Mode, strict cross-case state reset, paginated read-only Hexadecimal & Safe-ASCII Explorer, connected cryptographic Custody Ledger with checkpoints & dual-owner hold/transfer workflows, Temporal Intelligence Explorer (Spine + Accessible Table + bookmarking), Findings & Independent Peer Review + Forensic Report Studio with all 5 real export formats (`JSON`, `Markdown`, `HTML`, `PDF`, `DOCX`), theme-aware NEXUS Entity Graph with Focus Mode and non-overlapping parallel edge labels, NEXUS Copilot with bounded artefact selection & redaction preview, and Case Admin (RBAC Memberships & Audit Trail).
+- **Expanded Multi-Viewport UI QA &amp; 15 Genuine Screenshots:** Verified `0` horizontal overflow across 8 viewports (`360px`–`2560px`), mobile drawer, all routes/tabs, theme/density/palette/sign-out hygiene, and `0` uncaught JS exceptions (`scripts/documentation/verify_ui_zero_defects.py`, `scripts/documentation/capture_edge_cdp_screenshots.py`).
+
+### Fixed
+- **UI-03 (High):** Fixed studio category `<button className="card">` text contrast on `/studios` by explicitly inheriting `var(--text)` on `.card`.
+- **UI-04 (Medium):** Fixed desktop visibility of `.mobile-menu-btn` caused by `.btn` specificity override.
+- Caught and handled `subprocess.TimeoutExpired` in `services/worker/adapters/base.py:run_allowlisted_command()`.
+- Fixed mobile `@media (max-width: 960px)` CSS cascade defect hiding the Command Centre behind `.sidebar` on narrow viewports.
+
 ## [v0.1.0-alpha] — 2026-12-10
 ### Added
 - **Licensing & Alpha Release:** Approved and added root [Apache License 2.0](LICENSE) and [NOTICE](NOTICE); prepared `v0.1.0-alpha` release notes ([docs/RELEASE_NOTES_v0.1.0-alpha.md](docs/RELEASE_NOTES_v0.1.0-alpha.md)).

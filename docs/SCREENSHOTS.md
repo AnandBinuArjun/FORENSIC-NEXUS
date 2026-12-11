@@ -1,35 +1,52 @@
 # Application Screenshot Gallery
 
 **Creator &amp; Lead Developer:** Anand Binu Arjun ([abarjun.online](https://abarjun.online))  
-**Integrity Policy:** ForensicNexus never fabricates screenshots. Every image below is a genuine `1920 × 1080` capture from the live running Next.js `16.5.1` + FastAPI application seeded with authorised synthetic laboratory cases (`LAB-2026-001` &amp; `LAB-2026-002`). SHA-256 hashes are automatically validated on every commit by `scripts/documentation/validate_assets.py` against `docs/assets/screenshots/manifest.json`.
+**Integrity Policy:** ForensicNexus never fabricates screenshots. Every image below is a genuine capture from the live running Next.js `16.5.1` + FastAPI application seeded with authorised synthetic laboratory cases (`LAB-2026-001` &amp; `LAB-2026-002`). SHA-256 hashes are recorded in `docs/assets/screenshots/manifest.json`.
 
-## 01 — OIDC Authentication Portal &amp; Case Creation
+## 01 — OIDC Authentication Portal
 ![ForensicNexus OIDC Authentication Portal](assets/screenshots/01-login.png)
 
-## 02 — Authenticated Case Dashboard
-![ForensicNexus Authenticated Case Dashboard](assets/screenshots/02-dashboard.png)
+## 02 — Investigation Command Centre
+![ForensicNexus Investigation Command Centre](assets/screenshots/02-dashboard.png)
 
-## 03 — Evidence Vault, Hex/ASCII Explorer &amp; Chain-of-Custody Ledger
-![ForensicNexus Evidence Vault, Hex Explorer, and Chain of Custody](assets/screenshots/03-case-workspace.png)
+## 03 — Investigation Canvas (Evidence Vault, Paginated Hex Explorer &amp; Trust Lens)
+![ForensicNexus Investigation Canvas](assets/screenshots/03-case-workspace.png)
 
-## 04 — Allowlisted Forensic Analysis Jobs Console
+## 04 — Specialist Examination Runner &amp; Jobs Console
 ![ForensicNexus Forensic Analysis Jobs Console](assets/screenshots/04-jobs-runs.png)
 
-## 05 — Interactive Investigation Timeline (UTC / Original Toggle)
-![ForensicNexus Interactive Investigation Timeline](assets/screenshots/05-investigation-timeline.png)
+## 05 — Temporal Intelligence Explorer (UTC / Original &amp; Table Toggle)
+![ForensicNexus Temporal Intelligence Explorer](assets/screenshots/05-investigation-timeline.png)
 
-## 06 — Cited Findings, Peer Review &amp; Signed Forensic Reports
-![ForensicNexus Findings and Signed Reports](assets/screenshots/06-findings-reports.png)
+## 06 — Findings, Independent Peer Review &amp; Forensic Report Studio
+![ForensicNexus Findings and Report Studio](assets/screenshots/06-findings-reports.png)
 
-## 07 — Entity Relationship Graph (Accessible Provenance Table)
+## 07 — NEXUS Entity Relationship Graph &amp; Provenance Table
 ![ForensicNexus Entity Relationship Graph](assets/screenshots/07-entity-graph.png)
 
-## 08 — Local-First AI Investigation Assistant &amp; Redaction Panel
-![ForensicNexus Local-First AI Drafting Panel](assets/screenshots/08-ai-assistant.png)
+## 08 — NEXUS Copilot (Local-First AI Investigation Assistant)
+![ForensicNexus Local-First AI Copilot](assets/screenshots/08-ai-assistant.png)
 
-## Unimplemented / Blocked Views (Not Fabricated)
-- **Memory Forensics Workspace:** Pending Volatility 3 (`vol`) + OS symbol tables and an authorised reference memory dump (Case 03 remains `Blocked`).
-- **Dedicated Admin / Audit Views:** Consolidated into API/PostgreSQL append-only audit logs and planned for post-alpha UI milestones.
+## 09 — Platinum Light Theme (Investigation Canvas &amp; Trust Lens)
+![ForensicNexus Platinum Light Theme](assets/screenshots/09-light-theme.png)
+
+## 10 — NEXUS Command Palette (`Ctrl+K`)
+![ForensicNexus Command Palette Overlay](assets/screenshots/10-command-palette.png)
+
+## 11 — Mobile Responsive Command Centre (`390 × 844`, `0` Horizontal Overflow)
+![ForensicNexus Mobile Command Centre](assets/screenshots/11-mobile-dashboard.png)
+
+## 12 — Connected Cryptographic Custody Ledger &amp; Checkpoints
+![ForensicNexus Cryptographic Custody Ledger](assets/screenshots/12-custody-ledger.png)
+
+## 13 — Case Administration (RBAC Memberships &amp; Audit Trail)
+![ForensicNexus Case Administration](assets/screenshots/13-case-admin.png)
+
+## 14 — Specialist Forensic Studios &amp; Live Method Validation Register
+![ForensicNexus Specialist Forensic Studios](assets/screenshots/14-forensic-studios.png)
+
+## 15 — System Health &amp; Security Posture
+![ForensicNexus System Health](assets/screenshots/15-system-health.png)
 
 ## Reproduction
 ```bash

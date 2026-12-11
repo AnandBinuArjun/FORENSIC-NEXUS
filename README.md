@@ -55,7 +55,7 @@
 
 > [!IMPORTANT]
 > **Project Maturity & Transparency (`v0.1.0-alpha` — Not Production-Ready):**
-> - **Verified in Local & Live CI (`434644f`):** `35 passed, 2 skipped` locally; **6/6 GitHub Actions CI jobs passing** ([Run 48465546547](https://github.com/AnandBinuArjun/FORENSIC-NEXUS/actions/runs/48465546547) &amp; [Docs Run 48465546599](https://github.com/AnandBinuArjun/FORENSIC-NEXUS/actions/runs/48465546599)) — live PostgreSQL 16 `FORCE ROW LEVEL SECURITY` (10 adversarial checks + `pg_dump`/`pg_restore` DR drill), live Apache-2.0 **RustFS `1.0.7-glibc`** S3 Object Lock (`403 Forbidden` deletion block), `--network=none --read-only` forensic sandbox (3&times; deterministic YARA &amp; Sleuth Kit `fls`), live Playwright Chromium E2E against FastAPI + Next.js 16.5.1, Next.js build (`0` npm audit vulnerabilities), and MkDocs `--strict` portal build (`0` broken links).
+> - **Verified in Local & Live CI (`8b80696`):** `35 passed, 2 skipped` locally; **7/7 live GitHub Actions jobs passing** ([CI Run 48790405831](https://github.com/AnandBinuArjun/FORENSIC-NEXUS/actions/runs/48790405831) &amp; [Live Lab Validation 48790405894](https://github.com/AnandBinuArjun/FORENSIC-NEXUS/actions/runs/48790405894)) — live PostgreSQL 16 `FORCE ROW LEVEL SECURITY` (10 adversarial checks + `pg_dump`/`psql` DR drill), live Apache-2.0 **RustFS `1.0.7-glibc`** S3 Object Lock (`403 Forbidden` deletion block), `--network=none --read-only` forensic sandbox (`fls`, `ewfinfo`, `yara`, `vol` / `volatility3==2.11.0`, `python-evtx==0.7.4`), live Ollama `qwen2.5:0.5b` grounded inference evaluation, live Playwright Chromium E2E against Next.js `16.5.1`, and MkDocs `--strict` portal build (`0` broken links).
 > - **Outstanding Gates:** Live AWS S3 / MinIO compatibility testing, external NIST CFReDS / Digital Corpora multi-GB reference datasets, Case 03 Volatility 3 memory forensics, live Ollama model inference evaluation, full Linux multi-container production deployment drill, and independent human security / DPO / DFIR investigator acceptance (`G-11`) remain pending. **No forensic laboratory accreditation or automatic legal admissibility is claimed.**
 
 ---
@@ -119,39 +119,66 @@ ForensicNexus enforces strict separation between four distinct analytical layers
 
 ## Application Showcase
 
-The Next.js `16.5.1` investigator interface (`apps/web`) implements the dark graphite workspace defined in [DESIGN.md](DESIGN.md) with live API calls (zero hardcoded metrics), strict CSP headers, and accessible tables. All 8 screenshots below are **genuine 1920&times;1080 captures** from the live application seeded with authorised synthetic laboratory cases (`LAB-2026-001` &amp; `LAB-2026-002`); SHA-256 provenance is verified automatically by `scripts/documentation/validate_assets.py` against [docs/assets/screenshots/manifest.json](docs/assets/screenshots/manifest.json).
+The Next.js `16.5.1` investigator interface (`apps/web`) implements the **NEXUS — Evidence Intelligence Studio** design system ([DESIGN_SYSTEM.md](docs/DESIGN_SYSTEM.md)) with Carbon Dark, Platinum Light, and High-Contrast themes, collapsible sidebar, `Ctrl+K` Command Palette, workspace density toggle, live API calls (zero hardcoded metrics), strict CSP headers, and zero `dangerouslySetInnerHTML`. All **11 screenshots** are genuine captures from the live application seeded with authorised synthetic laboratory cases (`LAB-2026-001` &amp; `LAB-2026-002`); SHA-256 provenance is verified automatically by `scripts/documentation/validate_assets.py` against [docs/assets/screenshots/manifest.json](docs/assets/screenshots/manifest.json).
 
 <p align="center">
-  <img src="docs/assets/screenshots/03-case-workspace.png" alt="ForensicNexus Evidence Vault, Read-Only Hex/ASCII Explorer, and Chain-of-Custody Ledger (1920x1080)" width="100%" />
+  <img src="docs/assets/screenshots/03-case-workspace.png" alt="ForensicNexus Three-Panel Investigation Workspace in Carbon Dark with Evidence Tree, Hex/ASCII Explorer, Custody Ledger, and Trust Lens Evidence DNA (1920x1080)" width="100%" />
 </p>
 <p align="center">
-  <em><strong>Evidence Vault, Read-Only Hex/ASCII Explorer &amp; Chain-of-Custody Ledger</strong> — Live <code>CHAIN &amp; SIGS VALID</code> cryptographic status, read-only byte preview, and SHA-256 hash-chained custody events (<code>acquired &rarr; verified &rarr; analyzed</code>).</em>
+  <em><strong>Three-Panel Investigation Workspace &amp; Trust Lens (Carbon Dark)</strong> — Left Evidence Tree &amp; Forensic Engine status, Central Evidence Dropzone / Hex Stream / <code>CHAIN &amp; SIGS VALID</code> Custody Ledger, and Right <strong>Trust Lens</strong> featuring deterministic <strong>Evidence DNA</strong> &amp; full SHA-256 copy.</em>
 </p>
+
+### Carbon Dark &amp; Platinum Light Themes
 
 <table>
   <tr>
     <td width="50%" align="center">
-      <img src="docs/assets/screenshots/02-dashboard.png" alt="ForensicNexus Authenticated Investigation Case Dashboard" width="100%" /><br />
-      <sub><strong>Authenticated Case Dashboard</strong> — OIDC Bearer session (masked), authorised case inventory, and case creation with written authority &amp; retention.</sub>
+      <img src="docs/assets/screenshots/03-case-workspace.png" alt="ForensicNexus Carbon Dark Theme (1920x1080)" width="100%" /><br />
+      <sub><strong>Carbon Dark Theme</strong> — Low-glare <code>#090B10</code> canvas with Evidence Mint (<code>#76E6CF</code>), Intelligence Blue (<code>#7096F8</code>), and AI Amethyst (<code>#B5A0F5</code>).</sub>
     </td>
     <td width="50%" align="center">
-      <img src="docs/assets/screenshots/05-investigation-timeline.png" alt="ForensicNexus Interactive Investigation Timeline" width="100%" /><br />
-      <sub><strong>Interactive Investigation Timeline</strong> — Strict ISO-8601 UTC/Original toggle with explicit timezone uncertainty badges and artefact provenance IDs.</sub>
-    </td>
-  </tr>
-  <tr>
-    <td width="50%" align="center">
-      <img src="docs/assets/screenshots/06-findings-reports.png" alt="ForensicNexus Cited Findings, Peer Review, and Signed Reports" width="100%" /><br />
-      <sub><strong>Cited Findings &amp; Signed Reports</strong> — Separation of duties (<code>lab_investigator / lab_reviewer</code>) and Ed25519-signed report manifest hashes.</sub>
-    </td>
-    <td width="50%" align="center">
-      <img src="docs/assets/screenshots/07-entity-graph.png" alt="ForensicNexus Entity Relationship Graph" width="100%" /><br />
-      <sub><strong>Entity Relationship Graph</strong> — Accessible provenance-cited identity-to-resource edges extracted from Windows EVTX and AWS CloudTrail exports.</sub>
+      <img src="docs/assets/screenshots/09-light-theme.png" alt="ForensicNexus Platinum Light Theme (1920x1080)" width="100%" /><br />
+      <sub><strong>Platinum Light Theme</strong> — High-contrast <code>#F4F6F9</code> / <code>#FFFFFF</code> workspace for bright environments, plus built-in WCAG AAA High-Contrast mode.</sub>
     </td>
   </tr>
 </table>
 
-> View all 8 genuine 1920&times;1080 screenshots (including the OIDC login portal, allowlisted forensic jobs console, and local-first AI drafting panel) in **[docs/SCREENSHOTS.md](docs/SCREENSHOTS.md)**.
+### Core Investigation Workspaces
+
+<table>
+  <tr>
+    <td width="50%" align="center">
+      <img src="docs/assets/screenshots/02-dashboard.png" alt="ForensicNexus Digital Evidence Command Centre" width="100%" /><br />
+      <sub><strong>Digital Evidence Command Centre</strong> — Live OIDC session, <code>API: healthy</code> probe, live KPI tiles, searchable authorised cases, and case creation.</sub>
+    </td>
+    <td width="50%" align="center">
+      <img src="docs/assets/screenshots/07-entity-graph.png" alt="ForensicNexus Interactive SVG Entity Intelligence Graph" width="100%" /><br />
+      <sub><strong>Interactive Entity Intelligence Graph</strong> — Zoomable SVG relationship canvas with clickable node filtering paired with an accessible provenance table.</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" align="center">
+      <img src="docs/assets/screenshots/05-investigation-timeline.png" alt="ForensicNexus Interactive Chronological Timeline" width="100%" /><br />
+      <sub><strong>Temporal Intelligence Timeline</strong> — Chronological event spine with strict ISO-8601 UTC/Original toggle and explicit timezone uncertainty badges.</sub>
+    </td>
+    <td width="50%" align="center">
+      <img src="docs/assets/screenshots/06-findings-reports.png" alt="ForensicNexus Cited Findings, Peer Review, and Signed Reports" width="100%" /><br />
+      <sub><strong>Cited Findings &amp; Signed Reports</strong> — Separation of duties (<code>lab_investigator / lab_reviewer</code>) and Ed25519-signed report certificates.</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" align="center">
+      <img src="docs/assets/screenshots/10-command-palette.png" alt="ForensicNexus Command Palette (Ctrl+K)" width="100%" /><br />
+      <sub><strong>Keyboard Command Palette (<code>Ctrl+K</code>)</strong> — Instant keyboard navigation, Carbon Dark / Platinum Light / High-Contrast theme switching, and sidebar controls.</sub>
+    </td>
+    <td width="50%" align="center">
+      <img src="docs/assets/screenshots/08-ai-assistant.png" alt="ForensicNexus Nexus Intelligence Local-First AI Assistant" width="100%" /><br />
+      <sub><strong>Nexus Intelligence (Local-First AI)</strong> — Case-scoped retrieval, citation guard, prompt-injection scanner, PII redaction, and Cloud AI disabled by default.</sub>
+    </td>
+  </tr>
+</table>
+
+> View all **11 genuine screenshots** (including the dedicated OIDC Sign-In portal, allowlisted forensic jobs console, Nexus Intelligence local AI panel, and `390 × 844` mobile layout with zero horizontal overflow) in **[docs/SCREENSHOTS.md](docs/SCREENSHOTS.md)**.
 
 ---
 
