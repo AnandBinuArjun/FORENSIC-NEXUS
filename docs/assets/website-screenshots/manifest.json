@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
-  "captured_at_utc": "2026-12-11T21:19:09Z",
-  "base_commit": "9383c8f",
+  "captured_at_utc": "2026-12-11T23:03:37Z",
+  "base_commit": "237dbbf",
   "browser": "Microsoft Edge Headless",
   "verified_routes_headers": [
     "/",
@@ -17,99 +17,120 @@
       "file": "01-homepage-desktop.png",
       "route": "/",
       "viewport": "1440x900",
-      "size_bytes": 60208,
-      "sha256": "8bcdc88cfc4a85a4912b7ae26d9567d1944ca43fc22303f86be2f52ca4dfd940"
+      "size_bytes": 60875,
+      "sha256": "c4fe90a6554c652a4504425f4ff29fffe14b9c1a3fe07359bae0e6c8e2465352"
     },
     {
       "file": "02-homepage-mobile.png",
       "route": "/",
       "viewport": "390x844",
-      "size_bytes": 34282,
-      "sha256": "686517de303cd152788de1e77aae524c2b742b3ed193cb3b52097604a6519923"
+      "size_bytes": 29898,
+      "sha256": "f281fc72c1ef217dce0e1ae772df28b966df16ad36b9c0bb0cf4647c8f5816af"
     },
     {
       "file": "03-product-showcase.png",
       "route": "/screenshots",
       "viewport": "1440x900",
-      "size_bytes": 159355,
-      "sha256": "c5a0caebb89695a026dfe1ed612b4fd13bfa403e30ccb7577fcd957150b2a773"
+      "size_bytes": 159997,
+      "sha256": "6d78e2a40ba4a54d805726987290b429fe6c914cbc6f8595d049c29a6e6c1318"
     },
     {
       "file": "04-evidence-management.png",
       "route": "/features/evidence-management",
       "viewport": "1440x900",
-      "size_bytes": 117794,
-      "sha256": "34f55f8f40d0afef9dc9cda4c0d42cf3b74bf67a05b67ccf884ce4a578ea6839"
+      "size_bytes": 118419,
+      "sha256": "deb8aa2716d698790467a7e5fbd02afbdbd632a1ccf13180259cb84d832fb579"
     },
     {
       "file": "05-investigation-intelligence.png",
       "route": "/features/investigation-intelligence",
       "viewport": "1440x900",
-      "size_bytes": 131944,
-      "sha256": "ce8e94a8777a134e972fe6afa22de2969f5af25d92a713886f87171b08cda340"
+      "size_bytes": 132596,
+      "sha256": "ca73f08116c67298c3b6c64cdb509cf67776b1719534f4cc26ebdbf4441bcb80"
     },
     {
       "file": "06-ai-assistant-section.png",
       "route": "/security",
       "viewport": "1440x900",
-      "size_bytes": 31663,
-      "sha256": "0df0a71b1392254cfc7a2edacf05f43914e60fdec1608357237c630ac39f14b2"
+      "size_bytes": 32292,
+      "sha256": "e9fc93fe8a2d92d8f76e7898219c81b6717ba18ed88027fb5b1314339f8baefa"
     },
     {
       "file": "07-download-centre.png",
       "route": "/download",
       "viewport": "1440x900",
-      "size_bytes": 30996,
-      "sha256": "cd1804b6f828734546c15f5a952cb81750db57c3bdc782ec366a1d938b318481"
+      "size_bytes": 33396,
+      "sha256": "c27d788dc18f75f95681a8a97288532011d01e503de7f18923017a718f7c0e90"
     },
     {
       "file": "08-feature-page.png",
       "route": "/features/reporting",
       "viewport": "1440x900",
-      "size_bytes": 112389,
-      "sha256": "d8458d75e0665a3e5c1ded27fb922401ecbcb6aee2277bfb75f4a823a291f37a"
+      "size_bytes": 113006,
+      "sha256": "5c662cb9a5d5380e403357b20bb77e13f2584a47dd640a9100ef43a4531a2e90"
     },
     {
       "file": "09-trust-centre.png",
       "route": "/trust",
       "viewport": "1440x900",
-      "size_bytes": 36479,
-      "sha256": "20283ddc156b57553e499a71a4f4efac922eb47e81cb53308c711fe25f977cea"
+      "size_bytes": 37098,
+      "sha256": "5854d26d6d4cc336c38e63d042623226e1aa6eadec235d466a1cd0436b39d14c"
     },
     {
       "file": "10-documentation.png",
       "route": "/docs",
       "viewport": "1440x900",
-      "size_bytes": 33655,
-      "sha256": "854ded065502194e660cc509432e34a727f32e9a65a3f7867982a0cecba535fb"
+      "size_bytes": 34304,
+      "sha256": "95f1cefe4301f6f42512d6f4e4d48fbb943900e0b87d97ca2f775afc5fdb30c1"
     },
     {
       "file": "11-knowledge-base.png",
       "route": "/knowledge-base",
       "viewport": "1440x900",
-      "size_bytes": 32420,
-      "sha256": "9aba8a938eece7331ac7bb63d1b9990a4e3d78d7ff6db32a7735fc139b80e13e"
+      "size_bytes": 33056,
+      "sha256": "d2b11d082aded50a58969ee6fa274f5a24b60df978de960f0b6fa3791e8b6ce6"
     },
     {
       "file": "12-about-page.png",
       "route": "/about",
       "viewport": "1440x900",
-      "size_bytes": 30975,
-      "sha256": "7a3e87dbf7a01857af7e646961e9e56a90b5a2e26f17828bd7d244e62cc58301"
+      "size_bytes": 31597,
+      "sha256": "2b6bb97993746f7c5f2e013d6abad08511a38311fa20084d3fe16b7591016df5"
     },
     {
       "file": "13-mobile-navigation.png",
       "route": "/download",
       "viewport": "390x844",
-      "size_bytes": 16483,
-      "sha256": "c518e89e98d93a4ff1fe342252bd0cdfa339b12c41609b9de4b42f4bec5c7622"
+      "size_bytes": 18142,
+      "sha256": "6685c0f46b44eda9c5dfbd48477ada9f7bdc729642f48bd473484f0f6ea9a23d"
     },
     {
       "file": "14-footer.png",
       "route": "/faq",
       "viewport": "1440x900",
-      "size_bytes": 25110,
-      "sha256": "fd3204efff7f5ce3da3eb63660203273e81cd18c0cec6ccb118404e197f7ae81"
+      "size_bytes": 25957,
+      "sha256": "15139b5b6ef6700f6dc02c23f2628802cbfc9c24e6166b012d51dd7e81ae706f"
+    },
+    {
+      "file": "15-compare-centre.png",
+      "route": "/compare",
+      "viewport": "1440x900",
+      "size_bytes": 27619,
+      "sha256": "1bbbda847cd50d28fcba8fdabd9afe0b9bbb4e952c830a8b2582d5ce9768e8b1"
+    },
+    {
+      "file": "16-compare-matrix.png",
+      "route": "/compare/matrix",
+      "viewport": "1440x900",
+      "size_bytes": 36102,
+      "sha256": "c2b9cdaad4152bd49316e8c43ad9c4e334c9330dcdf7063816504a8751e20ac5"
+    },
+    {
+      "file": "17-compare-vs-autopsy.png",
+      "route": "/compare/forensicnexus-vs-autopsy",
+      "viewport": "1440x900",
+      "size_bytes": 35471,
+      "sha256": "8dd0a16982bf4a594acc59b94c639eefbcfe8003f652871f2f59ff023c26b70c"
     }
   ]
 }

@@ -4,13 +4,14 @@ import Link from "next/link";
 import { ChevronDown, Menu, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { getReleasesManifest } from "@/lib/releases";
-import { PRODUCT_MENU, RESOURCES_MENU, SITE, SOLUTIONS_MENU } from "@/lib/site";
+import { COMPARE_MENU, PRODUCT_MENU, RESOURCES_MENU, SITE, SOLUTIONS_MENU } from "@/lib/site";
 
-type MenuKey = "product" | "solutions" | "resources" | null;
+type MenuKey = "product" | "solutions" | "compare" | "resources" | null;
 
 const MENUS = {
   product: { label: "Product", items: PRODUCT_MENU },
   solutions: { label: "Solutions", items: SOLUTIONS_MENU },
+  compare: { label: "Compare", items: COMPARE_MENU },
   resources: { label: "Resources", items: RESOURCES_MENU },
 } as const;
 
@@ -181,6 +182,22 @@ export function SiteHeader() {
                 <p className="eyebrow" style={{ marginBottom: "0.5rem" }}>Product</p>
                 <div style={{ display: "grid", gap: "0.35rem" }}>
                   {PRODUCT_MENU.map((item) => (
+                    <Link
+                      key={item.title}
+                      href={item.href}
+                      style={{ padding: "0.45rem 0", color: "var(--text-primary)", fontWeight: 500 }}
+                      onClick={() => setMobileOpen(false)}
+                    >
+                      {item.title}
+                    </Link>
+                  ))}
+                </div>
+              </div>
+
+              <div>
+                <p className="eyebrow" style={{ marginBottom: "0.5rem" }}>Compare</p>
+                <div style={{ display: "grid", gap: "0.35rem" }}>
+                  {COMPARE_MENU.map((item) => (
                     <Link
                       key={item.title}
                       href={item.href}

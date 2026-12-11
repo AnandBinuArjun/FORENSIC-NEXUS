@@ -1,0 +1,4412 @@
+[
+  {
+    "product_id": "forensicnexus",
+    "capability_id": "open_source_licence",
+    "status": "NATIVE_SUPPORTED",
+    "validation": "SOURCE_CODE_INSPECTED",
+    "explanation": "Apache-2.0 public repository on GitHub.",
+    "source_ids": [
+      "src-fn-repo",
+      "src-fn-releases"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "forensicnexus",
+    "capability_id": "self_hosted_offline",
+    "status": "NATIVE_SUPPORTED",
+    "validation": "CI_VALIDATED",
+    "explanation": "Self-hosted Linux enterprise and offline local workstation profile.",
+    "source_ids": [
+      "src-fn-repo",
+      "src-fn-releases"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "forensicnexus",
+    "capability_id": "desktop_web_apps",
+    "status": "PARTIALLY_SUPPORTED",
+    "validation": "CI_VALIDATED",
+    "explanation": "Next.js Web Studio implemented; Windows Tauri 2 desktop is unsigned alpha with 11-view workstation.",
+    "source_ids": [
+      "src-fn-repo",
+      "src-fn-releases"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "forensicnexus",
+    "capability_id": "physical_disk_acq",
+    "status": "NOT_SUPPORTED",
+    "validation": "SOURCE_CODE_INSPECTED",
+    "explanation": "Logical intake and image import only; use FTK Imager or dd/ewfacquire for physical imaging.",
+    "source_ids": [
+      "src-fn-repo",
+      "src-fn-releases"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "forensicnexus",
+    "capability_id": "remote_endpoint_coll",
+    "status": "NOT_SUPPORTED",
+    "validation": "SOURCE_CODE_INSPECTED",
+    "explanation": "No fleet agent; pair with Velociraptor or GRR for live endpoint collection.",
+    "source_ids": [
+      "src-fn-repo",
+      "src-fn-releases"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "forensicnexus",
+    "capability_id": "mobile_extraction",
+    "status": "NOT_SUPPORTED",
+    "validation": "SOURCE_CODE_INSPECTED",
+    "explanation": "Does not perform physical or FFS iOS/Android extraction.",
+    "source_ids": [
+      "src-fn-repo",
+      "src-fn-releases"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "forensicnexus",
+    "capability_id": "sha256_readonly",
+    "status": "NATIVE_SUPPORTED",
+    "validation": "CI_VALIDATED",
+    "explanation": "Streaming 64 KiB SHA-256 (1.01 MiB heap on 1 GiB) and read-only worker mounts.",
+    "source_ids": [
+      "src-fn-repo",
+      "src-fn-releases"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "forensicnexus",
+    "capability_id": "worm_object_lock",
+    "status": "PARTIALLY_SUPPORTED",
+    "validation": "CI_VALIDATED",
+    "explanation": "Enterprise S3 Object Lock COMPLIANCE validated on RustFS in CI; local workstation has no WORM.",
+    "source_ids": [
+      "src-fn-repo",
+      "src-fn-releases"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "forensicnexus",
+    "capability_id": "signed_custody_ledger",
+    "status": "NATIVE_SUPPORTED",
+    "validation": "CI_VALIDATED",
+    "explanation": "Append-only custody ledger with Ed25519 signing and offline verification.",
+    "source_ids": [
+      "src-fn-repo",
+      "src-fn-releases"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "forensicnexus",
+    "capability_id": "filesystem_analysis",
+    "status": "EXTERNAL_INTEGRATION",
+    "validation": "CI_VALIDATED",
+    "explanation": "Invokes The Sleuth Kit (fls) in isolated workers; synthetic Case 02 validated.",
+    "source_ids": [
+      "src-fn-repo",
+      "src-fn-releases"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "forensicnexus",
+    "capability_id": "deleted_carving",
+    "status": "EXPERIMENTAL",
+    "validation": "SOURCE_CODE_INSPECTED",
+    "explanation": "Limited to external Sleuth Kit / carving plugins; not a full native carver.",
+    "source_ids": [
+      "src-fn-repo",
+      "src-fn-releases"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "forensicnexus",
+    "capability_id": "memory_analysis",
+    "status": "IMPLEMENTED_UNVALIDATED",
+    "validation": "NOT_VERIFIED",
+    "explanation": "Case 03 Volatility 3 blocked pending authorised NIST CFReDS / Digital Corpora RAM dump.",
+    "source_ids": [
+      "src-fn-repo",
+      "src-fn-releases"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "forensicnexus",
+    "capability_id": "volatility_integration",
+    "status": "IMPLEMENTED_UNVALIDATED",
+    "validation": "NOT_VERIFIED",
+    "explanation": "Adapter scaffolded; disabled by default in production until external dataset validation.",
+    "source_ids": [
+      "src-fn-repo",
+      "src-fn-releases"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "forensicnexus",
+    "capability_id": "windows_artefacts",
+    "status": "PARTIALLY_SUPPORTED",
+    "validation": "LAB_VALIDATED",
+    "explanation": "Windows event/process ingestion validated in synthetic Case 01; full registry/prefetch suite expanding.",
+    "source_ids": [
+      "src-fn-repo",
+      "src-fn-releases"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "forensicnexus",
+    "capability_id": "browser_linux_macos",
+    "status": "EXPERIMENTAL",
+    "validation": "SOURCE_CODE_INSPECTED",
+    "explanation": "Basic SQLite/log parsers available in lab scope; expanded OS validation pending.",
+    "source_ids": [
+      "src-fn-repo",
+      "src-fn-releases"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "forensicnexus",
+    "capability_id": "pcap_network",
+    "status": "PARTIALLY_SUPPORTED",
+    "validation": "LAB_VALIDATED",
+    "explanation": "PCAP/flow indicator correlation validated in synthetic Case 04; Zeek/TShark external adapters.",
+    "source_ids": [
+      "src-fn-repo",
+      "src-fn-releases"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "forensicnexus",
+    "capability_id": "cloud_audit_email",
+    "status": "PARTIALLY_SUPPORTED",
+    "validation": "LAB_VALIDATED",
+    "explanation": "AWS CloudTrail IAM and RFC 5322 EML validated in synthetic Cases 04 & 05.",
+    "source_ids": [
+      "src-fn-repo",
+      "src-fn-releases"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "forensicnexus",
+    "capability_id": "timeline_recon",
+    "status": "NATIVE_SUPPORTED",
+    "validation": "CI_VALIDATED",
+    "explanation": "Unified UTC timeline in Web Studio and Desktop Temporal Intelligence view.",
+    "source_ids": [
+      "src-fn-repo",
+      "src-fn-releases"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "forensicnexus",
+    "capability_id": "entity_graph",
+    "status": "NATIVE_SUPPORTED",
+    "validation": "CI_VALIDATED",
+    "explanation": "Interactive evidence-backed entity relationship graph in NEXUS Web Studio.",
+    "source_ids": [
+      "src-fn-repo",
+      "src-fn-releases"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "forensicnexus",
+    "capability_id": "collaborative_findings",
+    "status": "NATIVE_SUPPORTED",
+    "validation": "CI_VALIDATED",
+    "explanation": "Multi-tenant case management, investigator findings, and role-based review.",
+    "source_ids": [
+      "src-fn-repo",
+      "src-fn-releases"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "forensicnexus",
+    "capability_id": "local_first_ai",
+    "status": "NATIVE_SUPPORTED",
+    "validation": "CI_VALIDATED",
+    "explanation": "CLOUD_AI_ENABLED=false by default; supports local self-hosted Ollama.",
+    "source_ids": [
+      "src-fn-repo",
+      "src-fn-releases"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "forensicnexus",
+    "capability_id": "grounded_ai_citations",
+    "status": "PARTIALLY_SUPPORTED",
+    "validation": "CI_VALIDATED",
+    "explanation": "4-scenario live Ollama smoke test passed; 100-scenario held-out evaluation pending.",
+    "source_ids": [
+      "src-fn-repo",
+      "src-fn-releases"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "forensicnexus",
+    "capability_id": "multi_format_reports",
+    "status": "NATIVE_SUPPORTED",
+    "validation": "CI_VALIDATED",
+    "explanation": "Exports PDF, DOCX, JSON, HTML, and Markdown bound to artefact hashes.",
+    "source_ids": [
+      "src-fn-repo",
+      "src-fn-releases"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "forensicnexus",
+    "capability_id": "signed_offline_reports",
+    "status": "NATIVE_SUPPORTED",
+    "validation": "CI_VALIDATED",
+    "explanation": "Detached Ed25519 report signatures verified offline via tools/verify_report.py.",
+    "source_ids": [
+      "src-fn-repo",
+      "src-fn-releases"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "forensicnexus",
+    "capability_id": "db_rls_multitenancy",
+    "status": "NATIVE_SUPPORTED",
+    "validation": "CI_VALIDATED",
+    "explanation": "PostgreSQL 16 FORCE ROW LEVEL SECURITY verified in CI; not present in SQLite local mode.",
+    "source_ids": [
+      "src-fn-repo",
+      "src-fn-releases"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "forensicnexus",
+    "capability_id": "worker_sandboxing",
+    "status": "NATIVE_SUPPORTED",
+    "validation": "CI_VALIDATED",
+    "explanation": "Forensic workers run --network=none --read-only with zero shell interpolation.",
+    "source_ids": [
+      "src-fn-repo",
+      "src-fn-releases"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "forensicnexus",
+    "capability_id": "oidc_rbac_audit",
+    "status": "PARTIALLY_SUPPORTED",
+    "validation": "CI_VALIDATED",
+    "explanation": "5-role RBAC & PyJWT verified in CI; desktop system-browser OIDC PKCE still in progress.",
+    "source_ids": [
+      "src-fn-repo",
+      "src-fn-releases"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "forensicnexus",
+    "capability_id": "stable_validation",
+    "status": "NOT_SUPPORTED",
+    "validation": "SOURCE_CODE_INSPECTED",
+    "explanation": "Currently v0.1.0-alpha (Not Production-Ready); independent human review pending.",
+    "source_ids": [
+      "src-fn-repo",
+      "src-fn-releases"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "forensicnexus",
+    "capability_id": "public_ci_provenance",
+    "status": "NATIVE_SUPPORTED",
+    "validation": "CI_VALIDATED",
+    "explanation": "Public GitHub Actions CI, CycloneDX SBOMs, Sigstore Cosign, and SLSA Build Provenance.",
+    "source_ids": [
+      "src-fn-repo",
+      "src-fn-releases"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "forensicnexus",
+    "capability_id": "commercial_support",
+    "status": "NOT_SUPPORTED",
+    "validation": "SOURCE_CODE_INSPECTED",
+    "explanation": "Community open-source maintenance only; no commercial SLA contracts.",
+    "source_ids": [
+      "src-fn-repo",
+      "src-fn-releases"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "autopsy",
+    "capability_id": "open_source_licence",
+    "status": "NATIVE_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Apache-2.0 open-source licence on GitHub.",
+    "source_ids": [
+      "src-autopsy-docs",
+      "src-autopsy-github",
+      "src-tsk-github"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "autopsy",
+    "capability_id": "self_hosted_offline",
+    "status": "NATIVE_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Runs completely offline on examiner workstation or local PostgreSQL/Solr cluster.",
+    "source_ids": [
+      "src-autopsy-docs",
+      "src-autopsy-github",
+      "src-tsk-github"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "autopsy",
+    "capability_id": "desktop_web_apps",
+    "status": "PARTIALLY_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Mature desktop application (Java/NetBeans); no native multi-tenant web studio.",
+    "source_ids": [
+      "src-autopsy-docs",
+      "src-autopsy-github",
+      "src-tsk-github"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "autopsy",
+    "capability_id": "physical_disk_acq",
+    "status": "NOT_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Analyses acquired disk images; does not perform hardware physical imaging directly.",
+    "source_ids": [
+      "src-autopsy-docs",
+      "src-autopsy-github",
+      "src-tsk-github"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "autopsy",
+    "capability_id": "remote_endpoint_coll",
+    "status": "NOT_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Examiner workstation tool rather than fleet endpoint agent.",
+    "source_ids": [
+      "src-autopsy-docs",
+      "src-autopsy-github",
+      "src-tsk-github"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "autopsy",
+    "capability_id": "mobile_extraction",
+    "status": "PARTIALLY_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Parses logical Android/iOS backups and extractions; not a physical mobile extractor.",
+    "source_ids": [
+      "src-autopsy-docs",
+      "src-autopsy-github",
+      "src-tsk-github"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "autopsy",
+    "capability_id": "sha256_readonly",
+    "status": "NATIVE_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Read-only image analysis with MD5/SHA-256 hashing modules.",
+    "source_ids": [
+      "src-autopsy-docs",
+      "src-autopsy-github",
+      "src-tsk-github"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "autopsy",
+    "capability_id": "worm_object_lock",
+    "status": "NOT_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Uses local filesystem or shared network storage; no native S3 Object Lock WORM.",
+    "source_ids": [
+      "src-autopsy-docs",
+      "src-autopsy-github",
+      "src-tsk-github"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "autopsy",
+    "capability_id": "signed_custody_ledger",
+    "status": "NOT_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Case audit logs exist, but no Ed25519 cryptographically signed custody ledger.",
+    "source_ids": [
+      "src-autopsy-docs",
+      "src-autopsy-github",
+      "src-tsk-github"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "autopsy",
+    "capability_id": "filesystem_analysis",
+    "status": "NATIVE_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Mature NTFS, FAT, exFAT, EXT, APFS, HFS+, and UFS parsing via The Sleuth Kit.",
+    "source_ids": [
+      "src-autopsy-docs",
+      "src-autopsy-github",
+      "src-tsk-github"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "autopsy",
+    "capability_id": "deleted_carving",
+    "status": "NATIVE_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Supports deleted file recovery and PhotoRec carving module.",
+    "source_ids": [
+      "src-autopsy-docs",
+      "src-autopsy-github",
+      "src-tsk-github"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "autopsy",
+    "capability_id": "memory_analysis",
+    "status": "EXTERNAL_INTEGRATION",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Memory parsing requires external Volatility plugins/integrations.",
+    "source_ids": [
+      "src-autopsy-docs",
+      "src-autopsy-github",
+      "src-tsk-github"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "autopsy",
+    "capability_id": "volatility_integration",
+    "status": "EXTERNAL_INTEGRATION",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Community/external Volatility integration available.",
+    "source_ids": [
+      "src-autopsy-docs",
+      "src-autopsy-github",
+      "src-tsk-github"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "autopsy",
+    "capability_id": "windows_artefacts",
+    "status": "NATIVE_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Broad built-in Windows registry, LNK, prefetch, and event log ingest modules.",
+    "source_ids": [
+      "src-autopsy-docs",
+      "src-autopsy-github",
+      "src-tsk-github"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "autopsy",
+    "capability_id": "browser_linux_macos",
+    "status": "NATIVE_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Built-in browser artefact parsing and Linux/macOS file-system analysis.",
+    "source_ids": [
+      "src-autopsy-docs",
+      "src-autopsy-github",
+      "src-tsk-github"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "autopsy",
+    "capability_id": "pcap_network",
+    "status": "NOT_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Primarily disk/host focused rather than native PCAP dissector.",
+    "source_ids": [
+      "src-autopsy-docs",
+      "src-autopsy-github",
+      "src-tsk-github"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "autopsy",
+    "capability_id": "cloud_audit_email",
+    "status": "PARTIALLY_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Parses MBOX/PST/EML email archives; limited native cloud IAM audit workflows.",
+    "source_ids": [
+      "src-autopsy-docs",
+      "src-autopsy-github",
+      "src-tsk-github"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "autopsy",
+    "capability_id": "timeline_recon",
+    "status": "NATIVE_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Interactive graphical Timeline viewer across file-system and artefact timestamps.",
+    "source_ids": [
+      "src-autopsy-docs",
+      "src-autopsy-github",
+      "src-tsk-github"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "autopsy",
+    "capability_id": "entity_graph",
+    "status": "PARTIALLY_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Communications and link views available; less focused on cloud/enterprise entity graphs.",
+    "source_ids": [
+      "src-autopsy-docs",
+      "src-autopsy-github",
+      "src-tsk-github"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "autopsy",
+    "capability_id": "collaborative_findings",
+    "status": "PARTIALLY_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Multi-user cluster supports shared PostgreSQL/Solr cases and tagging.",
+    "source_ids": [
+      "src-autopsy-docs",
+      "src-autopsy-github",
+      "src-tsk-github"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "autopsy",
+    "capability_id": "local_first_ai",
+    "status": "NOT_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "No built-in local LLM copilot.",
+    "source_ids": [
+      "src-autopsy-docs",
+      "src-autopsy-github",
+      "src-tsk-github"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "autopsy",
+    "capability_id": "grounded_ai_citations",
+    "status": "NOT_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "No native citation-grounded AI assistant.",
+    "source_ids": [
+      "src-autopsy-docs",
+      "src-autopsy-github",
+      "src-tsk-github"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "autopsy",
+    "capability_id": "multi_format_reports",
+    "status": "NATIVE_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Generates HTML, Excel/CSV, KML, Bodyfile, and Portable Case reports.",
+    "source_ids": [
+      "src-autopsy-docs",
+      "src-autopsy-github",
+      "src-tsk-github"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "autopsy",
+    "capability_id": "signed_offline_reports",
+    "status": "NOT_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Reports do not include detached Ed25519 cryptographic signatures natively.",
+    "source_ids": [
+      "src-autopsy-docs",
+      "src-autopsy-github",
+      "src-tsk-github"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "autopsy",
+    "capability_id": "db_rls_multitenancy",
+    "status": "NOT_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Multi-user mode shares a cluster without PostgreSQL FORCE RLS multi-tenancy.",
+    "source_ids": [
+      "src-autopsy-docs",
+      "src-autopsy-github",
+      "src-tsk-github"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "autopsy",
+    "capability_id": "worker_sandboxing",
+    "status": "NOT_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Ingest modules run in-process on the examiner host without --network=none containers.",
+    "source_ids": [
+      "src-autopsy-docs",
+      "src-autopsy-github",
+      "src-tsk-github"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "autopsy",
+    "capability_id": "oidc_rbac_audit",
+    "status": "NOT_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "No native OIDC federation or enterprise multi-tenant RBAC.",
+    "source_ids": [
+      "src-autopsy-docs",
+      "src-autopsy-github",
+      "src-tsk-github"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "autopsy",
+    "capability_id": "stable_validation",
+    "status": "NATIVE_SUPPORTED",
+    "validation": "INDEPENDENTLY_VALIDATED",
+    "explanation": "Mature 4.x stable releases widely evaluated in academic and DFIR labs.",
+    "source_ids": [
+      "src-autopsy-docs",
+      "src-autopsy-github",
+      "src-tsk-github"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "autopsy",
+    "capability_id": "public_ci_provenance",
+    "status": "PARTIALLY_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Public GitHub releases; SLSA/Sigstore provenance not standardised across all assets.",
+    "source_ids": [
+      "src-autopsy-docs",
+      "src-autopsy-github",
+      "src-tsk-github"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "autopsy",
+    "capability_id": "commercial_support",
+    "status": "PARTIALLY_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Commercial training and enterprise add-ons available via Basis Technology.",
+    "source_ids": [
+      "src-autopsy-docs",
+      "src-autopsy-github",
+      "src-tsk-github"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "magnet-axiom",
+    "capability_id": "open_source_licence",
+    "status": "NOT_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Proprietary closed-source commercial software.",
+    "source_ids": [
+      "src-axiom-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "magnet-axiom",
+    "capability_id": "self_hosted_offline",
+    "status": "NATIVE_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Runs on air-gapped Windows examiner workstations with offline licensing.",
+    "source_ids": [
+      "src-axiom-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "magnet-axiom",
+    "capability_id": "desktop_web_apps",
+    "status": "PARTIALLY_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Native Windows desktop suite (Process + Examine); web review via Magnet Review add-on.",
+    "source_ids": [
+      "src-axiom-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "magnet-axiom",
+    "capability_id": "physical_disk_acq",
+    "status": "NATIVE_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Integrated acquisition of computers, drives, and remote endpoints (AXIOM Cyber).",
+    "source_ids": [
+      "src-axiom-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "magnet-axiom",
+    "capability_id": "remote_endpoint_coll",
+    "status": "NATIVE_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Remote endpoint acquisition supported in Magnet AXIOM Cyber.",
+    "source_ids": [
+      "src-axiom-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "magnet-axiom",
+    "capability_id": "mobile_extraction",
+    "status": "NATIVE_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Broad native iOS and Android extraction and app-artefact parsing.",
+    "source_ids": [
+      "src-axiom-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "magnet-axiom",
+    "capability_id": "sha256_readonly",
+    "status": "NATIVE_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Read-only evidence processing with cryptographic hash verification.",
+    "source_ids": [
+      "src-axiom-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "magnet-axiom",
+    "capability_id": "worm_object_lock",
+    "status": "UNKNOWN",
+    "validation": "NOT_VERIFIED",
+    "explanation": "Public docs do not specify native S3 Object Lock COMPLIANCE enforcement.",
+    "source_ids": [
+      "src-axiom-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "magnet-axiom",
+    "capability_id": "signed_custody_ledger",
+    "status": "UNKNOWN",
+    "validation": "NOT_VERIFIED",
+    "explanation": "Case logging exists; detached Ed25519 offline custody ledger not documented.",
+    "source_ids": [
+      "src-axiom-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "magnet-axiom",
+    "capability_id": "filesystem_analysis",
+    "status": "NATIVE_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Full native disk and file-system parsing across Windows, macOS, and Linux.",
+    "source_ids": [
+      "src-axiom-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "magnet-axiom",
+    "capability_id": "deleted_carving",
+    "status": "NATIVE_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Automated carving of deleted files, SQLite records, and media.",
+    "source_ids": [
+      "src-axiom-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "magnet-axiom",
+    "capability_id": "memory_analysis",
+    "status": "EXTERNAL_INTEGRATION",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Integrates Volatility for RAM image analysis.",
+    "source_ids": [
+      "src-axiom-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "magnet-axiom",
+    "capability_id": "volatility_integration",
+    "status": "NATIVE_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Built-in Volatility integration inside AXIOM Examine.",
+    "source_ids": [
+      "src-axiom-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "magnet-axiom",
+    "capability_id": "windows_artefacts",
+    "status": "NATIVE_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Extensive native Windows EVTX, Registry, Prefetch, Amcache, Shimcache, and SRUM parsing.",
+    "source_ids": [
+      "src-axiom-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "magnet-axiom",
+    "capability_id": "browser_linux_macos",
+    "status": "NATIVE_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Deep browser, macOS, and Linux artefact coverage.",
+    "source_ids": [
+      "src-axiom-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "magnet-axiom",
+    "capability_id": "pcap_network",
+    "status": "PARTIALLY_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Network artefact extraction supported; not a replacement for Wireshark deep dissection.",
+    "source_ids": [
+      "src-axiom-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "magnet-axiom",
+    "capability_id": "cloud_audit_email",
+    "status": "NATIVE_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Native cloud service acquisition (M365, Google Workspace, AWS) and email parsing.",
+    "source_ids": [
+      "src-axiom-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "magnet-axiom",
+    "capability_id": "timeline_recon",
+    "status": "NATIVE_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Unified Timeline Explorer across computer, mobile, and cloud artefacts.",
+    "source_ids": [
+      "src-axiom-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "magnet-axiom",
+    "capability_id": "entity_graph",
+    "status": "NATIVE_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Connections view maps relationships across artefacts, accounts, and devices.",
+    "source_ids": [
+      "src-axiom-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "magnet-axiom",
+    "capability_id": "collaborative_findings",
+    "status": "PARTIALLY_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Collaboration available via Magnet Review / enterprise integrations.",
+    "source_ids": [
+      "src-axiom-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "magnet-axiom",
+    "capability_id": "local_first_ai",
+    "status": "PARTIALLY_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Magnet.AI provides local image/text categorisation; not an open-source local LLM copilot.",
+    "source_ids": [
+      "src-axiom-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "magnet-axiom",
+    "capability_id": "grounded_ai_citations",
+    "status": "UNKNOWN",
+    "validation": "NOT_VERIFIED",
+    "explanation": "Proprietary AI evaluation methodology and abstention gates are not publicly auditable.",
+    "source_ids": [
+      "src-axiom-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "magnet-axiom",
+    "capability_id": "multi_format_reports",
+    "status": "NATIVE_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Exports PDF, HTML, CSV, JSON, Portable Case, and XML reports.",
+    "source_ids": [
+      "src-axiom-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "magnet-axiom",
+    "capability_id": "signed_offline_reports",
+    "status": "UNKNOWN",
+    "validation": "NOT_VERIFIED",
+    "explanation": "Public documentation does not specify offline Ed25519 detached report signatures.",
+    "source_ids": [
+      "src-axiom-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "magnet-axiom",
+    "capability_id": "db_rls_multitenancy",
+    "status": "UNKNOWN",
+    "validation": "NOT_VERIFIED",
+    "explanation": "Single-case SQLite/desktop architecture; PostgreSQL FORCE RLS not documented.",
+    "source_ids": [
+      "src-axiom-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "magnet-axiom",
+    "capability_id": "worker_sandboxing",
+    "status": "UNKNOWN",
+    "validation": "NOT_VERIFIED",
+    "explanation": "Internal parser sandboxing architecture is proprietary and not publicly verifiable.",
+    "source_ids": [
+      "src-axiom-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "magnet-axiom",
+    "capability_id": "oidc_rbac_audit",
+    "status": "PARTIALLY_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Enterprise auth/RBAC available in Magnet Review / enterprise modules.",
+    "source_ids": [
+      "src-axiom-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "magnet-axiom",
+    "capability_id": "stable_validation",
+    "status": "NATIVE_SUPPORTED",
+    "validation": "INDEPENDENTLY_VALIDATED",
+    "explanation": "Mature commercial releases widely used and validated in DFIR and law enforcement.",
+    "source_ids": [
+      "src-axiom-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "magnet-axiom",
+    "capability_id": "public_ci_provenance",
+    "status": "NOT_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Closed-source commercial build pipeline without public CI or open SBOMs.",
+    "source_ids": [
+      "src-axiom-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "magnet-axiom",
+    "capability_id": "commercial_support",
+    "status": "NATIVE_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Dedicated commercial support, training, and Magnet certifications.",
+    "source_ids": [
+      "src-axiom-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "exterro-ftk",
+    "capability_id": "open_source_licence",
+    "status": "NOT_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Proprietary closed-source commercial software.",
+    "source_ids": [
+      "src-ftk-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "exterro-ftk",
+    "capability_id": "self_hosted_offline",
+    "status": "NATIVE_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "On-premise Windows workstation and distributed enterprise server deployment.",
+    "source_ids": [
+      "src-ftk-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "exterro-ftk",
+    "capability_id": "desktop_web_apps",
+    "status": "PARTIALLY_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Windows desktop + FTK Central web review interface.",
+    "source_ids": [
+      "src-ftk-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "exterro-ftk",
+    "capability_id": "physical_disk_acq",
+    "status": "NATIVE_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Imaging supported via FTK Imager and FTK Enterprise remote agents.",
+    "source_ids": [
+      "src-ftk-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "exterro-ftk",
+    "capability_id": "remote_endpoint_coll",
+    "status": "NATIVE_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Remote endpoint collection supported in FTK Enterprise.",
+    "source_ids": [
+      "src-ftk-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "exterro-ftk",
+    "capability_id": "mobile_extraction",
+    "status": "PARTIALLY_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Imports mobile extractions and parses mobile data; not primarily a physical mobile extractor.",
+    "source_ids": [
+      "src-ftk-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "exterro-ftk",
+    "capability_id": "sha256_readonly",
+    "status": "NATIVE_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Read-only evidence processing with MD5/SHA-1/SHA-256 verification.",
+    "source_ids": [
+      "src-ftk-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "exterro-ftk",
+    "capability_id": "worm_object_lock",
+    "status": "UNKNOWN",
+    "validation": "NOT_VERIFIED",
+    "explanation": "Public docs do not specify native S3 Object Lock COMPLIANCE enforcement.",
+    "source_ids": [
+      "src-ftk-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "exterro-ftk",
+    "capability_id": "signed_custody_ledger",
+    "status": "UNKNOWN",
+    "validation": "NOT_VERIFIED",
+    "explanation": "Audit logs present; offline Ed25519 custody ledger not documented.",
+    "source_ids": [
+      "src-ftk-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "exterro-ftk",
+    "capability_id": "filesystem_analysis",
+    "status": "NATIVE_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Broad native file-system analysis (NTFS, FAT, exFAT, EXT, APFS, HFS+).",
+    "source_ids": [
+      "src-ftk-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "exterro-ftk",
+    "capability_id": "deleted_carving",
+    "status": "NATIVE_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "High-speed multi-threaded file carving and deleted file recovery.",
+    "source_ids": [
+      "src-ftk-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "exterro-ftk",
+    "capability_id": "memory_analysis",
+    "status": "PARTIALLY_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Supports volatile memory artefact parsing and external integrations.",
+    "source_ids": [
+      "src-ftk-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "exterro-ftk",
+    "capability_id": "volatility_integration",
+    "status": "UNKNOWN",
+    "validation": "NOT_VERIFIED",
+    "explanation": "Native Volatility 3 symbol workflow not verified in current public docs.",
+    "source_ids": [
+      "src-ftk-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "exterro-ftk",
+    "capability_id": "windows_artefacts",
+    "status": "NATIVE_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Comprehensive Registry Viewer, event logs, and Windows artefact parsing.",
+    "source_ids": [
+      "src-ftk-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "exterro-ftk",
+    "capability_id": "browser_linux_macos",
+    "status": "NATIVE_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Broad browser, Linux, and macOS artefact support.",
+    "source_ids": [
+      "src-ftk-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "exterro-ftk",
+    "capability_id": "pcap_network",
+    "status": "PARTIALLY_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Network artefact parsing supported; specialist tools preferred for deep PCAP.",
+    "source_ids": [
+      "src-ftk-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "exterro-ftk",
+    "capability_id": "cloud_audit_email",
+    "status": "NATIVE_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "High-throughput email indexing (PST, OST, NSF, MBOX, EML) and cloud collection.",
+    "source_ids": [
+      "src-ftk-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "exterro-ftk",
+    "capability_id": "timeline_recon",
+    "status": "NATIVE_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Integrated forensic timeline filtering and analysis.",
+    "source_ids": [
+      "src-ftk-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "exterro-ftk",
+    "capability_id": "entity_graph",
+    "status": "PARTIALLY_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Visualisation and link analysis available in FTK / FTK Central.",
+    "source_ids": [
+      "src-ftk-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "exterro-ftk",
+    "capability_id": "collaborative_findings",
+    "status": "NATIVE_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Multi-examiner collaboration via FTK Central and distributed processing.",
+    "source_ids": [
+      "src-ftk-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "exterro-ftk",
+    "capability_id": "local_first_ai",
+    "status": "UNKNOWN",
+    "validation": "NOT_VERIFIED",
+    "explanation": "Public documentation does not specify an open local-first LLM copilot.",
+    "source_ids": [
+      "src-ftk-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "exterro-ftk",
+    "capability_id": "grounded_ai_citations",
+    "status": "UNKNOWN",
+    "validation": "NOT_VERIFIED",
+    "explanation": "Not publicly documented or independently auditable.",
+    "source_ids": [
+      "src-ftk-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "exterro-ftk",
+    "capability_id": "multi_format_reports",
+    "status": "NATIVE_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Exports PDF, HTML, CSV, XML, and custom eDiscovery load files.",
+    "source_ids": [
+      "src-ftk-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "exterro-ftk",
+    "capability_id": "signed_offline_reports",
+    "status": "UNKNOWN",
+    "validation": "NOT_VERIFIED",
+    "explanation": "Detached Ed25519 offline report verification not documented.",
+    "source_ids": [
+      "src-ftk-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "exterro-ftk",
+    "capability_id": "db_rls_multitenancy",
+    "status": "UNKNOWN",
+    "validation": "NOT_VERIFIED",
+    "explanation": "Uses enterprise PostgreSQL/Oracle/SQL Server; FORCE RLS policy not publicly documented.",
+    "source_ids": [
+      "src-ftk-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "exterro-ftk",
+    "capability_id": "worker_sandboxing",
+    "status": "UNKNOWN",
+    "validation": "NOT_VERIFIED",
+    "explanation": "Distributed processing workers are proprietary; --network=none container isolation not documented.",
+    "source_ids": [
+      "src-ftk-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "exterro-ftk",
+    "capability_id": "oidc_rbac_audit",
+    "status": "NATIVE_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Enterprise RBAC, SSO/AD integration, and audit logging in FTK Central.",
+    "source_ids": [
+      "src-ftk-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "exterro-ftk",
+    "capability_id": "stable_validation",
+    "status": "NATIVE_SUPPORTED",
+    "validation": "INDEPENDENTLY_VALIDATED",
+    "explanation": "Long-established commercial forensic suite with extensive courtroom history.",
+    "source_ids": [
+      "src-ftk-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "exterro-ftk",
+    "capability_id": "public_ci_provenance",
+    "status": "NOT_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Closed-source commercial software without public CI or open SBOMs.",
+    "source_ids": [
+      "src-ftk-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "exterro-ftk",
+    "capability_id": "commercial_support",
+    "status": "NATIVE_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Commercial enterprise support, SLAs, and Exterro training.",
+    "source_ids": [
+      "src-ftk-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "encase",
+    "capability_id": "open_source_licence",
+    "status": "NOT_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Proprietary closed-source commercial software.",
+    "source_ids": [
+      "src-encase-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "encase",
+    "capability_id": "self_hosted_offline",
+    "status": "NATIVE_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Runs on-premise on Windows workstations and enterprise servers.",
+    "source_ids": [
+      "src-encase-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "encase",
+    "capability_id": "desktop_web_apps",
+    "status": "PARTIALLY_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Primarily Windows desktop console.",
+    "source_ids": [
+      "src-encase-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "encase",
+    "capability_id": "physical_disk_acq",
+    "status": "NATIVE_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Originator of E01/Ex01 forensic disk imaging formats.",
+    "source_ids": [
+      "src-encase-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "encase",
+    "capability_id": "remote_endpoint_coll",
+    "status": "NATIVE_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Enterprise endpoint collection via EnCase Endpoint Investigator.",
+    "source_ids": [
+      "src-encase-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "encase",
+    "capability_id": "mobile_extraction",
+    "status": "PARTIALLY_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Mobile acquisition modules available; specialist mobile tools often paired.",
+    "source_ids": [
+      "src-encase-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "encase",
+    "capability_id": "sha256_readonly",
+    "status": "NATIVE_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Strict read-only E01/Ex01 acquisition and MD5/SHA verification.",
+    "source_ids": [
+      "src-encase-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "encase",
+    "capability_id": "worm_object_lock",
+    "status": "UNKNOWN",
+    "validation": "NOT_VERIFIED",
+    "explanation": "Native S3 Object Lock COMPLIANCE not documented.",
+    "source_ids": [
+      "src-encase-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "encase",
+    "capability_id": "signed_custody_ledger",
+    "status": "UNKNOWN",
+    "validation": "NOT_VERIFIED",
+    "explanation": "Case logging exists; detached Ed25519 custody ledger not documented.",
+    "source_ids": [
+      "src-encase-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "encase",
+    "capability_id": "filesystem_analysis",
+    "status": "NATIVE_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Deep native file-system, volume, and RAID reconstruction.",
+    "source_ids": [
+      "src-encase-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "encase",
+    "capability_id": "deleted_carving",
+    "status": "NATIVE_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Mature file carving and EnScript custom recovery.",
+    "source_ids": [
+      "src-encase-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "encase",
+    "capability_id": "memory_analysis",
+    "status": "PARTIALLY_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Memory acquisition and basic analysis; specialist Volatility often paired.",
+    "source_ids": [
+      "src-encase-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "encase",
+    "capability_id": "volatility_integration",
+    "status": "UNKNOWN",
+    "validation": "NOT_VERIFIED",
+    "explanation": "Native Volatility 3 integration not verified in public docs.",
+    "source_ids": [
+      "src-encase-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "encase",
+    "capability_id": "windows_artefacts",
+    "status": "NATIVE_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Extensive Windows registry, event log, and artefact parsing plus EnScripts.",
+    "source_ids": [
+      "src-encase-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "encase",
+    "capability_id": "browser_linux_macos",
+    "status": "NATIVE_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Supports Windows, Linux, macOS, and browser artefacts.",
+    "source_ids": [
+      "src-encase-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "encase",
+    "capability_id": "pcap_network",
+    "status": "NOT_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Primarily disk/endpoint focused rather than packet analysis.",
+    "source_ids": [
+      "src-encase-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "encase",
+    "capability_id": "cloud_audit_email",
+    "status": "PARTIALLY_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Strong email parsing (PST/MBOX); cloud IAM audit workflows less central.",
+    "source_ids": [
+      "src-encase-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "encase",
+    "capability_id": "timeline_recon",
+    "status": "NATIVE_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Integrated timeline view across file-system and parsed artefacts.",
+    "source_ids": [
+      "src-encase-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "encase",
+    "capability_id": "entity_graph",
+    "status": "UNKNOWN",
+    "validation": "NOT_VERIFIED",
+    "explanation": "Not highlighted as a core native interactive graph studio.",
+    "source_ids": [
+      "src-encase-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "encase",
+    "capability_id": "collaborative_findings",
+    "status": "PARTIALLY_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Case sharing and enterprise review workflows available.",
+    "source_ids": [
+      "src-encase-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "encase",
+    "capability_id": "local_first_ai",
+    "status": "NOT_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "No local-first open LLM copilot documented.",
+    "source_ids": [
+      "src-encase-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "encase",
+    "capability_id": "grounded_ai_citations",
+    "status": "NOT_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Not applicable.",
+    "source_ids": [
+      "src-encase-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "encase",
+    "capability_id": "multi_format_reports",
+    "status": "NATIVE_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Generates PDF, RTF/DOCX, HTML, and custom EnScript reports.",
+    "source_ids": [
+      "src-encase-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "encase",
+    "capability_id": "signed_offline_reports",
+    "status": "UNKNOWN",
+    "validation": "NOT_VERIFIED",
+    "explanation": "Detached Ed25519 offline report verification not documented.",
+    "source_ids": [
+      "src-encase-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "encase",
+    "capability_id": "db_rls_multitenancy",
+    "status": "UNKNOWN",
+    "validation": "NOT_VERIFIED",
+    "explanation": "Database-enforced FORCE RLS not publicly documented.",
+    "source_ids": [
+      "src-encase-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "encase",
+    "capability_id": "worker_sandboxing",
+    "status": "UNKNOWN",
+    "validation": "NOT_VERIFIED",
+    "explanation": "Proprietary internal architecture.",
+    "source_ids": [
+      "src-encase-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "encase",
+    "capability_id": "oidc_rbac_audit",
+    "status": "PARTIALLY_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Enterprise role controls in EnCase Endpoint Investigator.",
+    "source_ids": [
+      "src-encase-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "encase",
+    "capability_id": "stable_validation",
+    "status": "NATIVE_SUPPORTED",
+    "validation": "INDEPENDENTLY_VALIDATED",
+    "explanation": "Decades of courtroom validation and commercial deployment.",
+    "source_ids": [
+      "src-encase-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "encase",
+    "capability_id": "public_ci_provenance",
+    "status": "NOT_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Closed-source commercial software.",
+    "source_ids": [
+      "src-encase-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "encase",
+    "capability_id": "commercial_support",
+    "status": "NATIVE_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "OpenText commercial support and EnCE certification ecosystem.",
+    "source_ids": [
+      "src-encase-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "xways",
+    "capability_id": "open_source_licence",
+    "status": "NOT_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Proprietary closed-source commercial software.",
+    "source_ids": [
+      "src-xways-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "xways",
+    "capability_id": "self_hosted_offline",
+    "status": "NATIVE_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Portable offline Windows executable with dongle/licence file.",
+    "source_ids": [
+      "src-xways-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "xways",
+    "capability_id": "desktop_web_apps",
+    "status": "PARTIALLY_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Windows native desktop application only; no web studio.",
+    "source_ids": [
+      "src-xways-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "xways",
+    "capability_id": "physical_disk_acq",
+    "status": "NATIVE_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Native raw, E01, and logical disk imaging built in.",
+    "source_ids": [
+      "src-xways-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "xways",
+    "capability_id": "remote_endpoint_coll",
+    "status": "NOT_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Examiner workstation tool rather than fleet agent.",
+    "source_ids": [
+      "src-xways-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "xways",
+    "capability_id": "mobile_extraction",
+    "status": "NOT_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Parses mobile images/backups; does not extract locked mobile devices.",
+    "source_ids": [
+      "src-xways-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "xways",
+    "capability_id": "sha256_readonly",
+    "status": "NATIVE_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Strict read-only mode with SHA-256 and multiple hash algorithms.",
+    "source_ids": [
+      "src-xways-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "xways",
+    "capability_id": "worm_object_lock",
+    "status": "NOT_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Local filesystem storage; no native S3 Object Lock.",
+    "source_ids": [
+      "src-xways-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "xways",
+    "capability_id": "signed_custody_ledger",
+    "status": "NOT_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Case logs supported; no Ed25519 cryptographic custody ledger.",
+    "source_ids": [
+      "src-xways-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "xways",
+    "capability_id": "filesystem_analysis",
+    "status": "NATIVE_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "High-speed precision across NTFS, FAT, exFAT, EXT, APFS, XFS, ZFS, and RAID.",
+    "source_ids": [
+      "src-xways-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "xways",
+    "capability_id": "deleted_carving",
+    "status": "NATIVE_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Fast, highly configurable file header/signature carving and hex inspection.",
+    "source_ids": [
+      "src-xways-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "xways",
+    "capability_id": "memory_analysis",
+    "status": "PARTIALLY_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "RAM dump inspection and process viewing on Windows images.",
+    "source_ids": [
+      "src-xways-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "xways",
+    "capability_id": "volatility_integration",
+    "status": "NOT_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Standalone native engine without Volatility 3 orchestration.",
+    "source_ids": [
+      "src-xways-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "xways",
+    "capability_id": "windows_artefacts",
+    "status": "NATIVE_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Native Registry, Event Log, Prefetch, $MFT, and USN Journal parsing.",
+    "source_ids": [
+      "src-xways-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "xways",
+    "capability_id": "browser_linux_macos",
+    "status": "NATIVE_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Broad file-system and browser artefact parsing.",
+    "source_ids": [
+      "src-xways-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "xways",
+    "capability_id": "pcap_network",
+    "status": "NOT_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Disk/hex forensic focus rather than PCAP analysis.",
+    "source_ids": [
+      "src-xways-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "xways",
+    "capability_id": "cloud_audit_email",
+    "status": "PARTIALLY_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Native PST/OST/MBOX/EML parsing; not a cloud IAM platform.",
+    "source_ids": [
+      "src-xways-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "xways",
+    "capability_id": "timeline_recon",
+    "status": "NATIVE_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Fast chronological event list filtering.",
+    "source_ids": [
+      "src-xways-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "xways",
+    "capability_id": "entity_graph",
+    "status": "NOT_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "No native entity-relationship graph studio.",
+    "source_ids": [
+      "src-xways-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "xways",
+    "capability_id": "collaborative_findings",
+    "status": "NOT_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Single-examiner workstation workflow.",
+    "source_ids": [
+      "src-xways-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "xways",
+    "capability_id": "local_first_ai",
+    "status": "NOT_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "No LLM copilot.",
+    "source_ids": [
+      "src-xways-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "xways",
+    "capability_id": "grounded_ai_citations",
+    "status": "NOT_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Not applicable.",
+    "source_ids": [
+      "src-xways-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "xways",
+    "capability_id": "multi_format_reports",
+    "status": "PARTIALLY_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Exports HTML, TSV/CSV, and report tables.",
+    "source_ids": [
+      "src-xways-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "xways",
+    "capability_id": "signed_offline_reports",
+    "status": "NOT_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "No detached Ed25519 report signing.",
+    "source_ids": [
+      "src-xways-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "xways",
+    "capability_id": "db_rls_multitenancy",
+    "status": "NOT_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Single-examiner desktop tool.",
+    "source_ids": [
+      "src-xways-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "xways",
+    "capability_id": "worker_sandboxing",
+    "status": "NOT_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Native Windows process execution.",
+    "source_ids": [
+      "src-xways-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "xways",
+    "capability_id": "oidc_rbac_audit",
+    "status": "NOT_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Single-user workstation.",
+    "source_ids": [
+      "src-xways-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "xways",
+    "capability_id": "stable_validation",
+    "status": "NATIVE_SUPPORTED",
+    "validation": "INDEPENDENTLY_VALIDATED",
+    "explanation": "Widely respected, mature commercial forensic tool.",
+    "source_ids": [
+      "src-xways-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "xways",
+    "capability_id": "public_ci_provenance",
+    "status": "NOT_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Closed-source commercial software.",
+    "source_ids": [
+      "src-xways-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "xways",
+    "capability_id": "commercial_support",
+    "status": "NATIVE_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Direct vendor licensing, updates, and training.",
+    "source_ids": [
+      "src-xways-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "velociraptor",
+    "capability_id": "open_source_licence",
+    "status": "NATIVE_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "AGPL-3.0 open-source licence on GitHub.",
+    "source_ids": [
+      "src-velociraptor-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "velociraptor",
+    "capability_id": "self_hosted_offline",
+    "status": "NATIVE_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Self-hosted server and offline collector binaries.",
+    "source_ids": [
+      "src-velociraptor-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "velociraptor",
+    "capability_id": "desktop_web_apps",
+    "status": "PARTIALLY_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Web GUI for server management; CLI offline collectors.",
+    "source_ids": [
+      "src-velociraptor-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "velociraptor",
+    "capability_id": "physical_disk_acq",
+    "status": "PARTIALLY_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Supports targeted raw volume reads via VQL; primarily triage/collection.",
+    "source_ids": [
+      "src-velociraptor-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "velociraptor",
+    "capability_id": "remote_endpoint_coll",
+    "status": "NATIVE_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Scalable live fleet endpoint collection and VQL hunting.",
+    "source_ids": [
+      "src-velociraptor-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "velociraptor",
+    "capability_id": "mobile_extraction",
+    "status": "NOT_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Focused on Windows, Linux, and macOS endpoints.",
+    "source_ids": [
+      "src-velociraptor-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "velociraptor",
+    "capability_id": "sha256_readonly",
+    "status": "NATIVE_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Computes SHA-256 hashes of collected artefacts.",
+    "source_ids": [
+      "src-velociraptor-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "velociraptor",
+    "capability_id": "worm_object_lock",
+    "status": "NOT_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Server file store; does not natively enforce S3 Object Lock WORM.",
+    "source_ids": [
+      "src-velociraptor-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "velociraptor",
+    "capability_id": "signed_custody_ledger",
+    "status": "NOT_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Audit logs exist; no Ed25519 custody ledger.",
+    "source_ids": [
+      "src-velociraptor-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "velociraptor",
+    "capability_id": "filesystem_analysis",
+    "status": "PARTIALLY_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Parses NTFS ($MFT/USN) live via VQL; not a full multi-FS disk studio.",
+    "source_ids": [
+      "src-velociraptor-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "velociraptor",
+    "capability_id": "deleted_carving",
+    "status": "NOT_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Not designed as an unallocated disk carver.",
+    "source_ids": [
+      "src-velociraptor-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "velociraptor",
+    "capability_id": "memory_analysis",
+    "status": "PARTIALLY_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Supports live process memory YARA scanning and memory acquisition.",
+    "source_ids": [
+      "src-velociraptor-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "velociraptor",
+    "capability_id": "volatility_integration",
+    "status": "EXTERNAL_INTEGRATION",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Can collect RAM for external Volatility analysis.",
+    "source_ids": [
+      "src-velociraptor-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "velociraptor",
+    "capability_id": "windows_artefacts",
+    "status": "NATIVE_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Extensive VQL artefacts for EVTX, Registry, Prefetch, Amcache, Shimcache.",
+    "source_ids": [
+      "src-velociraptor-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "velociraptor",
+    "capability_id": "browser_linux_macos",
+    "status": "NATIVE_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Broad Windows, Linux, macOS, and browser VQL artefact library.",
+    "source_ids": [
+      "src-velociraptor-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "velociraptor",
+    "capability_id": "pcap_network",
+    "status": "NOT_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Collects live network state/connections; not a PCAP analyser.",
+    "source_ids": [
+      "src-velociraptor-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "velociraptor",
+    "capability_id": "cloud_audit_email",
+    "status": "PARTIALLY_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Server-side VQL artefacts can query selected cloud APIs.",
+    "source_ids": [
+      "src-velociraptor-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "velociraptor",
+    "capability_id": "timeline_recon",
+    "status": "PARTIALLY_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Exports timelines for Timesketch; basic table views in GUI.",
+    "source_ids": [
+      "src-velociraptor-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "velociraptor",
+    "capability_id": "entity_graph",
+    "status": "NOT_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "No native investigation entity graph studio.",
+    "source_ids": [
+      "src-velociraptor-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "velociraptor",
+    "capability_id": "collaborative_findings",
+    "status": "PARTIALLY_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Notebooks allow collaborative VQL analysis.",
+    "source_ids": [
+      "src-velociraptor-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "velociraptor",
+    "capability_id": "local_first_ai",
+    "status": "NOT_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "No built-in local LLM copilot.",
+    "source_ids": [
+      "src-velociraptor-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "velociraptor",
+    "capability_id": "grounded_ai_citations",
+    "status": "NOT_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Not applicable.",
+    "source_ids": [
+      "src-velociraptor-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "velociraptor",
+    "capability_id": "multi_format_reports",
+    "status": "PARTIALLY_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Exports CSV, JSON, and Markdown notebooks.",
+    "source_ids": [
+      "src-velociraptor-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "velociraptor",
+    "capability_id": "signed_offline_reports",
+    "status": "NOT_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "No detached Ed25519 report signing.",
+    "source_ids": [
+      "src-velociraptor-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "velociraptor",
+    "capability_id": "db_rls_multitenancy",
+    "status": "PARTIALLY_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Supports multi-org separation at application server layer.",
+    "source_ids": [
+      "src-velociraptor-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "velociraptor",
+    "capability_id": "worker_sandboxing",
+    "status": "NOT_APPLICABLE",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Runs VQL queries directly on endpoints and server.",
+    "source_ids": [
+      "src-velociraptor-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "velociraptor",
+    "capability_id": "oidc_rbac_audit",
+    "status": "NATIVE_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Supports OIDC/OAuth SSO, RBAC, and server audit logs.",
+    "source_ids": [
+      "src-velociraptor-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "velociraptor",
+    "capability_id": "stable_validation",
+    "status": "NATIVE_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Widely deployed mature open-source DFIR platform.",
+    "source_ids": [
+      "src-velociraptor-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "velociraptor",
+    "capability_id": "public_ci_provenance",
+    "status": "PARTIALLY_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Public GitHub releases and checksums.",
+    "source_ids": [
+      "src-velociraptor-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "velociraptor",
+    "capability_id": "commercial_support",
+    "status": "PARTIALLY_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Commercial enterprise support available via Rapid7.",
+    "source_ids": [
+      "src-velociraptor-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "volatility",
+    "capability_id": "open_source_licence",
+    "status": "NATIVE_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Open-source under Volatility Software License (VSL) 1.0.",
+    "source_ids": [
+      "src-volatility-github"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "volatility",
+    "capability_id": "self_hosted_offline",
+    "status": "NATIVE_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Runs completely offline once ISF symbol packs are cached.",
+    "source_ids": [
+      "src-volatility-github"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "volatility",
+    "capability_id": "desktop_web_apps",
+    "status": "NOT_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Command-line tool and Python library only.",
+    "source_ids": [
+      "src-volatility-github"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "volatility",
+    "capability_id": "physical_disk_acq",
+    "status": "NOT_APPLICABLE",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Volatile memory analysis framework only.",
+    "source_ids": [
+      "src-volatility-github"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "volatility",
+    "capability_id": "remote_endpoint_coll",
+    "status": "NOT_APPLICABLE",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Analyses previously acquired RAM dumps.",
+    "source_ids": [
+      "src-volatility-github"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "volatility",
+    "capability_id": "mobile_extraction",
+    "status": "NOT_APPLICABLE",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Memory analysis framework only.",
+    "source_ids": [
+      "src-volatility-github"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "volatility",
+    "capability_id": "sha256_readonly",
+    "status": "PARTIALLY_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Reads memory images read-only; hashing handled externally.",
+    "source_ids": [
+      "src-volatility-github"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "volatility",
+    "capability_id": "worm_object_lock",
+    "status": "NOT_APPLICABLE",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "CLI analysis engine without storage vault.",
+    "source_ids": [
+      "src-volatility-github"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "volatility",
+    "capability_id": "signed_custody_ledger",
+    "status": "NOT_APPLICABLE",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "CLI engine without case custody ledger.",
+    "source_ids": [
+      "src-volatility-github"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "volatility",
+    "capability_id": "filesystem_analysis",
+    "status": "NOT_APPLICABLE",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Memory-only framework.",
+    "source_ids": [
+      "src-volatility-github"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "volatility",
+    "capability_id": "deleted_carving",
+    "status": "NOT_APPLICABLE",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Memory-only framework.",
+    "source_ids": [
+      "src-volatility-github"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "volatility",
+    "capability_id": "memory_analysis",
+    "status": "NATIVE_SUPPORTED",
+    "validation": "INDEPENDENTLY_VALIDATED",
+    "explanation": "Industry-standard open-source volatile RAM forensics engine.",
+    "source_ids": [
+      "src-volatility-github"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "volatility",
+    "capability_id": "volatility_integration",
+    "status": "NATIVE_SUPPORTED",
+    "validation": "INDEPENDENTLY_VALIDATED",
+    "explanation": "Native Volatility 3 framework and ISF symbol ecosystem.",
+    "source_ids": [
+      "src-volatility-github"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "volatility",
+    "capability_id": "windows_artefacts",
+    "status": "PARTIALLY_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Extracts in-memory Windows registry hives, processes, and handles.",
+    "source_ids": [
+      "src-volatility-github"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "volatility",
+    "capability_id": "browser_linux_macos",
+    "status": "PARTIALLY_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Deep Linux and macOS kernel/process memory analysis plugins.",
+    "source_ids": [
+      "src-volatility-github"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "volatility",
+    "capability_id": "pcap_network",
+    "status": "PARTIALLY_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Enumerates in-memory network sockets (netscan/netstat), not PCAPs.",
+    "source_ids": [
+      "src-volatility-github"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "volatility",
+    "capability_id": "cloud_audit_email",
+    "status": "NOT_APPLICABLE",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Memory analysis framework only.",
+    "source_ids": [
+      "src-volatility-github"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "volatility",
+    "capability_id": "timeline_recon",
+    "status": "PARTIALLY_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Timeliner plugin outputs memory timestamps for external timeline tools.",
+    "source_ids": [
+      "src-volatility-github"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "volatility",
+    "capability_id": "entity_graph",
+    "status": "NOT_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "CLI output only.",
+    "source_ids": [
+      "src-volatility-github"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "volatility",
+    "capability_id": "collaborative_findings",
+    "status": "NOT_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "No case management UI.",
+    "source_ids": [
+      "src-volatility-github"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "volatility",
+    "capability_id": "local_first_ai",
+    "status": "NOT_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "No AI assistant.",
+    "source_ids": [
+      "src-volatility-github"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "volatility",
+    "capability_id": "grounded_ai_citations",
+    "status": "NOT_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Not applicable.",
+    "source_ids": [
+      "src-volatility-github"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "volatility",
+    "capability_id": "multi_format_reports",
+    "status": "PARTIALLY_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Outputs JSON, CSV, and text tables via CLI renderers.",
+    "source_ids": [
+      "src-volatility-github"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "volatility",
+    "capability_id": "signed_offline_reports",
+    "status": "NOT_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "No report signing.",
+    "source_ids": [
+      "src-volatility-github"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "volatility",
+    "capability_id": "db_rls_multitenancy",
+    "status": "NOT_APPLICABLE",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Single-run CLI tool.",
+    "source_ids": [
+      "src-volatility-github"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "volatility",
+    "capability_id": "worker_sandboxing",
+    "status": "EXTERNAL_INTEGRATION",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Often executed inside isolated containers by host platforms like ForensicNexus.",
+    "source_ids": [
+      "src-volatility-github"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "volatility",
+    "capability_id": "oidc_rbac_audit",
+    "status": "NOT_APPLICABLE",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "CLI library.",
+    "source_ids": [
+      "src-volatility-github"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "volatility",
+    "capability_id": "stable_validation",
+    "status": "NATIVE_SUPPORTED",
+    "validation": "INDEPENDENTLY_VALIDATED",
+    "explanation": "Industry standard memory forensics framework.",
+    "source_ids": [
+      "src-volatility-github"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "volatility",
+    "capability_id": "public_ci_provenance",
+    "status": "PARTIALLY_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Public GitHub CI and PyPI releases.",
+    "source_ids": [
+      "src-volatility-github"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "volatility",
+    "capability_id": "commercial_support",
+    "status": "NOT_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Community supported; training via Volatility Foundation.",
+    "source_ids": [
+      "src-volatility-github"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "timesketch",
+    "capability_id": "open_source_licence",
+    "status": "NATIVE_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Apache-2.0 open-source licence on GitHub.",
+    "source_ids": [
+      "src-timesketch-docs",
+      "src-plaso-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "timesketch",
+    "capability_id": "self_hosted_offline",
+    "status": "NATIVE_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Self-hosted Docker / Kubernetes deployment.",
+    "source_ids": [
+      "src-timesketch-docs",
+      "src-plaso-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "timesketch",
+    "capability_id": "desktop_web_apps",
+    "status": "PARTIALLY_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Web application only; no standalone native desktop app.",
+    "source_ids": [
+      "src-timesketch-docs",
+      "src-plaso-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "timesketch",
+    "capability_id": "physical_disk_acq",
+    "status": "NOT_APPLICABLE",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Timeline analysis platform; ingests Plaso/JSONL/CSV timelines.",
+    "source_ids": [
+      "src-timesketch-docs",
+      "src-plaso-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "timesketch",
+    "capability_id": "remote_endpoint_coll",
+    "status": "NOT_APPLICABLE",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Pairs with GRR, Velociraptor, or dfTimewolf for collection.",
+    "source_ids": [
+      "src-timesketch-docs",
+      "src-plaso-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "timesketch",
+    "capability_id": "mobile_extraction",
+    "status": "NOT_APPLICABLE",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Timeline platform only.",
+    "source_ids": [
+      "src-timesketch-docs",
+      "src-plaso-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "timesketch",
+    "capability_id": "sha256_readonly",
+    "status": "PARTIALLY_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Tracks timeline file hashes on import; not a raw evidence vault.",
+    "source_ids": [
+      "src-timesketch-docs",
+      "src-plaso-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "timesketch",
+    "capability_id": "worm_object_lock",
+    "status": "NOT_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Stores indexed events in OpenSearch; no S3 Object Lock WORM vault.",
+    "source_ids": [
+      "src-timesketch-docs",
+      "src-plaso-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "timesketch",
+    "capability_id": "signed_custody_ledger",
+    "status": "NOT_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "No Ed25519 cryptographic custody ledger.",
+    "source_ids": [
+      "src-timesketch-docs",
+      "src-plaso-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "timesketch",
+    "capability_id": "filesystem_analysis",
+    "status": "EXTERNAL_INTEGRATION",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Ingests Plaso super-timelines extracted from disk images.",
+    "source_ids": [
+      "src-timesketch-docs",
+      "src-plaso-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "timesketch",
+    "capability_id": "deleted_carving",
+    "status": "NOT_APPLICABLE",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Timeline platform only.",
+    "source_ids": [
+      "src-timesketch-docs",
+      "src-plaso-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "timesketch",
+    "capability_id": "memory_analysis",
+    "status": "EXTERNAL_INTEGRATION",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Can ingest Volatility timeliner outputs.",
+    "source_ids": [
+      "src-timesketch-docs",
+      "src-plaso-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "timesketch",
+    "capability_id": "volatility_integration",
+    "status": "EXTERNAL_INTEGRATION",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Ingests Volatility timeline exports.",
+    "source_ids": [
+      "src-timesketch-docs",
+      "src-plaso-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "timesketch",
+    "capability_id": "windows_artefacts",
+    "status": "EXTERNAL_INTEGRATION",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Analyses Windows events parsed via Plaso or JSONL.",
+    "source_ids": [
+      "src-timesketch-docs",
+      "src-plaso-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "timesketch",
+    "capability_id": "browser_linux_macos",
+    "status": "EXTERNAL_INTEGRATION",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Analyses cross-OS events parsed via Plaso.",
+    "source_ids": [
+      "src-timesketch-docs",
+      "src-plaso-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "timesketch",
+    "capability_id": "pcap_network",
+    "status": "EXTERNAL_INTEGRATION",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Ingests structured Zeek/network logs as timeline events.",
+    "source_ids": [
+      "src-timesketch-docs",
+      "src-plaso-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "timesketch",
+    "capability_id": "cloud_audit_email",
+    "status": "EXTERNAL_INTEGRATION",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Ingests cloud audit logs (CloudTrail/GCP) as timelines.",
+    "source_ids": [
+      "src-timesketch-docs",
+      "src-plaso-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "timesketch",
+    "capability_id": "timeline_recon",
+    "status": "NATIVE_SUPPORTED",
+    "validation": "INDEPENDENTLY_VALIDATED",
+    "explanation": "Mature open-source collaborative super-timeline platform.",
+    "source_ids": [
+      "src-timesketch-docs",
+      "src-plaso-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "timesketch",
+    "capability_id": "entity_graph",
+    "status": "NATIVE_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Built-in Cytoscape-based event graph views.",
+    "source_ids": [
+      "src-timesketch-docs",
+      "src-plaso-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "timesketch",
+    "capability_id": "collaborative_findings",
+    "status": "NATIVE_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Multi-analyst sketches, stories, comments, and Sigma analysers.",
+    "source_ids": [
+      "src-timesketch-docs",
+      "src-plaso-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "timesketch",
+    "capability_id": "local_first_ai",
+    "status": "EXPERIMENTAL",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Optional LLM summary plugins exist; not a strict offline-default custody copilot.",
+    "source_ids": [
+      "src-timesketch-docs",
+      "src-plaso-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "timesketch",
+    "capability_id": "grounded_ai_citations",
+    "status": "UNKNOWN",
+    "validation": "NOT_VERIFIED",
+    "explanation": "Optional plugin behaviour depends on user-configured provider.",
+    "source_ids": [
+      "src-timesketch-docs",
+      "src-plaso-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "timesketch",
+    "capability_id": "multi_format_reports",
+    "status": "PARTIALLY_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Exports Markdown stories and CSV event subsets.",
+    "source_ids": [
+      "src-timesketch-docs",
+      "src-plaso-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "timesketch",
+    "capability_id": "signed_offline_reports",
+    "status": "NOT_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "No detached Ed25519 report signing.",
+    "source_ids": [
+      "src-timesketch-docs",
+      "src-plaso-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "timesketch",
+    "capability_id": "db_rls_multitenancy",
+    "status": "NOT_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Sketch ACLs enforced at application layer, not PostgreSQL FORCE RLS.",
+    "source_ids": [
+      "src-timesketch-docs",
+      "src-plaso-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "timesketch",
+    "capability_id": "worker_sandboxing",
+    "status": "PARTIALLY_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Celery workers run analysers in containers.",
+    "source_ids": [
+      "src-timesketch-docs",
+      "src-plaso-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "timesketch",
+    "capability_id": "oidc_rbac_audit",
+    "status": "PARTIALLY_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Supports OAuth/SSO and sketch-level permissions.",
+    "source_ids": [
+      "src-timesketch-docs",
+      "src-plaso-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "timesketch",
+    "capability_id": "stable_validation",
+    "status": "NATIVE_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Mature, widely deployed open-source DFIR timeline platform.",
+    "source_ids": [
+      "src-timesketch-docs",
+      "src-plaso-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "timesketch",
+    "capability_id": "public_ci_provenance",
+    "status": "PARTIALLY_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Public GitHub CI and Docker Hub images.",
+    "source_ids": [
+      "src-timesketch-docs",
+      "src-plaso-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "timesketch",
+    "capability_id": "commercial_support",
+    "status": "NOT_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Community open-source project.",
+    "source_ids": [
+      "src-timesketch-docs",
+      "src-plaso-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "grr",
+    "capability_id": "open_source_licence",
+    "status": "NATIVE_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Apache-2.0 open-source licence.",
+    "source_ids": [
+      "src-grr-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "grr",
+    "capability_id": "self_hosted_offline",
+    "status": "NATIVE_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Self-hosted enterprise server + endpoint agents.",
+    "source_ids": [
+      "src-grr-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "grr",
+    "capability_id": "desktop_web_apps",
+    "status": "PARTIALLY_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Web admin UI for fleet hunts; no offline desktop workstation.",
+    "source_ids": [
+      "src-grr-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "grr",
+    "capability_id": "physical_disk_acq",
+    "status": "PARTIALLY_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Can collect raw files/artefacts remotely; not a physical hardware imager.",
+    "source_ids": [
+      "src-grr-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "grr",
+    "capability_id": "remote_endpoint_coll",
+    "status": "NATIVE_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Enterprise-scale remote live forensics and fleet hunting.",
+    "source_ids": [
+      "src-grr-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "grr",
+    "capability_id": "mobile_extraction",
+    "status": "NOT_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Desktop/server OS agents (Windows, Linux, macOS).",
+    "source_ids": [
+      "src-grr-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "grr",
+    "capability_id": "sha256_readonly",
+    "status": "NATIVE_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Hashes collected files (SHA-256) automatically.",
+    "source_ids": [
+      "src-grr-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "grr",
+    "capability_id": "worm_object_lock",
+    "status": "NOT_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Uses relational/blob store without native S3 Object Lock WORM.",
+    "source_ids": [
+      "src-grr-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "grr",
+    "capability_id": "signed_custody_ledger",
+    "status": "NOT_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Approval and audit logs exist; no Ed25519 custody ledger.",
+    "source_ids": [
+      "src-grr-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "grr",
+    "capability_id": "filesystem_analysis",
+    "status": "PARTIALLY_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Uses Sleuth Kit / NTFS parsing remotely on endpoints.",
+    "source_ids": [
+      "src-grr-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "grr",
+    "capability_id": "deleted_carving",
+    "status": "NOT_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Not an unallocated disk carver.",
+    "source_ids": [
+      "src-grr-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "grr",
+    "capability_id": "memory_analysis",
+    "status": "PARTIALLY_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Supports YARA process memory scanning and memory collection.",
+    "source_ids": [
+      "src-grr-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "grr",
+    "capability_id": "volatility_integration",
+    "status": "EXTERNAL_INTEGRATION",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Exports memory dumps for external Volatility analysis.",
+    "source_ids": [
+      "src-grr-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "grr",
+    "capability_id": "windows_artefacts",
+    "status": "NATIVE_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Built-in ArtifactCollectorFlow for Windows Registry, EVTX, and files.",
+    "source_ids": [
+      "src-grr-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "grr",
+    "capability_id": "browser_linux_macos",
+    "status": "NATIVE_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Cross-platform Windows, Linux, and macOS artefact collection.",
+    "source_ids": [
+      "src-grr-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "grr",
+    "capability_id": "pcap_network",
+    "status": "NOT_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Endpoint collection focus rather than PCAP dissection.",
+    "source_ids": [
+      "src-grr-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "grr",
+    "capability_id": "cloud_audit_email",
+    "status": "NOT_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Endpoint agent focus.",
+    "source_ids": [
+      "src-grr-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "grr",
+    "capability_id": "timeline_recon",
+    "status": "PARTIALLY_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Generates file-system timelines for export to Timesketch.",
+    "source_ids": [
+      "src-grr-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "grr",
+    "capability_id": "entity_graph",
+    "status": "NOT_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "No native entity graph studio.",
+    "source_ids": [
+      "src-grr-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "grr",
+    "capability_id": "collaborative_findings",
+    "status": "PARTIALLY_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Dual-approval hunt workflows; limited case reporting UI.",
+    "source_ids": [
+      "src-grr-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "grr",
+    "capability_id": "local_first_ai",
+    "status": "NOT_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "No AI assistant.",
+    "source_ids": [
+      "src-grr-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "grr",
+    "capability_id": "grounded_ai_citations",
+    "status": "NOT_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Not applicable.",
+    "source_ids": [
+      "src-grr-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "grr",
+    "capability_id": "multi_format_reports",
+    "status": "PARTIALLY_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Exports CSV/JSON/ZIP hunt results.",
+    "source_ids": [
+      "src-grr-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "grr",
+    "capability_id": "signed_offline_reports",
+    "status": "NOT_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "No detached Ed25519 report signing.",
+    "source_ids": [
+      "src-grr-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "grr",
+    "capability_id": "db_rls_multitenancy",
+    "status": "NOT_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Application-level approvals and ACLs.",
+    "source_ids": [
+      "src-grr-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "grr",
+    "capability_id": "worker_sandboxing",
+    "status": "PARTIALLY_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Isolated worker processes for fleet jobs.",
+    "source_ids": [
+      "src-grr-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "grr",
+    "capability_id": "oidc_rbac_audit",
+    "status": "PARTIALLY_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Supports dual-approval workflows and web auth proxies.",
+    "source_ids": [
+      "src-grr-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "grr",
+    "capability_id": "stable_validation",
+    "status": "NATIVE_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Mature enterprise-scale open-source live forensics platform.",
+    "source_ids": [
+      "src-grr-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "grr",
+    "capability_id": "public_ci_provenance",
+    "status": "PARTIALLY_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Public GitHub repository and CI.",
+    "source_ids": [
+      "src-grr-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "grr",
+    "capability_id": "commercial_support",
+    "status": "NOT_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Community open-source project.",
+    "source_ids": [
+      "src-grr-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "cellebrite",
+    "capability_id": "open_source_licence",
+    "status": "NOT_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Proprietary closed-source commercial suite.",
+    "source_ids": [
+      "src-cellebrite-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "cellebrite",
+    "capability_id": "self_hosted_offline",
+    "status": "NATIVE_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Runs on air-gapped forensic lab workstations.",
+    "source_ids": [
+      "src-cellebrite-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "cellebrite",
+    "capability_id": "desktop_web_apps",
+    "status": "PARTIALLY_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Windows workstation suite with enterprise web review modules.",
+    "source_ids": [
+      "src-cellebrite-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "cellebrite",
+    "capability_id": "physical_disk_acq",
+    "status": "PARTIALLY_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Primarily mobile device extraction; computer imaging via separate modules.",
+    "source_ids": [
+      "src-cellebrite-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "cellebrite",
+    "capability_id": "remote_endpoint_coll",
+    "status": "PARTIALLY_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Remote mobile collection available in enterprise editions.",
+    "source_ids": [
+      "src-cellebrite-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "cellebrite",
+    "capability_id": "mobile_extraction",
+    "status": "NATIVE_SUPPORTED",
+    "validation": "INDEPENDENTLY_VALIDATED",
+    "explanation": "Industry-standard physical and full-file-system iOS/Android extraction.",
+    "source_ids": [
+      "src-cellebrite-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "cellebrite",
+    "capability_id": "sha256_readonly",
+    "status": "NATIVE_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Cryptographic hash verification during extraction and analysis.",
+    "source_ids": [
+      "src-cellebrite-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "cellebrite",
+    "capability_id": "worm_object_lock",
+    "status": "UNKNOWN",
+    "validation": "NOT_VERIFIED",
+    "explanation": "Native S3 Object Lock COMPLIANCE not publicly documented.",
+    "source_ids": [
+      "src-cellebrite-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "cellebrite",
+    "capability_id": "signed_custody_ledger",
+    "status": "UNKNOWN",
+    "validation": "NOT_VERIFIED",
+    "explanation": "Audit logs exist; offline Ed25519 custody ledger not documented.",
+    "source_ids": [
+      "src-cellebrite-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "cellebrite",
+    "capability_id": "filesystem_analysis",
+    "status": "PARTIALLY_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Strong mobile file systems (APFS/EXT4/F2FS); less focused on enterprise server RAID.",
+    "source_ids": [
+      "src-cellebrite-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "cellebrite",
+    "capability_id": "deleted_carving",
+    "status": "NATIVE_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Deep carving of deleted mobile messages, SQLite records, and media.",
+    "source_ids": [
+      "src-cellebrite-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "cellebrite",
+    "capability_id": "memory_analysis",
+    "status": "NOT_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Focused on mobile/digital device storage rather than desktop RAM forensics.",
+    "source_ids": [
+      "src-cellebrite-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "cellebrite",
+    "capability_id": "volatility_integration",
+    "status": "NOT_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Not a Volatility 3 orchestration platform.",
+    "source_ids": [
+      "src-cellebrite-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "cellebrite",
+    "capability_id": "windows_artefacts",
+    "status": "PARTIALLY_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Computer artefact support exists; mobile remains primary strength.",
+    "source_ids": [
+      "src-cellebrite-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "cellebrite",
+    "capability_id": "browser_linux_macos",
+    "status": "PARTIALLY_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Strong mobile browser/app parsing; macOS/Linux secondary.",
+    "source_ids": [
+      "src-cellebrite-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "cellebrite",
+    "capability_id": "pcap_network",
+    "status": "NOT_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Not a PCAP network forensics tool.",
+    "source_ids": [
+      "src-cellebrite-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "cellebrite",
+    "capability_id": "cloud_audit_email",
+    "status": "PARTIALLY_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Strong consumer cloud account extraction (iCloud/Google/social); not AWS CloudTrail IR.",
+    "source_ids": [
+      "src-cellebrite-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "cellebrite",
+    "capability_id": "timeline_recon",
+    "status": "NATIVE_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Rich unified timeline across calls, chats, locations, and device events.",
+    "source_ids": [
+      "src-cellebrite-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "cellebrite",
+    "capability_id": "entity_graph",
+    "status": "NATIVE_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Link analysis across contacts, accounts, and devices.",
+    "source_ids": [
+      "src-cellebrite-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "cellebrite",
+    "capability_id": "collaborative_findings",
+    "status": "PARTIALLY_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Available via Cellebrite Guardian / enterprise case management.",
+    "source_ids": [
+      "src-cellebrite-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "cellebrite",
+    "capability_id": "local_first_ai",
+    "status": "PARTIALLY_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Proprietary media/text analytics; not an auditable local LLM copilot.",
+    "source_ids": [
+      "src-cellebrite-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "cellebrite",
+    "capability_id": "grounded_ai_citations",
+    "status": "UNKNOWN",
+    "validation": "NOT_VERIFIED",
+    "explanation": "Proprietary analytics not publicly auditable.",
+    "source_ids": [
+      "src-cellebrite-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "cellebrite",
+    "capability_id": "multi_format_reports",
+    "status": "NATIVE_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Exports PDF, UFDR, HTML, Excel/CSV, and XML reports.",
+    "source_ids": [
+      "src-cellebrite-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "cellebrite",
+    "capability_id": "signed_offline_reports",
+    "status": "UNKNOWN",
+    "validation": "NOT_VERIFIED",
+    "explanation": "Detached Ed25519 offline CLI verifier not documented.",
+    "source_ids": [
+      "src-cellebrite-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "cellebrite",
+    "capability_id": "db_rls_multitenancy",
+    "status": "UNKNOWN",
+    "validation": "NOT_VERIFIED",
+    "explanation": "Proprietary database architecture.",
+    "source_ids": [
+      "src-cellebrite-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "cellebrite",
+    "capability_id": "worker_sandboxing",
+    "status": "UNKNOWN",
+    "validation": "NOT_VERIFIED",
+    "explanation": "Proprietary internal architecture.",
+    "source_ids": [
+      "src-cellebrite-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "cellebrite",
+    "capability_id": "oidc_rbac_audit",
+    "status": "PARTIALLY_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Enterprise access controls in Cellebrite Guardian.",
+    "source_ids": [
+      "src-cellebrite-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "cellebrite",
+    "capability_id": "stable_validation",
+    "status": "NATIVE_SUPPORTED",
+    "validation": "INDEPENDENTLY_VALIDATED",
+    "explanation": "Industry standard mobile forensics suite with wide courtroom history.",
+    "source_ids": [
+      "src-cellebrite-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "cellebrite",
+    "capability_id": "public_ci_provenance",
+    "status": "NOT_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Closed-source commercial software.",
+    "source_ids": [
+      "src-cellebrite-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "cellebrite",
+    "capability_id": "commercial_support",
+    "status": "NATIVE_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Dedicated commercial support, hardware maintenance, and certifications.",
+    "source_ids": [
+      "src-cellebrite-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "belkasoft",
+    "capability_id": "open_source_licence",
+    "status": "NOT_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Proprietary closed-source commercial software.",
+    "source_ids": [
+      "src-belkasoft-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "belkasoft",
+    "capability_id": "self_hosted_offline",
+    "status": "NATIVE_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Runs offline on Windows forensic workstations.",
+    "source_ids": [
+      "src-belkasoft-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "belkasoft",
+    "capability_id": "desktop_web_apps",
+    "status": "PARTIALLY_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Windows desktop application.",
+    "source_ids": [
+      "src-belkasoft-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "belkasoft",
+    "capability_id": "physical_disk_acq",
+    "status": "NATIVE_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Supports disk, mobile, RAM, and remote endpoint acquisition.",
+    "source_ids": [
+      "src-belkasoft-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "belkasoft",
+    "capability_id": "remote_endpoint_coll",
+    "status": "NATIVE_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Remote acquisition supported in Belkasoft X Corporate.",
+    "source_ids": [
+      "src-belkasoft-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "belkasoft",
+    "capability_id": "mobile_extraction",
+    "status": "NATIVE_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Supports iOS and Android extraction and app decoding.",
+    "source_ids": [
+      "src-belkasoft-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "belkasoft",
+    "capability_id": "sha256_readonly",
+    "status": "NATIVE_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Read-only evidence processing with cryptographic hashing.",
+    "source_ids": [
+      "src-belkasoft-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "belkasoft",
+    "capability_id": "worm_object_lock",
+    "status": "UNKNOWN",
+    "validation": "NOT_VERIFIED",
+    "explanation": "Native S3 Object Lock COMPLIANCE not publicly documented.",
+    "source_ids": [
+      "src-belkasoft-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "belkasoft",
+    "capability_id": "signed_custody_ledger",
+    "status": "UNKNOWN",
+    "validation": "NOT_VERIFIED",
+    "explanation": "Offline Ed25519 custody ledger not documented.",
+    "source_ids": [
+      "src-belkasoft-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "belkasoft",
+    "capability_id": "filesystem_analysis",
+    "status": "NATIVE_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Supports NTFS, FAT, exFAT, EXT, APFS, and HFS+.",
+    "source_ids": [
+      "src-belkasoft-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "belkasoft",
+    "capability_id": "deleted_carving",
+    "status": "NATIVE_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Built-in file and SQLite carving.",
+    "source_ids": [
+      "src-belkasoft-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "belkasoft",
+    "capability_id": "memory_analysis",
+    "status": "NATIVE_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Native RAM dump parsing for processes, network, and artefacts.",
+    "source_ids": [
+      "src-belkasoft-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "belkasoft",
+    "capability_id": "volatility_integration",
+    "status": "UNKNOWN",
+    "validation": "NOT_VERIFIED",
+    "explanation": "Uses native memory parser rather than Volatility 3 orchestration.",
+    "source_ids": [
+      "src-belkasoft-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "belkasoft",
+    "capability_id": "windows_artefacts",
+    "status": "NATIVE_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Extensive Windows registry, EVTX, prefetch, and execution artefacts.",
+    "source_ids": [
+      "src-belkasoft-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "belkasoft",
+    "capability_id": "browser_linux_macos",
+    "status": "NATIVE_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Supports browser, macOS, and Linux artefacts.",
+    "source_ids": [
+      "src-belkasoft-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "belkasoft",
+    "capability_id": "pcap_network",
+    "status": "PARTIALLY_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Network artefact extraction supported.",
+    "source_ids": [
+      "src-belkasoft-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "belkasoft",
+    "capability_id": "cloud_audit_email",
+    "status": "NATIVE_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Email (PST/MBOX/EML) and cloud data acquisition supported.",
+    "source_ids": [
+      "src-belkasoft-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "belkasoft",
+    "capability_id": "timeline_recon",
+    "status": "NATIVE_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Unified visual timeline across all parsed data sources.",
+    "source_ids": [
+      "src-belkasoft-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "belkasoft",
+    "capability_id": "entity_graph",
+    "status": "NATIVE_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Connection Graph visualises links across people, devices, and artefacts.",
+    "source_ids": [
+      "src-belkasoft-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "belkasoft",
+    "capability_id": "collaborative_findings",
+    "status": "PARTIALLY_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Case sharing and corporate collaboration modules available.",
+    "source_ids": [
+      "src-belkasoft-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "belkasoft",
+    "capability_id": "local_first_ai",
+    "status": "UNKNOWN",
+    "validation": "NOT_VERIFIED",
+    "explanation": "Not documented as an open local-first LLM copilot.",
+    "source_ids": [
+      "src-belkasoft-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "belkasoft",
+    "capability_id": "grounded_ai_citations",
+    "status": "UNKNOWN",
+    "validation": "NOT_VERIFIED",
+    "explanation": "Not publicly auditable.",
+    "source_ids": [
+      "src-belkasoft-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "belkasoft",
+    "capability_id": "multi_format_reports",
+    "status": "NATIVE_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Exports PDF, DOCX, HTML, CSV, EML, and KML reports.",
+    "source_ids": [
+      "src-belkasoft-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "belkasoft",
+    "capability_id": "signed_offline_reports",
+    "status": "UNKNOWN",
+    "validation": "NOT_VERIFIED",
+    "explanation": "Detached Ed25519 offline report signing not documented.",
+    "source_ids": [
+      "src-belkasoft-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "belkasoft",
+    "capability_id": "db_rls_multitenancy",
+    "status": "UNKNOWN",
+    "validation": "NOT_VERIFIED",
+    "explanation": "Proprietary architecture.",
+    "source_ids": [
+      "src-belkasoft-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "belkasoft",
+    "capability_id": "worker_sandboxing",
+    "status": "UNKNOWN",
+    "validation": "NOT_VERIFIED",
+    "explanation": "Proprietary internal architecture.",
+    "source_ids": [
+      "src-belkasoft-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "belkasoft",
+    "capability_id": "oidc_rbac_audit",
+    "status": "UNKNOWN",
+    "validation": "NOT_VERIFIED",
+    "explanation": "Enterprise OIDC/RLS details not publicly documented.",
+    "source_ids": [
+      "src-belkasoft-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "belkasoft",
+    "capability_id": "stable_validation",
+    "status": "NATIVE_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Mature commercial DFIR product.",
+    "source_ids": [
+      "src-belkasoft-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "belkasoft",
+    "capability_id": "public_ci_provenance",
+    "status": "NOT_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Closed-source commercial software.",
+    "source_ids": [
+      "src-belkasoft-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "belkasoft",
+    "capability_id": "commercial_support",
+    "status": "NATIVE_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Commercial vendor support and training.",
+    "source_ids": [
+      "src-belkasoft-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "oxygen-forensics",
+    "capability_id": "open_source_licence",
+    "status": "NOT_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Proprietary closed-source commercial software.",
+    "source_ids": [
+      "src-oxygen-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "oxygen-forensics",
+    "capability_id": "self_hosted_offline",
+    "status": "NATIVE_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Runs offline on Windows forensic workstations.",
+    "source_ids": [
+      "src-oxygen-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "oxygen-forensics",
+    "capability_id": "desktop_web_apps",
+    "status": "PARTIALLY_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Windows desktop application.",
+    "source_ids": [
+      "src-oxygen-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "oxygen-forensics",
+    "capability_id": "physical_disk_acq",
+    "status": "PARTIALLY_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Focused on mobile, cloud, drone, and targeted computer extraction.",
+    "source_ids": [
+      "src-oxygen-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "oxygen-forensics",
+    "capability_id": "remote_endpoint_coll",
+    "status": "PARTIALLY_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Targeted remote computer/mobile collection modules available.",
+    "source_ids": [
+      "src-oxygen-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "oxygen-forensics",
+    "capability_id": "mobile_extraction",
+    "status": "NATIVE_SUPPORTED",
+    "validation": "INDEPENDENTLY_VALIDATED",
+    "explanation": "Extensive iOS, Android, drone, and IoT extraction and app decoding.",
+    "source_ids": [
+      "src-oxygen-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "oxygen-forensics",
+    "capability_id": "sha256_readonly",
+    "status": "NATIVE_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Cryptographic hash verification during acquisition and import.",
+    "source_ids": [
+      "src-oxygen-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "oxygen-forensics",
+    "capability_id": "worm_object_lock",
+    "status": "UNKNOWN",
+    "validation": "NOT_VERIFIED",
+    "explanation": "Native S3 Object Lock COMPLIANCE not publicly documented.",
+    "source_ids": [
+      "src-oxygen-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "oxygen-forensics",
+    "capability_id": "signed_custody_ledger",
+    "status": "UNKNOWN",
+    "validation": "NOT_VERIFIED",
+    "explanation": "Offline Ed25519 custody ledger not documented.",
+    "source_ids": [
+      "src-oxygen-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "oxygen-forensics",
+    "capability_id": "filesystem_analysis",
+    "status": "PARTIALLY_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Mobile and computer image parsing; less focused on enterprise Linux RAID.",
+    "source_ids": [
+      "src-oxygen-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "oxygen-forensics",
+    "capability_id": "deleted_carving",
+    "status": "NATIVE_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Carves deleted mobile/SQLite data and media.",
+    "source_ids": [
+      "src-oxygen-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "oxygen-forensics",
+    "capability_id": "memory_analysis",
+    "status": "NOT_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Not a specialist volatile RAM forensics suite.",
+    "source_ids": [
+      "src-oxygen-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "oxygen-forensics",
+    "capability_id": "volatility_integration",
+    "status": "NOT_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Not a Volatility 3 orchestration platform.",
+    "source_ids": [
+      "src-oxygen-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "oxygen-forensics",
+    "capability_id": "windows_artefacts",
+    "status": "NATIVE_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "KeyScout extracts Windows, macOS, and Linux computer artefacts.",
+    "source_ids": [
+      "src-oxygen-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "oxygen-forensics",
+    "capability_id": "browser_linux_macos",
+    "status": "NATIVE_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Broad browser, macOS, and Linux artefact extraction via KeyScout.",
+    "source_ids": [
+      "src-oxygen-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "oxygen-forensics",
+    "capability_id": "pcap_network",
+    "status": "NOT_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Not a PCAP network forensics tool.",
+    "source_ids": [
+      "src-oxygen-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "oxygen-forensics",
+    "capability_id": "cloud_audit_email",
+    "status": "NATIVE_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Strong cloud service extraction (100+ cloud services) and email parsing.",
+    "source_ids": [
+      "src-oxygen-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "oxygen-forensics",
+    "capability_id": "timeline_recon",
+    "status": "NATIVE_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Unified cross-source timeline.",
+    "source_ids": [
+      "src-oxygen-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "oxygen-forensics",
+    "capability_id": "entity_graph",
+    "status": "NATIVE_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Social Graph maps relationships across contacts, devices, and clouds.",
+    "source_ids": [
+      "src-oxygen-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "oxygen-forensics",
+    "capability_id": "collaborative_findings",
+    "status": "PARTIALLY_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Enterprise review and multi-investigator workflows available.",
+    "source_ids": [
+      "src-oxygen-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "oxygen-forensics",
+    "capability_id": "local_first_ai",
+    "status": "PARTIALLY_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "On-premise media/facial/speech analytics; not an open local LLM copilot.",
+    "source_ids": [
+      "src-oxygen-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "oxygen-forensics",
+    "capability_id": "grounded_ai_citations",
+    "status": "UNKNOWN",
+    "validation": "NOT_VERIFIED",
+    "explanation": "Proprietary analytics not publicly auditable.",
+    "source_ids": [
+      "src-oxygen-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "oxygen-forensics",
+    "capability_id": "multi_format_reports",
+    "status": "NATIVE_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Exports PDF, DOCX, HTML, XLSX, CSV, XML, and JSON reports.",
+    "source_ids": [
+      "src-oxygen-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "oxygen-forensics",
+    "capability_id": "signed_offline_reports",
+    "status": "UNKNOWN",
+    "validation": "NOT_VERIFIED",
+    "explanation": "Detached Ed25519 offline report verification not documented.",
+    "source_ids": [
+      "src-oxygen-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "oxygen-forensics",
+    "capability_id": "db_rls_multitenancy",
+    "status": "UNKNOWN",
+    "validation": "NOT_VERIFIED",
+    "explanation": "Proprietary architecture.",
+    "source_ids": [
+      "src-oxygen-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "oxygen-forensics",
+    "capability_id": "worker_sandboxing",
+    "status": "UNKNOWN",
+    "validation": "NOT_VERIFIED",
+    "explanation": "Proprietary internal architecture.",
+    "source_ids": [
+      "src-oxygen-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "oxygen-forensics",
+    "capability_id": "oidc_rbac_audit",
+    "status": "UNKNOWN",
+    "validation": "NOT_VERIFIED",
+    "explanation": "Enterprise OIDC/RLS details not publicly documented.",
+    "source_ids": [
+      "src-oxygen-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "oxygen-forensics",
+    "capability_id": "stable_validation",
+    "status": "NATIVE_SUPPORTED",
+    "validation": "INDEPENDENTLY_VALIDATED",
+    "explanation": "Mature commercial mobile/cloud forensics platform.",
+    "source_ids": [
+      "src-oxygen-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "oxygen-forensics",
+    "capability_id": "public_ci_provenance",
+    "status": "NOT_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Closed-source commercial software.",
+    "source_ids": [
+      "src-oxygen-docs"
+    ],
+    "verified_at": "2026-12-11"
+  },
+  {
+    "product_id": "oxygen-forensics",
+    "capability_id": "commercial_support",
+    "status": "NATIVE_SUPPORTED",
+    "validation": "OFFICIAL_DOCUMENTATION",
+    "explanation": "Dedicated commercial support and certification training.",
+    "source_ids": [
+      "src-oxygen-docs"
+    ],
+    "verified_at": "2026-12-11"
+  }
+]

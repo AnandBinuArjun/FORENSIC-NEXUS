@@ -1,7 +1,24 @@
 import type { MetadataRoute } from "next";
+import { getAllCompareSlugs } from "@/lib/comparison/queries";
 import { SITE } from "@/lib/site";
 
+const COMPARE_STATIC_ROUTES: Array<{ path: string; lastModified: string; changeFrequency: "weekly" | "monthly"; priority: number }> = [
+  { path: "/compare", lastModified: "2026-12-11", changeFrequency: "weekly", priority: 0.9 },
+  { path: "/compare/matrix", lastModified: "2026-12-11", changeFrequency: "weekly", priority: 0.9 },
+  { path: "/compare/methodology", lastModified: "2026-12-11", changeFrequency: "monthly", priority: 0.8 },
+  { path: "/compare/sources", lastModified: "2026-12-11", changeFrequency: "monthly", priority: 0.75 },
+  { path: "/compare/open-source", lastModified: "2026-12-11", changeFrequency: "monthly", priority: 0.85 },
+  { path: "/compare/commercial", lastModified: "2026-12-11", changeFrequency: "monthly", priority: 0.85 },
+  ...getAllCompareSlugs().map((slug) => ({
+    path: `/compare/${slug}`,
+    lastModified: "2026-12-11",
+    changeFrequency: "monthly" as const,
+    priority: 0.85,
+  })),
+];
+
 const ROUTE_ENTRIES: Array<{ path: string; lastModified: string; changeFrequency: "weekly" | "monthly"; priority: number }> = [
+  ...COMPARE_STATIC_ROUTES,
   { path: "", lastModified: "2026-12-11", changeFrequency: "weekly", priority: 1.0 },
   { path: "/download", lastModified: "2026-12-11", changeFrequency: "weekly", priority: 0.95 },
   { path: "/download/verify", lastModified: "2026-12-11", changeFrequency: "weekly", priority: 0.9 },

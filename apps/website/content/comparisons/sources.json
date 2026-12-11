@@ -1,0 +1,178 @@
+[
+  {
+    "id": "src-fn-repo",
+    "title": "ForensicNexus Official Repository & Validation Register",
+    "url": "https://github.com/AnandBinuArjun/FORENSIC-NEXUS",
+    "publisher": "Anand Binu Arjun",
+    "source_type": "public_repository",
+    "verified_at": "2026-12-11"
+  },
+  {
+    "id": "src-fn-releases",
+    "title": "ForensicNexus v0.1.0-alpha Release & Provenance",
+    "url": "https://github.com/AnandBinuArjun/FORENSIC-NEXUS/releases/tag/v0.1.0-alpha",
+    "publisher": "Anand Binu Arjun",
+    "source_type": "release_notes",
+    "verified_at": "2026-12-11"
+  },
+  {
+    "id": "src-autopsy-docs",
+    "title": "Autopsy Official Documentation & Features",
+    "url": "https://www.autopsy.com/",
+    "publisher": "Basis Technology / Sleuth Kit",
+    "source_type": "official_documentation",
+    "verified_at": "2026-12-11"
+  },
+  {
+    "id": "src-autopsy-github",
+    "title": "Autopsy GitHub Repository (Apache-2.0)",
+    "url": "https://github.com/sleuthkit/autopsy",
+    "publisher": "sleuthkit",
+    "source_type": "public_repository",
+    "verified_at": "2026-12-11"
+  },
+  {
+    "id": "src-tsk-github",
+    "title": "The Sleuth Kit Official Repository",
+    "url": "https://github.com/sleuthkit/sleuthkit",
+    "publisher": "sleuthkit",
+    "source_type": "public_repository",
+    "verified_at": "2026-12-11"
+  },
+  {
+    "id": "src-axiom-docs",
+    "title": "Magnet AXIOM Product Overview & Documentation",
+    "url": "https://www.magnetforensics.com/products/magnet-axiom/",
+    "publisher": "Magnet Forensics",
+    "source_type": "official_documentation",
+    "verified_at": "2026-12-11"
+  },
+  {
+    "id": "src-ftk-docs",
+    "title": "Exterro FTK (Forensic Toolkit) Official Product Page",
+    "url": "https://www.exterro.com/digital-forensics-software/ftk",
+    "publisher": "Exterro",
+    "source_type": "official_documentation",
+    "verified_at": "2026-12-11"
+  },
+  {
+    "id": "src-encase-docs",
+    "title": "OpenText EnCase Forensic Official Overview",
+    "url": "https://www.opentext.com/products/encase-forensic",
+    "publisher": "OpenText",
+    "source_type": "official_documentation",
+    "verified_at": "2026-12-11"
+  },
+  {
+    "id": "src-xways-docs",
+    "title": "X-Ways Forensics Official Technical Documentation",
+    "url": "https://www.x-ways.net/forensics/",
+    "publisher": "X-Ways Software Technology AG",
+    "source_type": "official_documentation",
+    "verified_at": "2026-12-11"
+  },
+  {
+    "id": "src-cellebrite-docs",
+    "title": "Cellebrite Inseyets Official Platform Overview",
+    "url": "https://cellebrite.com/en/inseyets/",
+    "publisher": "Cellebrite",
+    "source_type": "official_documentation",
+    "verified_at": "2026-12-11"
+  },
+  {
+    "id": "src-belkasoft-docs",
+    "title": "Belkasoft X Official Product Documentation",
+    "url": "https://belkasoft.com/x",
+    "publisher": "Belkasoft",
+    "source_type": "official_documentation",
+    "verified_at": "2026-12-11"
+  },
+  {
+    "id": "src-oxygen-docs",
+    "title": "Oxygen Forensic Detective Official Product Overview",
+    "url": "https://www.oxygenforensics.com/en/products/oxygen-forensic-detective/",
+    "publisher": "Oxygen Forensics",
+    "source_type": "official_documentation",
+    "verified_at": "2026-12-11"
+  },
+  {
+    "id": "src-velociraptor-docs",
+    "title": "Velociraptor Official Documentation & GitHub (AGPL-3.0)",
+    "url": "https://docs.velociraptor.app/",
+    "publisher": "Rapid7 / Velocidex",
+    "source_type": "official_documentation",
+    "verified_at": "2026-12-11"
+  },
+  {
+    "id": "src-volatility-github",
+    "title": "Volatility 3 Official Repository (VSL 1.0)",
+    "url": "https://github.com/volatilityfoundation/volatility3",
+    "publisher": "Volatility Foundation",
+    "source_type": "public_repository",
+    "verified_at": "2026-12-11"
+  },
+  {
+    "id": "src-timesketch-docs",
+    "title": "Timesketch Official Documentation & GitHub (Apache-2.0)",
+    "url": "https://timesketch.org/",
+    "publisher": "Google / open-source contributors",
+    "source_type": "official_documentation",
+    "verified_at": "2026-12-11"
+  },
+  {
+    "id": "src-grr-docs",
+    "title": "GRR Rapid Response Official Documentation (Apache-2.0)",
+    "url": "https://grr-doc.readthedocs.io/",
+    "publisher": "Google / open-source contributors",
+    "source_type": "official_documentation",
+    "verified_at": "2026-12-11"
+  },
+  {
+    "id": "src-plaso-docs",
+    "title": "Plaso (log2timeline) Official Documentation (Apache-2.0)",
+    "url": "https://plaso.readthedocs.io/",
+    "publisher": "log2timeline",
+    "source_type": "official_documentation",
+    "verified_at": "2026-12-11"
+  },
+  {
+    "id": "src-wireshark-docs",
+    "title": "Wireshark Official Documentation (GPL-2.0)",
+    "url": "https://www.wireshark.org/docs/",
+    "publisher": "Wireshark Foundation",
+    "source_type": "official_documentation",
+    "verified_at": "2026-12-11"
+  },
+  {
+    "id": "src-zeek-docs",
+    "title": "Zeek Network Security Monitor Documentation (BSD-3-Clause)",
+    "url": "https://docs.zeek.org/",
+    "publisher": "Zeek Project",
+    "source_type": "official_documentation",
+    "verified_at": "2026-12-11"
+  },
+  {
+    "id": "src-yara-docs",
+    "title": "YARA Official Documentation (BSD-3-Clause)",
+    "url": "https://yara.readthedocs.io/",
+    "publisher": "VirusTotal / YARA",
+    "source_type": "official_documentation",
+    "verified_at": "2026-12-11"
+  },
+  {
+    "id": "src-kape-docs",
+    "title": "KAPE (Kroll Artifact Parser and Extractor) Documentation",
+    "url": "https://www.kroll.com/en/services/cyber-risk/incident-response-litigation-support/kroll-artifact-parser-extractor-kape",
+    "publisher": "Kroll",
+    "source_type": "official_documentation",
+    "verified_at": "2026-12-11"
+  },
+  {
+    "id": "src-dissect-docs",
+    "title": "Fox-IT Dissect Framework Documentation (Apache-2.0)",
+    "url": "https://docs.dissect.tools/",
+    "publisher": "Fox-IT",
+    "source_type": "official_documentation",
+    "verified_at": "2026-12-11"
+  }
+]

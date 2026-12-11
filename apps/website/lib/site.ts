@@ -43,6 +43,15 @@ export const SOLUTIONS_MENU = [
   { href: "/#solutions", title: "Education & Training", desc: "Apache-2.0 synthetic laboratory cases for teaching DFIR methodology." },
 ] as const;
 
+export const COMPARE_MENU = [
+  { href: "/compare", title: "Comparison Centre", desc: "Evidence-backed overview of 20 digital forensics and DFIR tools." },
+  { href: "/compare/matrix", title: "Interactive Comparison Matrix", desc: "Compare 2–5 platforms side by side across 12 capability categories." },
+  { href: "/compare/open-source", title: "Open-Source Alternatives", desc: "Compare Autopsy, Velociraptor, Volatility 3, Timesketch, and GRR." },
+  { href: "/compare/commercial", title: "Commercial Platforms", desc: "Honest trade-offs vs Magnet AXIOM, FTK, EnCase, X-Ways, Cellebrite." },
+  { href: "/compare/methodology", title: "Comparison Methodology", desc: "9 capability statuses, 6 validation tiers, and source rules." },
+  { href: "/compare/forensicnexus-vs-autopsy", title: "Featured: ForensicNexus vs Autopsy", desc: "Side-by-side Apache-2.0 open-source DFIR comparison." },
+] as const;
+
 export const RESOURCES_MENU = [
   { href: "/knowledge-base", title: "Knowledge Base & Blog", desc: "Technical guides on custody cryptography, RLS, and AI grounding." },
   { href: "/case-studies", title: "Laboratory Case Studies", desc: "Reproducible synthetic DFIR investigations (Cases 01–05)." },

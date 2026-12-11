@@ -38,6 +38,7 @@ export function SiteFooter() {
               <li><Link href="/desktop">Desktop</Link></li>
               <li><Link href="/enterprise">Enterprise</Link></li>
               <li><Link href="/download">Download</Link></li>
+              <li><Link href="/compare">Compare Platforms</Link></li>
               <li><Link href="/roadmap">Roadmap</Link></li>
             </ul>
           </div>

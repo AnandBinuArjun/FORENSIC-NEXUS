@@ -1,0 +1,43 @@
+[
+  { "id": "open_source_licence", "category": "A. Product & Licensing", "name": "Open-Source Availability & Source Access", "description": "Publicly inspectable source code under an OSI-approved open-source licence." },
+  { "id": "self_hosted_offline", "category": "A. Product & Licensing", "name": "Self-Hosted & Air-Gapped Operation", "description": "Operates fully on customer-controlled infrastructure without mandatory cloud connectivity." },
+  { "id": "desktop_web_apps", "category": "A. Product & Licensing", "name": "Native Desktop & Web Interfaces", "description": "Availability of both a local desktop application and a browser-based investigation workspace." },
+
+  { "id": "physical_disk_acq", "category": "B. Evidence Acquisition", "name": "Physical Disk Acquisition", "description": "Direct physical disk imaging (E01, RAW/DD, AFF4) built into the product." },
+  { "id": "remote_endpoint_coll", "category": "B. Evidence Acquisition", "name": "Remote Fleet Endpoint Collection", "description": "Agent-based live artefact collection across distributed enterprise endpoints." },
+  { "id": "mobile_extraction", "category": "B. Evidence Acquisition", "name": "Mobile Device Physical / FFS Extraction", "description": "Direct iOS/Android physical or full-file-system extraction and decoding." },
+
+  { "id": "sha256_readonly", "category": "C. Evidence Preservation", "name": "Streaming SHA-256 & Read-Only Handling", "description": "Cryptographic hashing on ingest with strict read-only preservation of original evidence." },
+  { "id": "worm_object_lock", "category": "C. Evidence Preservation", "name": "Immutable Storage & S3 Object Lock (WORM)", "description": "Native support for compliance-mode WORM object storage and legal holds." },
+  { "id": "signed_custody_ledger", "category": "C. Evidence Preservation", "name": "Cryptographically Signed Chain of Custody", "description": "Append-only custody ledger with cryptographic signatures (e.g. Ed25519) verifiable offline." },
+
+  { "id": "filesystem_analysis", "category": "D. Disk & File-System Forensics", "name": "Multi-FS Parsing (NTFS/FAT/EXT/APFS)", "description": "Native parsing of file-system structures, partitions, and metadata." },
+  { "id": "deleted_carving", "category": "D. Disk & File-System Forensics", "name": "Deleted-File Recovery & File Carving", "description": "Unallocated space carving and deleted file reconstruction." },
+
+  { "id": "memory_analysis", "category": "E. Memory Forensics", "name": "Volatile Memory Analysis & Process Enumeration", "description": "Parsing RAM dumps for processes, sockets, and injected code." },
+  { "id": "volatility_integration", "category": "E. Memory Forensics", "name": "Volatility 3 Integration & Symbol Management", "description": "Integrated or native Volatility 3 execution with OS symbol handling." },
+
+  { "id": "windows_artefacts", "category": "F. Host & Endpoint Forensics", "name": "Windows Artefacts (EVTX, Registry, Prefetch)", "description": "Structured parsing of Windows event logs, hives, and execution artefacts." },
+  { "id": "browser_linux_macos", "category": "F. Host & Endpoint Forensics", "name": "Browser, Linux & macOS Host Artefacts", "description": "Extraction of browser histories, syslog/journald, and macOS artefacts." },
+
+  { "id": "pcap_network", "category": "G. Network & Cloud Forensics", "name": "PCAP / Network Flow Analysis", "description": "Ingestion and indicator correlation from PCAP, DNS, HTTP, or Zeek logs." },
+  { "id": "cloud_audit_email", "category": "G. Network & Cloud Forensics", "name": "Cloud Audit Logs (AWS/Azure/GCP) & Email", "description": "Investigation of cloud IAM/audit trails and email archives (EML/MBOX/PST)." },
+
+  { "id": "timeline_recon", "category": "H. Investigation Intelligence", "name": "Chronological Timeline Reconstruction", "description": "Unified UTC timeline filtering and cross-artefact event correlation." },
+  { "id": "entity_graph", "category": "H. Investigation Intelligence", "name": "Entity & Relationship Graph", "description": "Interactive graph connecting hosts, users, processes, IPs, and artefacts." },
+  { "id": "collaborative_findings", "category": "H. Investigation Intelligence", "name": "Collaborative Case Notes & Findings", "description": "Multi-investigator case workspace, hypothesis tracking, and findings review." },
+
+  { "id": "local_first_ai", "category": "I. Artificial Intelligence", "name": "Local-First Offline AI (Cloud Disabled by Default)", "description": "On-premise LLM assistance with zero external cloud egress by default." },
+  { "id": "grounded_ai_citations", "category": "I. Artificial Intelligence", "name": "Citation-Grounded AI & Abstention Controls", "description": "Mandatory artefact citations, abstention on absent evidence, and zero write permissions." },
+
+  { "id": "multi_format_reports", "category": "J. Reporting", "name": "Multi-Format Exports (PDF/DOCX/JSON/HTML/MD)", "description": "Exporting structured technical and executive investigation reports." },
+  { "id": "signed_offline_reports", "category": "J. Reporting", "name": "Cryptographically Signed Reports (Offline Verifiable)", "description": "Detached cryptographic signatures verifiable independently without the server." },
+
+  { "id": "db_rls_multitenancy", "category": "K. Enterprise Security", "name": "Database-Enforced Multi-Tenant Isolation (RLS)", "description": "PostgreSQL FORCE ROW LEVEL SECURITY or equivalent database-layer tenant isolation." },
+  { "id": "worker_sandboxing", "category": "K. Enterprise Security", "name": "Network-Isolated Forensic Worker Sandboxing", "description": "Untrusted evidence parsing inside `--network none` read-only isolated workers." },
+  { "id": "oidc_rbac_audit", "category": "K. Enterprise Security", "name": "OIDC / SSO, RBAC & Immutable Audit Logging", "description": "Enterprise identity federation and role-based access enforcement." },
+
+  { "id": "stable_validation", "category": "L. Validation & Maturity", "name": "Stable Production Releases & Independent Validation", "description": "Mature production release track with independent forensic validation history." },
+  { "id": "public_ci_provenance", "category": "L. Validation & Maturity", "name": "Public CI Evidence, SBOM & Sigstore Provenance", "description": "Publicly verifiable CI test suites, CycloneDX SBOMs, and SLSA/Sigstore release attestations." },
+  { "id": "commercial_support", "category": "L. Validation & Maturity", "name": "Dedicated Commercial Vendor Support & SLAs", "description": "Paid enterprise vendor support contracts, SLAs, and formal certification training." }
+]

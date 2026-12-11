@@ -53,6 +53,9 @@ CAPTURES = [
     ("12-about-page.png", "/about", "1440,900"),
     ("13-mobile-navigation.png", "/download", "390,844"),
     ("14-footer.png", "/faq", "1440,900"),
+    ("15-compare-centre.png", "/compare", "1440,900"),
+    ("16-compare-matrix.png", "/compare/matrix", "1440,900"),
+    ("17-compare-vs-autopsy.png", "/compare/forensicnexus-vs-autopsy", "1440,900"),
 ]
 
 
