@@ -10,7 +10,7 @@
 | **Implementation Status** | Implemented / Partial / Blocked |
 | **Validation Level** | Tracked in validation-register.json |
 | **Last Verified** | 2026-12-11 |
-| **Reference Commit** | `c69ac0d` |
+| **Reference Commit** | `0085a49` |
 
 ---
 

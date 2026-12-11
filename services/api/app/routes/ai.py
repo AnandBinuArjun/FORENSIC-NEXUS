@@ -195,6 +195,30 @@ async def ai_query(
     req_id = get_request_id(request)
     await check_case_membership(session, user, case_id, allowed_roles={"examiner", "owner"})
 
+    # 0. Production Default Gate: AI assistant is disabled by default in production until release gates pass
+    if settings.environment == "production" and not settings.ai_enabled_in_production:
+        session.add(
+            AIAuditLog(
+                tenant_id=user.tenant_id,
+                case_id=case_id,
+                actor=user.subject,
+                provider="production-disabled",
+                model_version="none",
+                prompt_template_hash=PROMPT_TEMPLATE_HASH,
+                retrieved_artefact_ids=[],
+                policy_decision="denied_production_default",
+                response_hash=sha256_hex(b"denied_production_default"),
+                redaction_applied=True,
+            )
+        )
+        await session.commit()
+        raise ProblemException(
+            403,
+            "Forbidden",
+            "AI assistant is disabled by default in production pending validated model release gates.",
+            error_type="https://forensicnexus.org/errors/ai-disabled-in-production",
+        )
+
     # 1. Policy Gate: block cloud AI unless both global and per-case approvals are active
     if body.provider_preference == "cloud":
         pol = (

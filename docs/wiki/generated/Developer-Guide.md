@@ -10,7 +10,7 @@
 | **Implementation Status** | Active Standard |
 | **Validation Level** | Enforced in CI |
 | **Last Verified** | 2026-12-11 |
-| **Reference Commit** | `c69ac0d` |
+| **Reference Commit** | `0085a49` |
 
 ---
 

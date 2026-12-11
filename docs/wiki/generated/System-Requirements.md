@@ -10,7 +10,7 @@
 | **Implementation Status** | Active Reference |
 | **Validation Level** | Verified on Windows & Ubuntu 24.04 CI |
 | **Last Verified** | 2026-12-11 |
-| **Reference Commit** | `c69ac0d` |
+| **Reference Commit** | `0085a49` |
 
 ---
 

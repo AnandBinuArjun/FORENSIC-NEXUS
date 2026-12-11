@@ -3,16 +3,16 @@
   "project": "ForensicNexus",
   "release_version": "v0.1.0-alpha",
   "release_classification": "Alpha",
-  "reference_commit": "0da47ce4d5535a2e72c319784b788d4e67061122",
-  "validated_at": "2026-12-11T16:30:00Z",
+  "reference_commit": "0085a496db702babf12c5b4505675511ce7e68cd",
+  "validated_at": "2026-12-11T17:15:00Z",
   "ci_workflows": {
-    "main_ci": "48823613685",
-    "documentation_qa": "48823613658",
-    "live_lab_validation": "48823613721"
+    "main_ci": "48831911677 (PASSED)",
+    "documentation_qa": "48831911719 (PASSED)",
+    "live_lab_validation": "48831911928 (forensic-engines-inventory PASSED; live-ollama-evaluation FAILED on qwen2.5:3b strict gates)"
   },
   "test_suite": {
     "backend_pytest_local": {
-      "passed": 42,
+      "passed": 55,
       "failed": 0,
       "skipped": 2,
       "skipped_reason": "POSTGRES_TEST_URL and MINIO_TEST_ENDPOINT not set on local Windows host; executed in Linux CI"
@@ -60,6 +60,12 @@
     { "id": "G-15", "requirement": "Full-stack Linux production deployment drill", "status": "BLOCKED", "scope": "Docker/Linux staging host unavailable on local Windows machine", "independent_review": "PENDING INDEPENDENT REVIEW" },
     { "id": "G-16", "requirement": "Full-platform disaster recovery (RPO/RTO)", "status": "PARTIAL", "scope": "PostgreSQL pg_dump/psql DR verified in CI; full-platform S3+KMS+OIDC DR pending staging", "independent_review": "PENDING INDEPENDENT REVIEW" },
     { "id": "G-17", "requirement": "Supply-chain security & SBOM", "status": "PASSED", "scope": "CycloneDX SBOM, 0 npm audit vulns, 0 shell=True, defensive HTTP headers", "independent_review": "PENDING INDEPENDENT REVIEW" },
-    { "id": "G-18", "requirement": "Release integrity & reproducibility", "status": "PASSED", "scope": "Deterministic dataset/screenshot SHA-256 manifests & offline verifiers", "independent_review": "PENDING INDEPENDENT REVIEW" }
+    { "id": "G-18", "requirement": "Release integrity & reproducibility", "status": "PASSED", "scope": "Deterministic dataset/screenshot SHA-256 manifests & offline verifiers", "independent_review": "PENDING INDEPENDENT REVIEW" },
+    { "id": "G-19", "requirement": "Production fail-closed startup configuration", "status": "PASSED", "scope": "Rejects SQLite, dev_local_jwks, http:// OIDC, local_worm, default KMS ID, wildcard CORS (tests/test_production_readiness.py)", "independent_review": "Automated" },
+    { "id": "G-20", "requirement": "Unvalidated forensic adapters & AI disabled by default in production", "status": "PASSED", "scope": "PRODUCTION_VALIDATED_METHODS & AI_ENABLED_IN_PRODUCTION=false return 403 fail-closed (tests/test_production_readiness.py)", "independent_review": "Automated" },
+    { "id": "G-21", "requirement": "5-role RBAC negative matrix & 404 non-member masking", "status": "PASSED", "scope": "Owner/custodian/examiner/reviewer/auditor/outsider verified across sensitive endpoints", "independent_review": "PENDING INDEPENDENT REVIEW" },
+    { "id": "G-22", "requirement": "Offline report 1-byte tampering, wrong-key & revoked-key rejection", "status": "PASSED", "scope": "tools/verify_report.py verified against unmodified, 1-byte tampered, wrong-key, and revoked-key bundles", "independent_review": "Automated" },
+    { "id": "G-23", "requirement": "Upgrade, migration & rollback operational discipline", "status": "PARTIAL", "scope": "docs/operations/UPGRADE_AND_ROLLBACK.md authored; live Linux staging execution pending G-15", "independent_review": "PENDING INDEPENDENT REVIEW" },
+    { "id": "G-24", "requirement": "Privacy, retention & legal-hold precedence governance", "status": "PARTIAL", "scope": "docs/governance/PRIVACY_AND_DATA_PROTECTION.md authored; independent DPO DPIA pending G-11", "independent_review": "PENDING INDEPENDENT REVIEW" }
   ]
 }

@@ -16,6 +16,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ..auth import CurrentUser, check_case_membership, get_current_user
+from ..config import Settings, get_settings
 from ..crypto import KeyManager, jcs_canonicalize, sha256_hex
 from ..deps import get_key_manager, get_session
 from ..errors import ProblemException, get_request_id
@@ -44,6 +45,24 @@ ALLOWLISTED_METHODS = {
     "malware.yara",
     "malware.capa",
 }
+
+# Methods with executed automated or synthetic laboratory validation.
+# Unvalidated/blocked adapters (e.g. memory.volatility3, timeline.plaso, host.dissect,
+# disk.libewf_info, network.zeek, network.tshark, malware.capa) are disabled in production by default.
+PRODUCTION_VALIDATED_METHODS: frozenset[str] = frozenset(
+    {
+        "file.metadata",
+        "windows.evtx",
+        "windows.artefacts",
+        "browser.sqlite",
+        "cloud.audit",
+        "network.pcap_email",
+        "malware.static",
+        "malware.yara",
+        "disk.tsk_fls",
+        "mobile_ot.import",
+    }
+)
 
 
 class RunCreateRequest(BaseModel):
@@ -83,6 +102,7 @@ async def queue_run(
     user: CurrentUser = Depends(get_current_user),
     idempotency_key: str = Depends(require_idempotency_key),
     session: AsyncSession = Depends(get_session),
+    settings: Settings = Depends(get_settings),
 ) -> dict[str, Any]:
     """Queue an allowlisted forensic method against verified evidence (examiner or owner)."""
     req_id = get_request_id(request)
@@ -105,6 +125,18 @@ async def queue_run(
 
     if body.method_id not in ALLOWLISTED_METHODS:
         raise ProblemException(422, "Unprocessable Entity", f"Method {body.method_id!r} is not allowlisted")
+
+    if (
+        settings.environment == "production"
+        and body.method_id not in PRODUCTION_VALIDATED_METHODS
+        and not settings.allow_unvalidated_methods_in_production
+    ):
+        raise ProblemException(
+            403,
+            "Forbidden",
+            f"Method {body.method_id!r} is disabled by default in production pending forensic validation.",
+            error_type="https://forensicnexus.org/errors/method-disabled-in-production",
+        )
 
     ev = (
         await session.execute(

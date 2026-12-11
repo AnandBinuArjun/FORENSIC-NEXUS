@@ -48,9 +48,13 @@ class Settings(BaseSettings):
     # AI Governance (disabled by default)
     ai_mode: Literal["local", "hybrid"] = "local"
     cloud_ai_enabled: bool = False
+    ai_enabled_in_production: bool = False
     ollama_base_url: str = ""
     ollama_model: str = "llama3.2:3b"
     ollama_timeout_seconds: float = 15.0
+
+    # Forensic Adapter Governance (unvalidated methods disabled in production by default)
+    allow_unvalidated_methods_in_production: bool = False
 
     # CORS
     cors_origins: list[str] = ["http://localhost:3000", "http://127.0.0.1:3000"]
@@ -63,12 +67,20 @@ class Settings(BaseSettings):
                 raise ValueError("Production requires auth_mode='oidc'")
             if not self.oidc_issuer or not self.oidc_audience or not self.oidc_jwks_url:
                 raise ValueError("Production requires OIDC_ISSUER, OIDC_AUDIENCE, and OIDC_JWKS_URL")
+            if not self.oidc_issuer.startswith("https://") or not self.oidc_jwks_url.startswith("https://"):
+                raise ValueError("Production requires HTTPS OIDC_ISSUER and OIDC_JWKS_URL")
             if self.database_url.startswith("sqlite"):
                 raise ValueError("Production requires PostgreSQL DATABASE_URL (not SQLite)")
             if self.vault_backend != "s3" or not self.s3_endpoint:
                 raise ValueError("Production requires S3 Object Lock vault backend")
+            if not self.s3_access_key or not self.s3_secret_key:
+                raise ValueError("Production requires S3_ACCESS_KEY and S3_SECRET_KEY")
             if not self.kms_key_id or not self.custody_signing_private_key_b64:
                 raise ValueError("Production requires KMS_KEY_ID and CUSTODY_SIGNING_PRIVATE_KEY_B64")
+            if self.kms_key_id == "local-ed25519-v1":
+                raise ValueError("Production cannot use the default development KMS_KEY_ID ('local-ed25519-v1')")
+            if "*" in self.cors_origins:
+                raise ValueError("Production forbids wildcard '*' in CORS_ORIGINS")
         return self
 
 

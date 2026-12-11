@@ -105,6 +105,8 @@ services:
       CUSTODY_SIGNING_PRIVATE_KEY_B64: ${CUSTODY_SIGNING_PRIVATE_KEY_B64:?CUSTODY_SIGNING_PRIVATE_KEY_B64 required}
       AI_MODE: local
       CLOUD_AI_ENABLED: "false"
+      AI_ENABLED_IN_PRODUCTION: "false"
+      ALLOW_UNVALIDATED_METHODS_IN_PRODUCTION: "false"
     tmpfs:
       - /tmp:noexec,nosuid,size=64m
     networks: [frontend_net, backend_net, storage_net]

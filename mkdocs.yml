@@ -62,6 +62,8 @@ nav:
       - Threat Model: THREAT_MODEL.md
       - Security Review Pack: SECURITY_REVIEW_PACK.md
       - Data Protection & Retention: DATA_PROTECTION_AND_RETENTION.md
+      - Privacy & Data Protection Policy: governance/PRIVACY_AND_DATA_PROTECTION.md
+      - Production Support Matrix: PRODUCTION_SUPPORT_MATRIX.md
       - Dependency & Licence Matrix: DEPENDENCY_LICENCE_MATRIX.md
       - Milestone Backlog: MILESTONE_BACKLOG.md
   - Validation & Operations:
@@ -85,6 +87,7 @@ nav:
       - Release Notes v0.1.0-alpha: RELEASE_NOTES_v0.1.0-alpha.md
       - Test Traceability: TEST_TRACEABILITY.md
       - Production Readiness Checklist: PRODUCTION_READINESS_CHECKLIST.md
+      - Upgrade & Rollback Runbook: operations/UPGRADE_AND_ROLLBACK.md
       - Recovery Procedure: RECOVERY_PROCEDURE.md
       - Investigator UAT Protocol: INVESTIGATOR_UAT_PROTOCOL.md
       - Case Study Template: case-studies/CASE_STUDY_TEMPLATE.md
@@ -94,6 +97,7 @@ nav:
       - Case 04 Network Forensics: case-studies/CASE_04_NETWORK_FORENSICS.md
       - Case 05 Cloud Forensics: case-studies/CASE_05_CLOUD_FORENSICS.md
   - Audits:
+      - Production Readiness Audit: audits/PRODUCTION_READINESS_AUDIT.md
       - Wiki Validation Report: audits/WIKI_VALIDATION_REPORT.md
       - Application Security Review: audits/APPLICATION_SECURITY_REVIEW.md
       - Final Remediation Report: audits/FINAL_REMEDIATION_REPORT.md
