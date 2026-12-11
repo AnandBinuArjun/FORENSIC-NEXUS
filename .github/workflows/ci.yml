@@ -117,6 +117,10 @@ jobs:
 
   e2e-playwright:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox, webkit]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -125,14 +129,14 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - name: Install backend, Playwright Chromium, and frontend
+      - name: Install backend, Playwright (${{ matrix.browser }}), and frontend
         env:
           NEXT_PUBLIC_API_BASE_URL: http://127.0.0.1:8000
         run: |
           pip install -r services/api/requirements.txt playwright
-          playwright install chromium
+          playwright install --with-deps ${{ matrix.browser }}
           cd apps/web && npm install --no-audit --no-fund && npm run build
-      - name: Start Next.js UI and run in-process dev API + Playwright E2E screenshots
+      - name: Start Next.js UI and run in-process dev API + Playwright E2E (${{ matrix.browser }})
         env:
           FN_ENVIRONMENT: dev
           FN_AUTH_MODE: dev_local_jwks
@@ -147,10 +151,10 @@ jobs:
             fi
             sleep 1
           done
-          python scripts/documentation/capture_screenshots.py --start-dev-api --base-url http://127.0.0.1:3000 --api-url http://127.0.0.1:8000
+          python scripts/documentation/capture_screenshots.py --start-dev-api --browser ${{ matrix.browser }} --base-url http://127.0.0.1:3000 --api-url http://127.0.0.1:8000
           kill $WEB_PID || true
-      - name: Upload genuine Playwright screenshots artifact
+      - name: Upload genuine Playwright screenshots artifact (${{ matrix.browser }})
         uses: actions/upload-artifact@v4
         with:
-          name: playwright-screenshots
+          name: playwright-screenshots-${{ matrix.browser }}
           path: docs/assets/screenshots/

@@ -49,6 +49,7 @@ def main() -> int:
     parser.add_argument("--api-url", default="http://127.0.0.1:8000")
     parser.add_argument("--token", default="", help="Optional OIDC Bearer JWT; if omitted in dev mode, issued locally via dev_local_jwks")
     parser.add_argument("--start-dev-api", action="store_true", help="Start an in-process dev FastAPI server sharing the local JWKS IdP")
+    parser.add_argument("--browser", choices=["chromium", "firefox", "webkit"], default="chromium", help="Playwright browser engine")
     args = parser.parse_args()
 
     try:
@@ -93,7 +94,8 @@ def main() -> int:
     page_errors: list[str] = []
 
     with sync_playwright() as p:
-        browser = p.chromium.launch()
+        launcher = getattr(p, args.browser)
+        browser = launcher.launch()
         context = browser.new_context(viewport={"width": 1920, "height": 1080})
         page = context.new_page()
         page.on("pageerror", lambda err: page_errors.append(str(err)))

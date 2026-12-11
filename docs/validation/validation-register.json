@@ -20,6 +20,9 @@
     "frontend_typecheck": "PASSED (0 errors)",
     "frontend_build": "PASSED (Next.js 16.5.1, 5 routes)",
     "readiness_static_audit": "PASSED (0 shell=True, 0 dangerouslySetInnerHTML, 0 secrets)",
+    "npm_audit": "PASSED (0 vulnerabilities across all severities)",
+    "sbom_components": 22,
+    "session_isolation_browser_regression": "PASSED (8/8 checks: headers, User A/B isolation, sign-out purge, back-nav block, 404 masking, 401 auto-sign-out, 0 JS errors)",
     "ui_qa_edge_cdp": "PASSED (8 viewports 360px-2560px, 0 overflow, 0 uncaught JS errors)",
     "docs_asset_validation": "PASSED (0 broken links/images, verified SHA-256 manifest)"
   },

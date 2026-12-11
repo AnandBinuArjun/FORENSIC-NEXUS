@@ -2,6 +2,20 @@ name: ForensicNexus Live Lab Validation (Ollama & DFIR Engines)
 
 on:
   workflow_dispatch:
+    inputs:
+      ai_eval_mode:
+        description: "AI evaluation mode (smoke_4 or dataset_100)"
+        required: false
+        default: "smoke_4"
+        type: choice
+        options:
+          - smoke_4
+          - dataset_100
+      ollama_model:
+        description: "Local Ollama model tag"
+        required: false
+        default: "qwen2.5:0.5b"
+        type: string
   push:
     branches: [main]
     paths:
@@ -21,7 +35,9 @@ jobs:
           python-version: "3.12"
       - name: Install Python dependencies
         run: pip install -r services/api/requirements.txt
-      - name: Install and start live Ollama daemon (CPU) & pull qwen2.5:0.5b
+      - name: Install and start live Ollama daemon (CPU) & pull model
+        env:
+          OLLAMA_MODEL: ${{ github.event.inputs.ollama_model || 'qwen2.5:0.5b' }}
         run: |
           curl -fsSL https://ollama.com/install.sh | sh
           ollama serve >/tmp/ollama.log 2>&1 &
@@ -31,9 +47,17 @@ jobs:
             fi
             sleep 1
           done
-          ollama pull qwen2.5:0.5b
+          ollama pull "$OLLAMA_MODEL"
       - name: Execute live Ollama grounded AI evaluation harness
-        run: python tools/eval_live_ollama.py --model qwen2.5:0.5b --timeout 90 --output /tmp/ollama_eval_results.json
+        env:
+          OLLAMA_MODEL: ${{ github.event.inputs.ollama_model || 'qwen2.5:0.5b' }}
+          AI_EVAL_MODE: ${{ github.event.inputs.ai_eval_mode || 'smoke_4' }}
+        run: |
+          if [ "$AI_EVAL_MODE" = "dataset_100" ]; then
+            python tools/eval_live_ollama.py --model "$OLLAMA_MODEL" --dataset datasets/ai_eval/v1.0.0/scenarios.json --timeout 90 --output /tmp/ollama_eval_results.json
+          else
+            python tools/eval_live_ollama.py --model "$OLLAMA_MODEL" --timeout 90 --output /tmp/ollama_eval_results.json
+          fi
       - name: Upload live Ollama evaluation JSON artifact
         uses: actions/upload-artifact@v4
         with:
