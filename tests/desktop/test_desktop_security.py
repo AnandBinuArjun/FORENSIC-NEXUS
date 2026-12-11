@@ -132,12 +132,65 @@ def test_desktop_version_binding_resource_mapping_and_dialog_only_ipc() -> None:
 
     resources = tauri_conf["bundle"].get("resources", {})
     assert "resources/backend-manifest.json" in resources
-    assert "resources/backend/**/*" in resources
+    assert "resources/backend" in resources
 
     commands_rs = (ROOT / "apps" / "desktop" / "src-tauri" / "src" / "commands.rs").read_text(encoding="utf-8")
     assert "pub async fn select_and_hash_evidence" in commands_rs
     assert "blocking_pick_file" in commands_rs
     assert "pub async fn compute_evidence_sha256" not in commands_rs
+
+
+def test_stage_backend_verifies_recursive_hashes_and_rejects_tampering_or_extras(tmp_path: Path) -> None:
+    """Verify scripts/desktop/stage_backend.py preserves nested dirs and fails closed on tampering or extra files."""
+    from build_backend import build_recursive_manifest
+    from stage_backend import stage_backend_resources
+
+    src_dir = tmp_path / "src_backend"
+    (src_dir / "_internal" / "nested").mkdir(parents=True)
+    (src_dir / "forensicnexus-backend.exe").write_bytes(b"MZ-valid-exe")
+    (src_dir / "_internal" / "nested" / "mod.pyd").write_bytes(b"pyd-bytes")
+
+    manifest = build_recursive_manifest(src_dir, binary_name="forensicnexus-backend.exe")
+    manifest["platform"] = "windows"
+    manifest["source_commit"] = "a" * 40
+    m_path = tmp_path / "backend-manifest.json"
+    m_path.write_text(json.dumps(manifest, indent=2), encoding="utf-8")
+
+    # 1. Valid staging preserves nested tree
+    out_dir = tmp_path / "staged"
+    ok = stage_backend_resources(
+        manifest_src=m_path,
+        backend_src_dir=src_dir,
+        target_resources_dir=out_dir,
+        expected_platform="windows",
+        expected_version="0.1.0-alpha.1",
+        expected_commit="a" * 40,
+    )
+    assert ok["verified"] is True, ok["errors"]
+    assert ok["verified_files"] == 2
+    assert (out_dir / "backend" / "_internal" / "nested" / "mod.pyd").is_file()
+
+    # 2. Unexpected extra file fails closed
+    (src_dir / "rogue.dll").write_bytes(b"unverified")
+    bad_extra = stage_backend_resources(
+        manifest_src=m_path,
+        backend_src_dir=src_dir,
+        target_resources_dir=tmp_path / "staged2",
+        expected_platform="windows",
+    )
+    assert bad_extra["verified"] is False
+    assert any("Unexpected unverified file" in e for e in bad_extra["errors"])
+    (src_dir / "rogue.dll").unlink()
+
+    # 3. Modified binary fails closed
+    (src_dir / "forensicnexus-backend.exe").write_bytes(b"MZ-TAMPERED")
+    bad_hash = stage_backend_resources(
+        manifest_src=m_path,
+        backend_src_dir=src_dir,
+        target_resources_dir=tmp_path / "staged3",
+    )
+    assert bad_hash["verified"] is False
+    assert any("Size mismatch" in e or "SHA-256 mismatch" in e for e in bad_hash["errors"])
 
 
 def test_desktop_installer_verifier_detects_tampering_and_bad_extensions(tmp_path: Path) -> None:

@@ -84,36 +84,28 @@ jobs:
         with:
           name: desktop-sidecar-windows-latest
           path: apps/desktop/src-tauri/resources_raw
-      - name: Stage & verify every backend resource SHA-256, platform & commit before Tauri bundle
-        shell: bash
+      - name: Stage & verify every backend resource SHA-256, platform & commit via stage_backend.py
+        env:
+          SOURCE_COMMIT: ${{ github.sha }}
         run: |
-          mkdir -p apps/desktop/src-tauri/resources/backend
-          cp apps/desktop/src-tauri/resources_raw/manifests/backend-manifest.json apps/desktop/src-tauri/resources/backend-manifest.json
-          cp -r apps/desktop/src-tauri/resources_raw/dist/forensicnexus-backend/* apps/desktop/src-tauri/resources/backend/
-          python - <<'PY'
-          import hashlib, json, os
-          from pathlib import Path
-          res = Path("apps/desktop/src-tauri/resources")
-          manifest = json.loads((res / "backend-manifest.json").read_text(encoding="utf-8"))
-          assert manifest["platform"] == "windows", manifest["platform"]
-          assert manifest["backend_version"] == "0.1.0-alpha.1", manifest["backend_version"]
-          assert manifest["source_commit"] == os.environ["GITHUB_SHA"], (manifest["source_commit"], os.environ["GITHUB_SHA"])
-          for entry in manifest["files"]:
-              f = res / "backend" / entry["path"]
-              assert f.is_file(), f"Missing bundled backend file: {f}"
-              assert hashlib.sha256(f.read_bytes()).hexdigest() == entry["sha256"], f"SHA mismatch: {f}"
-          print(f"Verified all {len(manifest['files'])} Windows backend runtime resources prior to Tauri bundling.")
-          PY
+          python scripts/desktop/stage_backend.py \
+            --manifest apps/desktop/src-tauri/resources_raw/manifests/backend-manifest.json \
+            --backend-dir apps/desktop/src-tauri/resources_raw/dist/forensicnexus-backend \
+            --target-dir apps/desktop/src-tauri/resources \
+            --expected-platform windows \
+            --expected-version 0.1.0-alpha.1 \
+            --expected-commit "$SOURCE_COMMIT"
       - name: Install locked desktop frontend deps & build
         working-directory: apps/desktop
         run: |
           npm ci --no-audit --no-fund
           npm run build
-      - name: Run Rust clippy & Tauri 2 Windows NSIS + MSI production build (with bundled backend)
+      - name: Run Rust clippy check
         working-directory: apps/desktop
-        run: |
-          cargo clippy --manifest-path src-tauri/Cargo.toml --all-targets
-          npx tauri build --bundles nsis,msi
+        run: cargo clippy --manifest-path src-tauri/Cargo.toml --all-targets
+      - name: Build Tauri 2 Windows NSIS + MSI production installers (with bundled backend)
+        working-directory: apps/desktop
+        run: npx tauri build --bundles nsis,msi
       - name: Verify generated Windows EXE & MSI installers
         shell: pwsh
         run: |

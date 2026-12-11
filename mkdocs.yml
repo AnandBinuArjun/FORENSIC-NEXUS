@@ -103,6 +103,7 @@ nav:
       - Case 04 Network Forensics: case-studies/CASE_04_NETWORK_FORENSICS.md
       - Case 05 Cloud Forensics: case-studies/CASE_05_CLOUD_FORENSICS.md
   - Audits:
+      - Complete Repository Baseline: audits/COMPLETE_REPOSITORY_BASELINE.md
       - Release Pipeline Security Review: audits/RELEASE_PIPELINE_SECURITY_REVIEW.md
       - Final Release Engineering Report: audits/FINAL_RELEASE_ENGINEERING_REPORT.md
       - Final GitHub Professionalisation Report: audits/FINAL_GITHUB_PROFESSIONALISATION_REPORT.md

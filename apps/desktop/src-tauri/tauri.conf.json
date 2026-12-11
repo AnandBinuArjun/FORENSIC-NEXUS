@@ -30,7 +30,7 @@
     "active": true,
     "resources": {
       "resources/backend-manifest.json": "backend-manifest.json",
-      "resources/backend/**/*": "backend/"
+      "resources/backend": "backend"
     },
     "icon": [
       "icons/32x32.png",
