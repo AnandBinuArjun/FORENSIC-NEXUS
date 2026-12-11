@@ -9,11 +9,22 @@ on:
       - "mkdocs.yml"
       - "contracts/openapi.json"
       - "scripts/documentation/**"
+      - "scripts/repository/**"
+      - ".github/**"
   pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: docs-qa-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   validate-docs:
+    name: Validate Docs, Repo Health & MkDocs Build
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -23,6 +34,10 @@ jobs:
         run: pip install -r docs/requirements-docs.txt PyYAML
       - name: Validate internal Markdown links, images, Mermaid blocks & OpenAPI JSON
         run: python scripts/documentation/validate_assets.py
+      - name: Validate generated GitHub Wiki consistency
+        run: python scripts/documentation/validate_wiki.py
+      - name: Validate repository health & governance metadata
+        run: python scripts/repository/validate_repo_health.py
       - name: Static readiness & secret hygiene check
         run: python tools/verify_readiness.py
       - name: MkDocs strict build

@@ -1,17 +1,51 @@
+# Environment & Secrets (NEVER commit)
 .env
 .env.*
 !.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Python & Testing
+.venv/
+venv/
 __pycache__/
 *.pyc
 .pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Node & Next.js
 node_modules/
 .next/
+apps/web/tsconfig.tsbuildinfo
+
+# Documentation Build Output
+site/
+
+# Local Databases, Vaults & Checkpoints
 .evidence/
 .evidence_vault/
 .custody_checkpoints/
 *.db
 *.sqlite
+*.sqlite3
+
+# Raw Forensic Evidence, Dumps & Exports (NEVER commit)
 *.raw
+*.dd
+*.img
 *.E01
+*.Ex01
+*.aff4
 *.mem
+*.vmem
+*.dmp
 *.pcap
+*.pcapng
+*.evtx
+
+# Runtime Logs & Temporary Analysis Artefacts
+*.log
+tmp/

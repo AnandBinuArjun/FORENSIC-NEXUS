@@ -1,29 +1,51 @@
-name: Signed Release Gate
+name: Release Artefact Preparation (Unsigned Draft)
 
 on:
   workflow_dispatch:
     inputs:
       version_tag:
-        description: "Release version tag (e.g. v1.0.0)"
+        description: "Release version tag (e.g. v0.1.0-alpha)"
         required: true
 
+permissions:
+  contents: read
+
+concurrency:
+  group: release-prep-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
-  release-artifacts:
+  prepare-release-artefacts:
+    name: Prepare & Verify Unsigned Release Artefacts
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     environment: release-approval
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install -r services/api/requirements.txt
-      - run: python -m pytest tests -v
-      - run: python tools/generate_sbom.py
-      - name: Compute SHA-256 checksums for release manifest
+      - name: Install backend dependencies
+        run: pip install -r services/api/requirements.txt PyYAML
+      - name: Run backend test suite
+        run: python -m pytest tests -v
+      - name: Run static security & readiness audit
+        run: python tools/verify_readiness.py
+      - name: Validate documentation & repository health
+        run: |
+          python scripts/documentation/validate_assets.py
+          python scripts/repository/validate_repo_health.py
+      - name: Generate CycloneDX 1.5 SBOM
+        run: python tools/generate_sbom.py
+      - name: Compute SHA-256 checksums for release artefacts
         run: sha256sum docs/sbom.cdx.json contracts/openapi.json database/migrations/*.sql > SHA256SUMS.txt
+      - name: Note cryptographic signing prerequisite
+        run: |
+          echo "NOTE: This workflow produces verified unsigned release artefacts and SHA-256 checksums."
+          echo "Cryptographic release signing (e.g. Sigstore/Cosign or GPG) and GitHub Release publication require explicit maintainer sign-off."
       - uses: actions/upload-artifact@v4
         with:
-          name: forensicnexus-release-${{ inputs.version_tag }}
+          name: forensicnexus-unsigned-artefacts-${{ inputs.version_tag }}
           path: |
             docs/sbom.cdx.json
             SHA256SUMS.txt

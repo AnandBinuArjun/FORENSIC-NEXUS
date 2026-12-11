@@ -10,27 +10,50 @@
 | **Implementation Status** | Active |
 | **Validation Level** | Maintained |
 | **Last Verified** | 2026-12-11 |
-| **Reference Commit** | `0085a49` |
+| **Reference Commit** | `05b21ac` |
 
 ---
 
-# ForensicNexus Implementation Roadmap
+# ForensicNexus Roadmap & Maturity Tracker
 
-**Last Updated:** 2026-12-09
+**Last Updated:** 2026-12-11  
+**Reference Commit:** `05b21ac28338b8669e20621f6c433f1a922fc11b`  
+**Current Classification:** **`v0.1.0-alpha` — Not Production-Ready**  
+**Canonical Evidence Register:** [docs/validation/validation-register.json](https://github.com/AnandBinuArjun/FORENSIC-NEXUS/blob/main/docs/validation/validation-register.json)
 
-## Milestone Status Overview
+> ForensicNexus does not assign fabricated completion dates or claim production readiness while mandatory release gates remain open.
 
-| Phase | Scope | Current Status | Verification & Remaining Gate |
-|---|---|---|---|
-| **Phase 0** | Gap inventory, ADRs, threat model, licence matrix, method register, SQL migrations (`001`–`003`), typed OpenAPI 3.1 | **Complete** | All governance artefacts and schemas verified. |
-| **Phase 1** | OIDC/RBAC/404 masking, multi-tenant cases, two-phase streaming ingest, local WORM vault, RFC 8785 + Ed25519 custody & external checkpoints, offline manifest verifier, legal holds, dual-approval disposition, outbox worker, Next.js UI, Docker Compose | **Core Complete (Local Verified)** | 15/15 local pytest tests pass; `next@16.5.1` builds with 0 vulnerabilities. Live PostgreSQL 16 RLS & MinIO Object Lock pending Docker host. |
-| **Phase 2** | Allowlisted analysis runs, EVTX XML/JSONL parser (3x determinism), file metadata & safe ZIP guard, strict UTC/original timeline, cited findings (`reviewer != author`), Ed25519-signed reports | **Core Complete (Lab Fixtures)** | Pure-Python methods verified; binary EVTX, Sleuth Kit, `libewf`, and Volatility 3 pending isolated container validation. |
-| **Phase 3** | AWS/Azure/GCP read-only audit log normalisers, pure-Python libpcap & RFC 5322 `.eml` parser, static-only PE/ELF IOC analyzer, external CLI adapters (Plaso, Dissect, Zeek, TShark, YARA, capa) | **Core Complete (Imported/Static)** | Pure-Python adapters verified; external CLI binaries marked `Unvalidated` until tested in `Dockerfile.forensics`. |
-| **Phase 4** | Case-scoped entity graph with artefact provenance & accessible UI table; local-first AI gateway with case isolation, redaction preview, prompt-injection defence, abstention, and cloud egress block | **Core Complete (Adversarially Tested)** | Grounded extractive & policy gates verified; live Ollama model evaluation & CTI feed connectors planned. |
-| **Phase 5** | Imported mobile backup JSON & OT/ICS CSV normalisers, CycloneDX SBOM, restore drill automation, CI/CD & gated signed release workflows, documentation portal | **Core Complete** | Local restore drill & static readiness audit passed; live Docker/PG verification (`infra/scripts/run_live_verification.sh`) & human review gates pending. |
+## 1. Completed & Verified (Automated / CI)
 
-## Known Blockers & Technical Debt
-1. **Docker & PostgreSQL Host Execution:** Execute `infra/scripts/run_live_verification.sh` on a Docker-enabled host to close the live PostgreSQL 16 RLS and MinIO Object Lock gates.
-2. **External DFIR Engine Validation:** Validate `Dockerfile.forensics` binaries against licensed NIST CFReDS / Digital Corpora ground-truth datasets and obtain independent reviewer sign-off in [docs/METHOD_REGISTER.md](https://github.com/AnandBinuArjun/FORENSIC-NEXUS/blob/main/docs/METHOD_REGISTER.md).
-3. **Browser Forensics & Optional Projections:** Dedicated Chromium/Firefox/Safari SQLite parsers, OpenSearch, and Neo4j remain planned for future releases after baseline profiling.
-4. **Live Playwright Screenshots:** Capture genuine UI screenshots on a Playwright-enabled host using `scripts/documentation/capture_screenshots.py`.
+- **Core Control Plane & Security Hardening:** OIDC/RS256 JWKS auth, 5-role RBAC with `404` non-member masking, fail-closed production startup config (`G-19`), production default-deny for unvalidated forensic adapters and AI (`G-20`), 5-role RBAC negative matrix (`G-21`), and `56 passed, 2 skipped` local backend tests (`pytest`).
+- **PostgreSQL 16 `FORCE RLS` & S3 Object Lock `COMPLIANCE`:** Verified in GitHub Actions Linux CI (Run `48836411759` — 7/7 jobs passed, including 10 adversarial RLS checks and RustFS `1.0.7-glibc` `403` deletion block).
+- **Isolated Forensic Sandbox:** `--network=none --read-only` container with `3×` deterministic YARA and Sleuth Kit repeatability verified in CI (Run `48836411759`).
+- **Evidence Acquisition & Streaming Ingestion:** Two-phase streaming ingest verified at `1.01 MiB` peak Python heap on `1,024 MiB` (`318.03 MiB/s`).
+- **Signed Forensic Reports & Offline Verifier:** JSON, Markdown, HTML, PDF, and DOCX exports with Ed25519 signatures and offline verification rejecting 1-byte tampering, wrong public keys, and revoked keys (`G-05`, `G-22`).
+- **NEXUS Evidence Intelligence Studio UI:** Full Next.js 16.5.1 frontend (`0` TypeScript errors, `0` npm audit vulnerabilities), 15 SHA-256 verified screenshots, session-isolation browser regression (`8/8` checks), and 3-browser Playwright E2E (**Chromium, Firefox, WebKit**) passed in CI (Run `48836411759`).
+- **Live Ollama 4-Scenario Smoke Test:** Passed on `qwen2.5:3b` in CI Live Lab Validation (Run `48836411911`) after adding server-side meta-abstention and excerpt-grounding guardrails.
+- **Documentation Portal & GitHub Wiki:** Zero broken links, strict MkDocs Material build (`48834950791`), and 45-page GitHub Wiki published.
+
+## 2. Implemented — Pending External Reference Validation
+
+- **Synthetic Laboratory Investigations (`Cases 01, 02, 04, 05`):** Executed against synthetic fixtures; require external known-answer forensic datasets (NIST CFReDS / Digital Corpora) for ground-truth validation (`G-10`).
+- **100-Scenario AI Evaluation Dataset (`datasets/ai_eval/v1.0.0`):** Versioned (`60` dev / `40` held-out) with SHA-256 manifest; requires multi-model live Ollama evaluation across capable hardware (`G-10`).
+- **Unvalidated External Forensic Adapters:** `disk.libewf_info`, `timeline.plaso`, `host.dissect`, `network.zeek`, `network.tshark`, and `malware.capa` are implemented as allowlisted wrappers but **disabled by default in production (`403`)** until externally validated ([docs/PRODUCTION_SUPPORT_MATRIX.md](https://github.com/AnandBinuArjun/FORENSIC-NEXUS/blob/main/docs/PRODUCTION_SUPPORT_MATRIX.md)).
+
+## 3. Blocked (Infrastructure / External Datasets)
+
+- **Case 03 — Volatility 3 Memory Forensics (`G-09`):** Blocked pending `vol` binary, OS symbol tables, and an authorised reference memory image. Disabled by default in production (`403`).
+- **Full-Stack Linux Staging Deployment Drill (`G-15`):** Blocked pending an approved Ubuntu 24.04 LTS staging host for end-to-end TLS 1.3 + external OIDC IdP + S3 Object Lock (`docker-compose.prod.yml`) validation.
+- **Full-Platform Disaster Recovery & Upgrade Drill (`G-16`, `G-23`):** PostgreSQL `pg_dump`/`psql` DR passed in CI; full-platform PostgreSQL + S3 Object Lock + KMS + OIDC restore with measured RPO/RTO awaits staging infrastructure.
+- **AWS S3 & MinIO Live Object Lock Validation:** RustFS `1.0.7-glibc` validated in CI; AWS S3 and MinIO live verification awaits staging credentials.
+
+## 4. Pending Independent Human Acceptance
+
+- **Independent Review Pack (`G-11`):** Application Security review, DFIR Practitioner method validation, Data Protection Officer (DPO) DPIA (`G-24`), and Investigator UAT ([docs/audits/INDEPENDENT_REVIEW_PACK.md](https://github.com/AnandBinuArjun/FORENSIC-NEXUS/blob/main/docs/audits/INDEPENDENT_REVIEW_PACK.md)).
+- **Manual WCAG 2.2 AA Accessibility Audit (`G-14`):** Manual screen-reader (NVDA/VoiceOver) and `axe-core` audit.
+
+## 5. Planned
+
+- **Cryptographic Release Signing & Provenance:** Transition `.github/workflows/release.yml` from unsigned artefact preparation to verified cryptographic signing and SLSA provenance attestations prior to Beta/RC publication.
+- **Optional BFF Cookie Session Architecture:** Evaluate migrating browser bearer tokens to `HttpOnly` / `Secure` / `SameSite` BFF cookies with CSRF protection prior to General Availability.
+- **Dedicated Browser Forensics & Optional Scale Projections:** Extended Chromium/Firefox/Safari SQLite parsers and optional OpenSearch/Neo4j projections after baseline profiling.

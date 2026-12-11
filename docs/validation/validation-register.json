@@ -3,16 +3,24 @@
   "project": "ForensicNexus",
   "release_version": "v0.1.0-alpha",
   "release_classification": "Alpha",
-  "reference_commit": "0085a496db702babf12c5b4505675511ce7e68cd",
-  "validated_at": "2026-12-11T17:15:00Z",
+  "reference_commit": "05b21ac28338b8669e20621f6c433f1a922fc11b",
+  "validated_at": "2026-12-11T17:35:00Z",
+  "git_tag_status": "Tag v0.1.0-alpha exists; no published GitHub Release yet",
   "ci_workflows": {
-    "main_ci": "48831911677 (PASSED)",
-    "documentation_qa": "48831911719 (PASSED)",
-    "live_lab_validation": "48831911928 (forensic-engines-inventory PASSED; live-ollama-evaluation FAILED on qwen2.5:3b strict gates)"
+    "main_ci": "48836411759 (PASSED — 7/7 jobs: backend-tests, web-build, object-lock-validation, forensics-sandbox-validation, Chromium, Firefox, WebKit)",
+    "documentation_qa": "48834950791 (PASSED — validate_assets, verify_readiness, mkdocs build --strict)",
+    "live_lab_validation": "48836411911 (PASSED — forensic-engines-inventory PASSED & live-ollama-evaluation PASSED on qwen2.5:3b 4-scenario smoke test)"
   },
+  "historical_ci_records": [
+    {
+      "commit": "0085a496db702babf12c5b4505675511ce7e68cd",
+      "live_lab_run": "48831911928",
+      "outcome": "FAILED on Q3_abstention_absent (qwen2.5:3b emitted meta-abstention claim instead of empty claims array); remediated in 05b21ac with server-side meta-abstention & excerpt-grounding guardrails"
+    }
+  ],
   "test_suite": {
     "backend_pytest_local": {
-      "passed": 55,
+      "passed": 56,
       "failed": 0,
       "skipped": 2,
       "skipped_reason": "POSTGRES_TEST_URL and MINIO_TEST_ENDPOINT not set on local Windows host; executed in Linux CI"

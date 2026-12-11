@@ -63,6 +63,7 @@ nav:
       - Security Review Pack: SECURITY_REVIEW_PACK.md
       - Data Protection & Retention: DATA_PROTECTION_AND_RETENTION.md
       - Privacy & Data Protection Policy: governance/PRIVACY_AND_DATA_PROTECTION.md
+      - GitHub Branch Protection Guide: governance/GITHUB_BRANCH_PROTECTION.md
       - Production Support Matrix: PRODUCTION_SUPPORT_MATRIX.md
       - Dependency & Licence Matrix: DEPENDENCY_LICENCE_MATRIX.md
       - Milestone Backlog: MILESTONE_BACKLOG.md
@@ -97,6 +98,8 @@ nav:
       - Case 04 Network Forensics: case-studies/CASE_04_NETWORK_FORENSICS.md
       - Case 05 Cloud Forensics: case-studies/CASE_05_CLOUD_FORENSICS.md
   - Audits:
+      - Final GitHub Professionalisation Report: audits/FINAL_GITHUB_PROFESSIONALISATION_REPORT.md
+      - GitHub Repository Audit: audits/GITHUB_REPOSITORY_AUDIT.md
       - Production Readiness Audit: audits/PRODUCTION_READINESS_AUDIT.md
       - Wiki Validation Report: audits/WIKI_VALIDATION_REPORT.md
       - Application Security Review: audits/APPLICATION_SECURITY_REVIEW.md

@@ -46,11 +46,13 @@ def _read_doc(rel_path: str) -> str:
         "(EVIDENCE_SCHEMA.md)": "(Database-Architecture)",
         "(CHAIN_OF_CUSTODY.md)": "(Security-Architecture)",
         "(LAB_SETUP.md)": "(Installation-Guide)",
+        "(CODE_OF_CONDUCT.md)": f"({REPO_URL}/blob/main/CODE_OF_CONDUCT.md)",
+        "(MAINTAINERS.md)": "(Developer-and-Maintainer)",
     }
     for old, new in rewrites.items():
         text = text.replace(old, new)
     # Rewrite relative repo file links so they resolve from the separate GitHub Wiki repository
-    for prefix in ("docs/", "services/", "tests/", "infra/", "tools/", "database/", "contracts/", "apps/", "datasets/"):
+    for prefix in ("docs/", "services/", "tests/", "infra/", "tools/", "database/", "contracts/", "apps/", "datasets/", ".github/"):
         text = text.replace(f"]({prefix}", f"]({REPO_URL}/blob/main/{prefix}")
     return text
 

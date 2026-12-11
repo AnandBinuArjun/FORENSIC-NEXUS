@@ -1,0 +1,18 @@
+# ForensicNexus Code Owners
+# Security-sensitive paths require explicit lead maintainer review (@AnandBinuArjun).
+# Only verified repository maintainers are listed; no placeholder teams or unverified handles.
+
+/services/api/app/auth.py @AnandBinuArjun
+/services/api/app/config.py @AnandBinuArjun
+/services/api/app/crypto.py @AnandBinuArjun
+/services/api/app/custody.py @AnandBinuArjun
+/services/api/app/vault.py @AnandBinuArjun
+/services/api/app/routes/ai.py @AnandBinuArjun
+/services/api/app/routes/analysis.py @AnandBinuArjun
+/services/api/app/routes/evidence.py @AnandBinuArjun
+/services/worker/ @AnandBinuArjun
+/database/migrations/ @AnandBinuArjun
+/infra/ @AnandBinuArjun
+/.github/workflows/ @AnandBinuArjun
+/SECURITY.md @AnandBinuArjun
+/MAINTAINERS.md @AnandBinuArjun

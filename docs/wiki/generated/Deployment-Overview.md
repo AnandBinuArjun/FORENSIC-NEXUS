@@ -10,7 +10,7 @@
 | **Implementation Status** | Documented / Lab Tested |
 | **Validation Level** | Full Linux Prod Drill Pending |
 | **Last Verified** | 2026-12-11 |
-| **Reference Commit** | `0085a49` |
+| **Reference Commit** | `05b21ac` |
 
 ---
 
