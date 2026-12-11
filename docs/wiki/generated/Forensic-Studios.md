@@ -10,7 +10,7 @@
 | **Implementation Status** | Implemented (with honest Blocked disclosures) |
 | **Validation Level** | CI & Browser Validated |
 | **Last Verified** | 2026-12-11 |
-| **Reference Commit** | `05b21ac` |
+| **Reference Commit** | `571742c` |
 
 ---
 

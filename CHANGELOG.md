@@ -17,6 +17,16 @@ All notable changes to ForensicNexus are documented in this file following Keep 
 - Caught and handled `subprocess.TimeoutExpired` in `services/worker/adapters/base.py:run_allowlisted_command()`.
 - Fixed mobile `@media (max-width: 960px)` CSS cascade defect hiding the Command Centre behind `.sidebar` on narrow viewports.
 
+### Security
+- **Session Isolation & Truthful Telemetry:** Added `AbortController`, monotonic `sessionGenRef` guards, `pageshow` bfcache guard, HTTP `401` auto-sign-out, and authenticated `GET /api/v1/system/security-posture` telemetry (`8/8` live browser regression checks passing).
+- **Fail-Closed Production Defaults:** Enforced `AI_ENABLED_IN_PRODUCTION=false`, `ALLOW_UNVALIDATED_METHODS_IN_PRODUCTION=false`, HTTPS OIDC URLs, S3 credentials, non-default `KMS_KEY_ID`, and wildcard CORS rejection when `ENVIRONMENT=production` (`tests/test_production_readiness.py`).
+- **AI Grounding & Abstention Guardrails:** Added server-side meta-abstention stripping (`is_abstention_statement`) and excerpt lexical grounding verification (`has_excerpt_grounding`) in `services/api/app/routes/ai.py` (Live Lab Validation `48836411911` passing on `qwen2.5:3b`).
+- **Software Supply-Chain & Release Engineering:** Added `.github/dependabot.yml`, `.github/workflows/security.yml` (CodeQL, Bandit, `pip-audit`, `npm audit`, Gitleaks, Trivy, PR Dependency Review), hardened Dockerfiles (`npm ci` + `HEALTHCHECK`), CycloneDX 1.5 SBOM with commit & lockfile SHA-256 digests (`tools/generate_sbom.py`), keyless Sigstore Cosign + GitHub Build Provenance + opt-in GHCR staging in `.github/workflows/release.yml`, offline release verifier (`tools/verify_release.py`), and `6` supply-chain negative regression tests (`tests/test_release_verification.py`).
+- **Open-Source Governance:** Added `.github/CODEOWNERS`, `scripts/repository/validate_repo_health.py`, `1280 × 640 px` social preview asset, and `docs/governance/GITHUB_BRANCH_PROTECTION.md`.
+
+### Known Limitations
+- Classification remains `v0.1.0-alpha` (**Not Production-Ready**). External NIST CFReDS / Digital Corpora datasets, Case 03 Volatility 3 memory forensics, 100-scenario multi-model live Ollama evaluation, full Linux staging & DR drills (`G-15`, `G-16`), manual WCAG 2.2 AA audit (`G-14`), live GHCR/Sigstore release dispatch, and independent human acceptance (`G-11`) remain open.
+
 ## [v0.1.0-alpha] — 2026-12-10
 ### Added
 - **Licensing & Alpha Release:** Approved and added root [Apache License 2.0](LICENSE) and [NOTICE](NOTICE); prepared `v0.1.0-alpha` release notes ([docs/RELEASE_NOTES_v0.1.0-alpha.md](docs/RELEASE_NOTES_v0.1.0-alpha.md)).

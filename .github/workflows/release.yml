@@ -1,51 +1,176 @@
-name: Release Artefact Preparation (Unsigned Draft)
+name: Staged Release Engineering & Provenance
 
 on:
   workflow_dispatch:
     inputs:
       version_tag:
-        description: "Release version tag (e.g. v0.1.0-alpha)"
+        description: "Semantic version tag (e.g. v0.1.0-alpha)"
         required: true
+      publish_ghcr:
+        description: "Push signed container images to GHCR (requires explicit maintainer opt-in)"
+        required: false
+        type: boolean
+        default: false
 
 permissions:
   contents: read
 
 concurrency:
-  group: release-prep-${{ github.ref }}
+  group: release-engineering-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
-  prepare-release-artefacts:
-    name: Prepare & Verify Unsigned Release Artefacts
+  prepare-and-sign-release:
+    name: Validate, Build SBOM, Provenance & Keyless Sigstore Sign
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 25
     environment: release-approval
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Install backend dependencies
+      - name: Install backend & validation dependencies
         run: pip install -r services/api/requirements.txt PyYAML
-      - name: Run backend test suite
+      - name: Run full backend test suite
         run: python -m pytest tests -v
-      - name: Run static security & readiness audit
-        run: python tools/verify_readiness.py
-      - name: Validate documentation & repository health
+      - name: Run static security, docs & repository health gates
         run: |
+          python tools/verify_readiness.py
           python scripts/documentation/validate_assets.py
           python scripts/repository/validate_repo_health.py
-      - name: Generate CycloneDX 1.5 SBOM
-        run: python tools/generate_sbom.py
-      - name: Compute SHA-256 checksums for release artefacts
-        run: sha256sum docs/sbom.cdx.json contracts/openapi.json database/migrations/*.sql > SHA256SUMS.txt
-      - name: Note cryptographic signing prerequisite
+      - name: Assemble staged release bundle
+        env:
+          RELEASE_VERSION: ${{ inputs.version_tag }}
         run: |
-          echo "NOTE: This workflow produces verified unsigned release artefacts and SHA-256 checksums."
-          echo "Cryptographic release signing (e.g. Sigstore/Cosign or GPG) and GitHub Release publication require explicit maintainer sign-off."
+          mkdir -p release_bundle
+          python tools/generate_sbom.py --version "${RELEASE_VERSION#v}" --output release_bundle/sbom.cdx.json
+          cp LICENSE NOTICE SECURITY.md CHANGELOG.md contracts/openapi.json release_bundle/
+          cp infra/docker-compose.prod.yml release_bundle/docker-compose.prod.yml
+          python - <<'PY'
+          import hashlib, json, os
+          from datetime import datetime, timezone
+          from pathlib import Path
+
+          bundle = Path("release_bundle")
+          lockfiles = [
+              "services/api/requirements.txt",
+              "services/worker/requirements.txt",
+              "apps/web/package.json",
+              "apps/web/package-lock.json",
+          ]
+          provenance = {
+              "schema_version": "1.0.0",
+              "repository": os.environ["GITHUB_REPOSITORY"],
+              "source_commit": os.environ["GITHUB_SHA"],
+              "release_version": os.environ["RELEASE_VERSION"],
+              "workflow": os.environ["GITHUB_WORKFLOW"],
+              "run_id": os.environ["GITHUB_RUN_ID"],
+              "builder": "github-hosted-ubuntu-latest",
+              "built_at": datetime.now(timezone.utc).isoformat(),
+              "lockfile_sha256": {
+                  lf: hashlib.sha256(Path(lf).read_bytes()).hexdigest()
+                  for lf in lockfiles
+                  if Path(lf).is_file()
+              },
+          }
+          (bundle / "release-provenance.json").write_text(json.dumps(provenance, indent=2) + "\n", encoding="utf-8")
+          PY
+          (cd release_bundle && sha256sum sbom.cdx.json release-provenance.json LICENSE NOTICE SECURITY.md CHANGELOG.md openapi.json docker-compose.prod.yml > SHA256SUMS.txt)
+      - name: Install Sigstore Cosign
+        uses: sigstore/cosign-installer@v3
+      - name: Keyless sign SHA256SUMS.txt via Sigstore OIDC (separate from forensic custody keys)
+        run: |
+          cosign sign-blob --yes \
+            --bundle release_bundle/SHA256SUMS.txt.sigstore.json \
+            release_bundle/SHA256SUMS.txt
+      - name: Independently verify Sigstore blob signature
+        run: |
+          cosign verify-blob \
+            --bundle release_bundle/SHA256SUMS.txt.sigstore.json \
+            --certificate-identity-regexp "^https://github.com/${{ github.repository }}/.github/workflows/release.yml@" \
+            --certificate-oidc-issuer "https://token.actions.githubusercontent.com" \
+            release_bundle/SHA256SUMS.txt
+      - name: Verify staged release bundle offline (checksums, SBOM, provenance)
+        run: |
+          python tools/verify_release.py \
+            --dir release_bundle \
+            --expected-version "${{ inputs.version_tag }}" \
+            --expected-commit "${{ github.sha }}"
+      - name: Generate GitHub Build Provenance Attestation
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: |
+            release_bundle/SHA256SUMS.txt
+            release_bundle/sbom.cdx.json
       - uses: actions/upload-artifact@v4
         with:
-          name: forensicnexus-unsigned-artefacts-${{ inputs.version_tag }}
-          path: |
-            docs/sbom.cdx.json
-            SHA256SUMS.txt
+          name: forensicnexus-release-${{ inputs.version_tag }}
+          retention-days: 30
+          path: release_bundle/
+
+  build-containers:
+    name: Build & Scan Container Images (Optional GHCR Push)
+    needs: [prepare-and-sign-release]
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: release-approval
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
+      attestations: write
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: forensic-nexus-api
+            dockerfile: services/api/Dockerfile
+          - name: forensic-nexus-web
+            dockerfile: apps/web/Dockerfile
+          - name: forensic-nexus-worker
+            dockerfile: services/worker/Dockerfile
+          - name: forensic-nexus-forensics
+            dockerfile: services/worker/Dockerfile.forensics
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - name: Log in to GitHub Container Registry (only when publish_ghcr=true)
+        if: ${{ inputs.publish_ghcr == true }}
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Build container image (push only when publish_ghcr=true)
+        id: build
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: ${{ matrix.dockerfile }}
+          push: ${{ inputs.publish_ghcr == true }}
+          load: ${{ inputs.publish_ghcr != true }}
+          tags: |
+            ghcr.io/anandbinuarjun/${{ matrix.name }}:${{ inputs.version_tag }}
+            ghcr.io/anandbinuarjun/${{ matrix.name }}:sha-${{ github.sha }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+      - name: Scan built image with Trivy (local build)
+        if: ${{ inputs.publish_ghcr != true }}
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          image-ref: ghcr.io/anandbinuarjun/${{ matrix.name }}:${{ inputs.version_tag }}
+          format: "table"
+          severity: "CRITICAL,HIGH"
+          exit-code: "0"
+      - name: Attest pushed GHCR image digest
+        if: ${{ inputs.publish_ghcr == true }}
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-name: ghcr.io/anandbinuarjun/${{ matrix.name }}
+          subject-digest: ${{ steps.build.outputs.digest }}
+          push-to-registry: true

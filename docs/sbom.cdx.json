@@ -3,11 +3,12 @@
   "specVersion": "1.5",
   "version": 1,
   "metadata": {
-    "timestamp": "2026-12-11T16:42:47.407064+00:00",
+    "timestamp": "2026-12-11T17:53:15.358129+00:00",
     "component": {
       "type": "application",
+      "bom-ref": "pkg:github/AnandBinuArjun/FORENSIC-NEXUS@0.1.0-alpha",
       "name": "ForensicNexus",
-      "version": "1.0.0",
+      "version": "0.1.0-alpha",
       "licenses": [
         {
           "license": {
@@ -15,140 +16,188 @@
           }
         }
       ]
-    }
+    },
+    "properties": [
+      {
+        "name": "forensicnexus:source_commit",
+        "value": "571742cfbb1d2df078c531ec27dd00cf689f5bd1"
+      },
+      {
+        "name": "forensicnexus:release_classification",
+        "value": "Alpha"
+      },
+      {
+        "name": "forensicnexus:lockfile_sha256:services/api/requirements.txt",
+        "value": "44ce09abe14630c3c6edb62ae8510878721e2d37889d6777fb37774c9a6e31aa"
+      },
+      {
+        "name": "forensicnexus:lockfile_sha256:services/worker/requirements.txt",
+        "value": "933a6cdfc04a28e4d65e9e718744c95e3f1b7b8a3a0a8d78569d5a77c4b014f6"
+      },
+      {
+        "name": "forensicnexus:lockfile_sha256:apps/web/package.json",
+        "value": "941f2f0220bde1edc29b4112f047f89eb3d9af7f15bf5dea376bd47edf7acf53"
+      },
+      {
+        "name": "forensicnexus:lockfile_sha256:apps/web/package-lock.json",
+        "value": "389af6378824ca1333b6f038f7542573b7d763e30450d19b2e6c4c737f4284eb"
+      }
+    ]
   },
   "components": [
     {
       "type": "library",
-      "name": "fastapi",
-      "version": "0.165.0",
-      "purl": "pkg:pypi/fastapi@0.165.0"
-    },
-    {
-      "type": "library",
-      "name": "uvicorn",
-      "version": "0.54.0",
-      "purl": "pkg:pypi/uvicorn@0.54.0"
-    },
-    {
-      "type": "library",
-      "name": "pydantic",
-      "version": "2.14.4",
-      "purl": "pkg:pypi/pydantic@2.14.4"
-    },
-    {
-      "type": "library",
-      "name": "pydantic-settings",
-      "version": "2.16.3",
-      "purl": "pkg:pypi/pydantic-settings@2.16.3"
-    },
-    {
-      "type": "library",
-      "name": "SQLAlchemy",
-      "version": "2.1.9",
-      "purl": "pkg:pypi/SQLAlchemy@2.1.9"
-    },
-    {
-      "type": "library",
-      "name": "greenlet",
-      "version": "3.5.6",
-      "purl": "pkg:pypi/greenlet@3.5.6"
-    },
-    {
-      "type": "library",
-      "name": "alembic",
-      "version": "1.20.1",
-      "purl": "pkg:pypi/alembic@1.20.1"
-    },
-    {
-      "type": "library",
-      "name": "asyncpg",
-      "version": "0.32.0",
-      "purl": "pkg:pypi/asyncpg@0.32.0"
-    },
-    {
-      "type": "library",
-      "name": "aiosqlite",
-      "version": "0.22.1",
-      "purl": "pkg:pypi/aiosqlite@0.22.1"
-    },
-    {
-      "type": "library",
-      "name": "cryptography",
-      "version": "50.0.2",
-      "purl": "pkg:pypi/cryptography@50.0.2"
-    },
-    {
-      "type": "library",
-      "name": "python-jose",
-      "version": "3.5.0",
-      "purl": "pkg:pypi/python-jose@3.5.0"
-    },
-    {
-      "type": "library",
-      "name": "httpx",
-      "version": "0.28.1",
-      "purl": "pkg:pypi/httpx@0.28.1"
-    },
-    {
-      "type": "library",
-      "name": "python-multipart",
-      "version": "0.0.34",
-      "purl": "pkg:pypi/python-multipart@0.0.34"
-    },
-    {
-      "type": "library",
-      "name": "pytest",
-      "version": "9.2.0",
-      "purl": "pkg:pypi/pytest@9.2.0"
-    },
-    {
-      "type": "library",
-      "name": "pytest-asyncio",
-      "version": "1.5.0",
-      "purl": "pkg:pypi/pytest-asyncio@1.5.0"
-    },
-    {
-      "type": "library",
-      "name": "next",
-      "version": "16.5.1",
-      "purl": "pkg:npm/next@16.5.1"
-    },
-    {
-      "type": "library",
-      "name": "react",
-      "version": "19.0.0",
-      "purl": "pkg:npm/react@19.0.0"
-    },
-    {
-      "type": "library",
-      "name": "react-dom",
-      "version": "19.0.0",
-      "purl": "pkg:npm/react-dom@19.0.0"
-    },
-    {
-      "type": "library",
+      "bom-ref": "pkg:npm/@types/node@22.10.5",
       "name": "@types/node",
       "version": "22.10.5",
       "purl": "pkg:npm/@types/node@22.10.5"
     },
     {
       "type": "library",
-      "name": "@types/react",
-      "version": "19.0.7",
-      "purl": "pkg:npm/@types/react@19.0.7"
-    },
-    {
-      "type": "library",
+      "bom-ref": "pkg:npm/@types/react-dom@19.0.3",
       "name": "@types/react-dom",
       "version": "19.0.3",
       "purl": "pkg:npm/@types/react-dom@19.0.3"
     },
     {
       "type": "library",
+      "bom-ref": "pkg:npm/@types/react@19.0.7",
+      "name": "@types/react",
+      "version": "19.0.7",
+      "purl": "pkg:npm/@types/react@19.0.7"
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/next@16.5.1",
+      "name": "next",
+      "version": "16.5.1",
+      "purl": "pkg:npm/next@16.5.1"
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/react-dom@19.0.0",
+      "name": "react-dom",
+      "version": "19.0.0",
+      "purl": "pkg:npm/react-dom@19.0.0"
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/react@19.0.0",
+      "name": "react",
+      "version": "19.0.0",
+      "purl": "pkg:npm/react@19.0.0"
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/typescript@5.7.3",
       "name": "typescript",
       "version": "5.7.3",
       "purl": "pkg:npm/typescript@5.7.3"
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:pypi/SQLAlchemy@2.1.9",
+      "name": "SQLAlchemy",
+      "version": "2.1.9",
+      "purl": "pkg:pypi/SQLAlchemy@2.1.9"
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:pypi/aiosqlite@0.22.1",
+      "name": "aiosqlite",
+      "version": "0.22.1",
+      "purl": "pkg:pypi/aiosqlite@0.22.1"
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:pypi/alembic@1.20.1",
+      "name": "alembic",
+      "version": "1.20.1",
+      "purl": "pkg:pypi/alembic@1.20.1"
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:pypi/asyncpg@0.32.0",
+      "name": "asyncpg",
+      "version": "0.32.0",
+      "purl": "pkg:pypi/asyncpg@0.32.0"
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:pypi/cryptography@50.0.2",
+      "name": "cryptography",
+      "version": "50.0.2",
+      "purl": "pkg:pypi/cryptography@50.0.2"
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:pypi/fastapi@0.165.0",
+      "name": "fastapi",
+      "version": "0.165.0",
+      "purl": "pkg:pypi/fastapi@0.165.0"
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:pypi/greenlet@3.5.6",
+      "name": "greenlet",
+      "version": "3.5.6",
+      "purl": "pkg:pypi/greenlet@3.5.6"
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:pypi/httpx@0.28.1",
+      "name": "httpx",
+      "version": "0.28.1",
+      "purl": "pkg:pypi/httpx@0.28.1"
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:pypi/pydantic-settings@2.16.3",
+      "name": "pydantic-settings",
+      "version": "2.16.3",
+      "purl": "pkg:pypi/pydantic-settings@2.16.3"
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:pypi/pydantic@2.14.4",
+      "name": "pydantic",
+      "version": "2.14.4",
+      "purl": "pkg:pypi/pydantic@2.14.4"
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:pypi/pytest-asyncio@1.5.0",
+      "name": "pytest-asyncio",
+      "version": "1.5.0",
+      "purl": "pkg:pypi/pytest-asyncio@1.5.0"
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:pypi/pytest@9.2.0",
+      "name": "pytest",
+      "version": "9.2.0",
+      "purl": "pkg:pypi/pytest@9.2.0"
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:pypi/python-jose@3.5.0",
+      "name": "python-jose",
+      "version": "3.5.0",
+      "purl": "pkg:pypi/python-jose@3.5.0"
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:pypi/python-multipart@0.0.34",
+      "name": "python-multipart",
+      "version": "0.0.34",
+      "purl": "pkg:pypi/python-multipart@0.0.34"
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:pypi/uvicorn@0.54.0",
+      "name": "uvicorn",
+      "version": "0.54.0",
+      "purl": "pkg:pypi/uvicorn@0.54.0"
     }
   ]
 }

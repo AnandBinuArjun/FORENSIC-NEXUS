@@ -10,7 +10,7 @@
 | **Implementation Status** | Implemented (v0.1.0-alpha) |
 | **Validation Level** | Unit, CI & Laboratory Validated |
 | **Last Verified** | 2026-12-11 |
-| **Reference Commit** | `05b21ac` |
+| **Reference Commit** | `571742c` |
 
 ---
 

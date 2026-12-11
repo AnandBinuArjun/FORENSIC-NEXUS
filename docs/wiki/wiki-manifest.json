@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-11T17:40:04.732426+00:00",
-  "source_commit": "05b21ac",
+  "generated_at": "2026-12-11T17:54:13.315704+00:00",
+  "source_commit": "571742c",
   "output_dir": "docs/wiki/generated",
   "page_count": 45,
   "screenshot_count_referenced": 15,
@@ -9,259 +9,259 @@
       "file": "AI-Governance.md",
       "bytes": 5735,
       "words": 654,
-      "sha256": "303eb9ab298538ed1b988f5f9764c90591746b36bff9b30406514b225c957432"
+      "sha256": "aa4c3b1f83ff7a301d3620cf38061d5895d93e1d7917c4437148d0dd9a4cde85"
     },
     {
       "file": "API-Reference.md",
       "bytes": 5334,
       "words": 690,
-      "sha256": "dbd36f8e3ea202617501ea2680a0f3aabcae0c9e00e38b08ca4ff1d0e027838a"
+      "sha256": "2493ffd2b2d8ca4244dd6e57a4b1ee076bace040d5154fb107f6bc821af7d612"
     },
     {
       "file": "Application-Showcase.md",
       "bytes": 6221,
       "words": 419,
-      "sha256": "ba81165895d2ef8c83680f570827c74296449f7b6c810349df350fe8ca4ce9b6"
+      "sha256": "8978c2dc5ed5c7c334267740016a5cb04aa473008f614c01e80244c2a4fa5d64"
     },
     {
       "file": "Backup-and-Disaster-Recovery.md",
       "bytes": 1815,
       "words": 237,
-      "sha256": "de2a41dce20aedee314716174dfa6c99435540f24b89c664a3e00c9c6d49f4cd"
+      "sha256": "95b19526c790bbb279056dda469c11ce4f0f50b6619522722561c81a2e02f50f"
     },
     {
       "file": "Case-01-Windows-Endpoint.md",
       "bytes": 2606,
       "words": 282,
-      "sha256": "3e3443596aabb9cbc4bed257befa0e2bcbf8ee996d86c2edfc7ced07162b7e84"
+      "sha256": "4834d5f012f3dca60260b6e1803791df4554d50c0e636371de37700490f38204"
     },
     {
       "file": "Case-02-Disk-Forensics.md",
       "bytes": 2449,
       "words": 308,
-      "sha256": "3e85762cb2c256828be94dc0fe11dd1316a6b9c63b875bb5be1218a55b28d6e7"
+      "sha256": "a8a7d8ab0ddf2066869e39c39a8907e933d167134a2dc17612c591600ed2573a"
     },
     {
       "file": "Case-03-Memory-Forensics.md",
       "bytes": 1690,
       "words": 206,
-      "sha256": "fa285ddf4671fe01c2ce7bc4b790f528749e4768d9e5205f21068a7a91f85541"
+      "sha256": "679b239ea291123279ffa2fd64f662b162e432c4528cff9b1dc56626af8ac825"
     },
     {
       "file": "Case-04-Network-and-Email.md",
       "bytes": 2152,
       "words": 261,
-      "sha256": "4adfebb62238018ad6f461f833f23382147187c3eddda24edc6b58f4c100199f"
+      "sha256": "83e0550c766c55e4139898cf6a337d9912046469b797b3f896300d376be5558d"
     },
     {
       "file": "Case-05-Cloud-Forensics.md",
       "bytes": 2231,
       "words": 251,
-      "sha256": "9a7058431c9a8ac2dbd73bbea3ebc8d5b41d8e3c845f18db43cd0bdf3e5cf0b2"
+      "sha256": "ae80b8188f17182a2b81521c42752cdb8c49d0b4eb0afdec634441499a212080"
     },
     {
       "file": "Case-Management.md",
       "bytes": 1380,
       "words": 159,
-      "sha256": "1827e2ae09f04feca60cc5d8e8835d68b32d46e9a56c5911d1c50614615070cf"
+      "sha256": "330de2e967407d4cc3ddf6dc56073b71d09b33db00a6b439959d16ef2730bbd8"
     },
     {
       "file": "Case-Study-Index.md",
       "bytes": 1248,
       "words": 194,
-      "sha256": "72a3da878ce9b13c4c583b843bb908d1c5d7625a0126381322a45ef93985e431"
+      "sha256": "2f871e15d14ed5ae93571f821909cfb7db4b12dc0464387900b27c745857d002"
     },
     {
       "file": "Configuration-Guide.md",
       "bytes": 1305,
       "words": 174,
-      "sha256": "23991a63dec554f7ce7007d6025b5ea48225dd1c4409cc00fd59848c10f85a6e"
+      "sha256": "267ef2d4bccf535613bdb44ffa430d35b3ccdec1d7e478f05828434d5c06e909"
     },
     {
       "file": "Contribution-Guide.md",
       "bytes": 4083,
       "words": 429,
-      "sha256": "f992ec23ccba51b0ad370d34f0b06dfdf8436087f37071eff8b123727658d44e"
+      "sha256": "0898d156e65b2da2bac3e156e70dbe6df7d3e77f70c00771a75b5cebc18fb2cf"
     },
     {
       "file": "Custody-Ledger.md",
       "bytes": 891,
       "words": 99,
-      "sha256": "ffad8263d8f132a4f4e4f509cb99777616e0808c6a8e5b7449d76678ac8556c9"
+      "sha256": "4ff7b01a988b2bcd260d0dbc1eac04e0a0c27465000f44bc4989c4342b3f69c9"
     },
     {
       "file": "Database-Architecture.md",
       "bytes": 3748,
       "words": 465,
-      "sha256": "2825e9b18e4a224bbb2dd9ad14bb663cd293bbf611b38f3e828b25c4cfa29cba"
+      "sha256": "e8b7f25dff574c79282f575e5afc87c4f0abd8199db4dcc8bea0feba33499a91"
     },
     {
       "file": "Deployment-Overview.md",
       "bytes": 3152,
       "words": 340,
-      "sha256": "c60125eff83e3b6f45eba58e7e5169bf0abb73c4e4cd45d0db7c7065588b7bd4"
+      "sha256": "9de46286f6d029d6b6fc32c59d43c3f99e6e175223fee3813e34518e508d8656"
     },
     {
       "file": "Developer-Guide.md",
       "bytes": 2933,
       "words": 375,
-      "sha256": "60a4efc255933f24b0eb960c169c71c7d3e8dc521cd67205ab8182d095441d23"
+      "sha256": "f94c4a1431175d2106f1b9f25fec0c3275a141a0b7b0f973c4b06a6afd472476"
     },
     {
       "file": "Developer-and-Maintainer.md",
       "bytes": 1109,
       "words": 129,
-      "sha256": "138624fc11053b9608e3e4bd4d24e29e443a86c2700b527245d96b8655bb7e2c"
+      "sha256": "c1425aa92ac81ad4a273421772a97f4ec74c1d4da20235c1a694a1e4b21f4646"
     },
     {
       "file": "Digital-Forensics-Methodology.md",
       "bytes": 3607,
       "words": 418,
-      "sha256": "04da89038ac399bf94f7b184f8b4b2f98182df317e927c50466e2459dfa23815"
+      "sha256": "a8ca94554ca5d098d9350d93f97d29a3b003da5bcdb42db7e845288295aee3a2"
     },
     {
       "file": "Entity-Intelligence-Graph.md",
       "bytes": 866,
       "words": 103,
-      "sha256": "7a9a3d2ef66ce64a0b14cc820f673f6dfe05799b51ed2ae00ca7ba3a6a43cabd"
+      "sha256": "e0d290aa85c1e90d66f16a18bfab5449ed3126e84722dd77d480950b9d3e0e4e"
     },
     {
       "file": "Evidence-Vault.md",
       "bytes": 1390,
       "words": 170,
-      "sha256": "8a927a43e7f409f4918e8db9e4322cb51c320f2bce0445c530800c0427f7d12d"
+      "sha256": "085f0112f4bd2700dd03c3de559d5499bce3d1c07550f369ce76fd0ac16cabb1"
     },
     {
       "file": "Features-and-Capabilities.md",
       "bytes": 5620,
       "words": 657,
-      "sha256": "e12bae79f0a569c6b240e917efff32cfc8f020dc97b56c3515a3332359d1a1d9"
+      "sha256": "29a9e3ec65b39703f4b38d628e1cdd68f705f152a798398b52f1adfeb799b979"
     },
     {
       "file": "First-Investigation.md",
       "bytes": 1707,
       "words": 231,
-      "sha256": "46328e71e012476c0977b03bc72a12ac28f278c9e1ee0ea8616d79932efe2638"
+      "sha256": "2c1aa48ad81c9b13f6df4e0e83129036c2b1711d6aa3b7d56858c1d3e1369d89"
     },
     {
       "file": "Forensic-Studios.md",
       "bytes": 1160,
       "words": 122,
-      "sha256": "dfaabf7fac049b0d6d03b6a7de279c32d92d8182fb47ac0205aeceede6c68384"
+      "sha256": "f69b44f0c39658bc68382333da841a8ff4ea96ee8427d2ff120d9c755997f2ce"
     },
     {
       "file": "Glossary.md",
       "bytes": 1559,
       "words": 211,
-      "sha256": "98c80ea1e471780576195cd90aa968b80f0e651d5e02c9f1effb45b52f78f150"
+      "sha256": "919e05c8be5521f9598c828c00a4ce63fea68a275849b1470a5a43b525032e9b"
     },
     {
       "file": "Home.md",
       "bytes": 4375,
       "words": 351,
-      "sha256": "ffe6e8e6187c6f2580f5e77f87e7b9282710a31ae5b51184925885cbdc63e6c0"
+      "sha256": "4f016ee8dcc806d46163c16bdd02438bb6046bf83e7e0e677aa7e038371afc7d"
     },
     {
       "file": "Installation-Guide.md",
       "bytes": 2405,
       "words": 321,
-      "sha256": "dd6344a85038354b84bdff7fb14c8c93f6c08a69800c6404ccaca498824ae3ac"
+      "sha256": "d25c93fc988823a03f90e789abe41850c0bd716128821657ac71b094d298fa5b"
     },
     {
       "file": "Investigation-Canvas.md",
       "bytes": 1291,
       "words": 160,
-      "sha256": "228c4ad94c9edc499bd1fa0826997339e0d6f0cf7c2e94189f11e91ee57158f0"
+      "sha256": "45e16991df8fd631bbf4119372ad10d786b92be1c50e1bcef7185a8a650b869b"
     },
     {
       "file": "Known-Limitations.md",
       "bytes": 1900,
       "words": 241,
-      "sha256": "96d0be1817f92081f1ee4180be4f89f81933ad0754b385dbaaa5d531b1d3fa44"
+      "sha256": "b12dbcd2b142e2e5b4ff0761c2ae6d3822d525461426502077cdc57a28a93b6d"
     },
     {
       "file": "Monitoring-and-Observability.md",
       "bytes": 1230,
       "words": 146,
-      "sha256": "5c62cdd1e8949daec9ab8fdb3e505f18e2f1eeb4d3ab58515f0c7c3aec315fe7"
+      "sha256": "bdf03f5c9dbcf245f276d47189dd7ef51ce533057b78e85f708a13fb60c9236d"
     },
     {
       "file": "Nexus-Copilot.md",
       "bytes": 993,
       "words": 118,
-      "sha256": "374929616f9dc2b81745c72586bf110a301e707da6f01277e04249828e9e2280"
+      "sha256": "b2cceb30e8120f9b0f89d8d83ea20a0fa8d94ec6714ee503023539de5f46979d"
     },
     {
       "file": "Product-Overview.md",
       "bytes": 1584,
       "words": 195,
-      "sha256": "79558e67f63086903ecceff9eba457f4afc67a7d120b06cd0697390caa418b6e"
+      "sha256": "de6078f689e4d2cf473f2806c6516c0b23a5c699a10a902e892da4db2b653b91"
     },
     {
       "file": "Project-Maturity.md",
       "bytes": 1633,
       "words": 205,
-      "sha256": "a4cabadea4cfac1fe59d65054831271986145e0d71ce69e985dfa0ebbbf6826a"
+      "sha256": "55acd7867793ef0e65f5caf2eb5b914286ced03d171a1bed141813064da81db7"
     },
     {
       "file": "Quick-Start.md",
       "bytes": 1695,
       "words": 252,
-      "sha256": "f2b1fcd84c094ff120235f1ce35f3b2d0d6a48e44f2ac5c1fa30fc778ca5b5b3"
+      "sha256": "2509e925f20a0a49de40a524a846c4cab72776fd6b1171bef0319cbafd2cf3a5"
     },
     {
       "file": "Release-Acceptance.md",
       "bytes": 5545,
       "words": 737,
-      "sha256": "637b67b5c294711cb8e1fee3e6221f5dae613a50fe1e978e794684fc7c5588ad"
+      "sha256": "ac6cec184d19e7eb11cefd979eb27c94fe25ffbbdb319d12c4c449ff7a1c3554"
     },
     {
       "file": "Report-Studio.md",
       "bytes": 1040,
       "words": 115,
-      "sha256": "8403e93d24352da3d98f58360b84b160327db41eb61833adb1bd48e03f37828b"
+      "sha256": "b3074e2cb404ff2f913fdca130d29c1529123916fb27b816a0d6ff9347ab0d13"
     },
     {
       "file": "Roadmap.md",
       "bytes": 5528,
       "words": 656,
-      "sha256": "208ba680c96142f6d630c4a2738a2aa34e4b6c0c904cb56f82274940246f40d3"
+      "sha256": "d9308e5a0bb3df7cafa950af168aff227df48ab620ba9b01b671c81547ddbaa6"
     },
     {
       "file": "Security-Architecture.md",
       "bytes": 7341,
       "words": 856,
-      "sha256": "f67ee74b8b234a170286236d0be2f61cbb5a3ceae02d784b85cb1e58b21098ab"
+      "sha256": "ffea8d5573466d309a5964c999df3fb6e5bc460209313e8bf029824d62ee597a"
     },
     {
       "file": "System-Architecture.md",
       "bytes": 4309,
       "words": 495,
-      "sha256": "4e60b04784661c7284937cc0ceb3e6310d970a80ba64d9ef97a3d8898754d267"
+      "sha256": "f9706cc0bd4eb902edcb7da3c010fea5ca1701c456e59580913aad58a73089a8"
     },
     {
       "file": "System-Requirements.md",
       "bytes": 1165,
       "words": 180,
-      "sha256": "86b41e122b838fccaa4b94265d9ea26256f0a36ecf1695a964bba51c8ddaabdd"
+      "sha256": "f866c0910b73c6c4cc109dcb905a65fa96ccfc6d9e52293e73168eb3016b1682"
     },
     {
       "file": "Temporal-Intelligence.md",
       "bytes": 1030,
       "words": 117,
-      "sha256": "488f9e11c4220189c7a385de3f71d1cf13aad475e3d0b282bd8b889ce49cf8c6"
+      "sha256": "b1ff0410156928133232fa978ab29d41074bf4396285c0ea023ddf61cad6df11"
     },
     {
       "file": "Testing-Strategy.md",
       "bytes": 3676,
       "words": 436,
-      "sha256": "ec53f34216e9616ac8a5017eb2afc9723af769a8e528ac20577583263aaf7fc0"
+      "sha256": "ee6bbe57b190fe952871263a47ee6f5c99cdede8de15f8612edceafbd4b06d0c"
     },
     {
       "file": "Troubleshooting.md",
       "bytes": 1644,
       "words": 208,
-      "sha256": "7e9f7ee29289d4d66d3d1b491892326eb8ec8aa4548fb5b7655f710ef84df4d7"
+      "sha256": "4d8ed5d10fe56eed9cdbe3fb79278c5546464162e8360cd5c9bb7326a2381f63"
     },
     {
       "file": "_Footer.md",

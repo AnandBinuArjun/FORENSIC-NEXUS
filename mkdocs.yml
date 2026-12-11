@@ -60,6 +60,7 @@ nav:
       - Architecture Decision Records: ADRS.md
       - Gap Inventory: GAP_INVENTORY.md
       - Threat Model: THREAT_MODEL.md
+      - Supply-Chain Security Architecture: security/SUPPLY_CHAIN_SECURITY.md
       - Security Review Pack: SECURITY_REVIEW_PACK.md
       - Data Protection & Retention: DATA_PROTECTION_AND_RETENTION.md
       - Privacy & Data Protection Policy: governance/PRIVACY_AND_DATA_PROTECTION.md
@@ -89,6 +90,7 @@ nav:
       - Test Traceability: TEST_TRACEABILITY.md
       - Production Readiness Checklist: PRODUCTION_READINESS_CHECKLIST.md
       - Upgrade & Rollback Runbook: operations/UPGRADE_AND_ROLLBACK.md
+      - Container Registry (GHCR): deployment/CONTAINER_REGISTRY.md
       - Recovery Procedure: RECOVERY_PROCEDURE.md
       - Investigator UAT Protocol: INVESTIGATOR_UAT_PROTOCOL.md
       - Case Study Template: case-studies/CASE_STUDY_TEMPLATE.md
@@ -98,6 +100,7 @@ nav:
       - Case 04 Network Forensics: case-studies/CASE_04_NETWORK_FORENSICS.md
       - Case 05 Cloud Forensics: case-studies/CASE_05_CLOUD_FORENSICS.md
   - Audits:
+      - Final Release Engineering Report: audits/FINAL_RELEASE_ENGINEERING_REPORT.md
       - Final GitHub Professionalisation Report: audits/FINAL_GITHUB_PROFESSIONALISATION_REPORT.md
       - GitHub Repository Audit: audits/GITHUB_REPOSITORY_AUDIT.md
       - Production Readiness Audit: audits/PRODUCTION_READINESS_AUDIT.md

@@ -10,7 +10,7 @@
 | **Implementation Status** | Active Standard |
 | **Validation Level** | Aligned (Not Accredited) |
 | **Last Verified** | 2026-12-11 |
-| **Reference Commit** | `05b21ac` |
+| **Reference Commit** | `571742c` |
 
 ---
 
