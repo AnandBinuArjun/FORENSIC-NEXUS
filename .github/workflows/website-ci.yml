@@ -47,6 +47,8 @@ jobs:
         run: python scripts/website/validate_comparison_data.py
       - name: Validate website documentation platform & OpenAPI sync
         run: python scripts/documentation/validate_website_docs.py
+      - name: Audit cross-register validation consistency
+        run: python scripts/validation/audit_validation_registers.py
       - name: Live cryptographic verification of published installers & Sigstore bundle
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -66,10 +68,9 @@ jobs:
           test -f apps/website/public/llms.txt
           test -f apps/website/public/branding/forensicnexus-social-preview.png
           test -f apps/website/public/screenshots/02-dashboard.png
-      - name: Run Playwright browser E2E checks (Homepage, Download, Docs, API, Learn, Help, Matrix, TCO, Mobile)
+      - name: Run Playwright browser E2E & axe-core WCAG 2.2 AA checks (locked dependency)
         working-directory: apps/website
         run: |
-          npm install --no-save --no-audit --no-fund playwright@latest
           npx playwright install --with-deps chromium
           npm run start &
           SERVER_PID=$!

@@ -2,6 +2,7 @@
 // Run in CI against http://127.0.0.1:3100 after `npm run build` + `npm run start`.
 import fs from "node:fs";
 import path from "node:path";
+import AxeBuilder from "@axe-core/playwright";
 import { chromium } from "playwright";
 
 const BASE = process.env.WEBSITE_BASE_URL || "http://127.0.0.1:3100";
@@ -15,11 +16,17 @@ async function main() {
     const page = await context.newPage();
     page.on("pageerror", (err) => pageErrors.push(err.message));
 
-    // 1. Homepage & security headers
+    // 1. Homepage & security headers + axe-core WCAG 2.2 AA automated audit
     const homeResp = await page.goto(`${BASE}/`, { waitUntil: "networkidle" });
     if (!homeResp || homeResp.status() !== 200) throw new Error(`Homepage HTTP ${homeResp?.status()}`);
     const csp = homeResp.headers()["content-security-policy"] || "";
     if (!csp.includes("frame-ancestors 'none'")) throw new Error(`Missing CSP frame-ancestors: ${csp}`);
+    const homeAxe = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).analyze();
+    const homeCritical = homeAxe.violations.filter((v) => v.impact === "critical");
+    console.log(`AXE_HOME_VIOLATIONS: total=${homeAxe.violations.length}, critical=${homeCritical.length}`);
+    if (homeCritical.length > 0) {
+      throw new Error(`Critical axe-core accessibility violations on /: ${homeCritical.map((v) => v.id).join(", ")}`);
+    }
 
     // 2. Download Centre lists verified v0.1.0-alpha release
     await page.goto(`${BASE}/download`, { waitUntil: "networkidle" });
@@ -54,11 +61,17 @@ async function main() {
       throw new Error(`Unexpected Benchmark Centre heading: ${benchH1}`);
     }
 
-    // 6. Documentation Centre, Interactive OpenAPI Reference, Learning Academy & Help Centre
+    // 6. Documentation Centre (+ axe-core WCAG 2.2 AA audit), API Reference, Academy, Help & Contribute
     await page.goto(`${BASE}/docs`, { waitUntil: "networkidle" });
     const docsH1 = await page.locator("h1").textContent();
     if (!docsH1 || !docsH1.includes("ForensicNexus")) {
       throw new Error(`Unexpected Docs heading: ${docsH1}`);
+    }
+    const docsAxe = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).analyze();
+    const docsCritical = docsAxe.violations.filter((v) => v.impact === "critical");
+    console.log(`AXE_DOCS_VIOLATIONS: total=${docsAxe.violations.length}, critical=${docsCritical.length}`);
+    if (docsCritical.length > 0) {
+      throw new Error(`Critical axe-core accessibility violations on /docs: ${docsCritical.map((v) => v.id).join(", ")}`);
     }
     await page.goto(`${BASE}/docs/api`, { waitUntil: "networkidle" });
     const apiBody = await page.textContent("main");
