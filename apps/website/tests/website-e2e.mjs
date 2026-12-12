@@ -23,7 +23,9 @@ async function main() {
     if (!csp.includes("frame-ancestors 'none'")) throw new Error(`Missing CSP frame-ancestors: ${csp}`);
     const homeAxe = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).analyze();
     const homeCritical = homeAxe.violations.filter((v) => v.impact === "critical");
-    console.log(`AXE_HOME_VIOLATIONS: total=${homeAxe.violations.length}, critical=${homeCritical.length}`);
+    console.log(
+      `AXE_HOME_VIOLATIONS: total=${homeAxe.violations.length}, critical=${homeCritical.length}, rules=[${homeAxe.violations.map((v) => `${v.id}(${v.impact})`).join(", ")}]`
+    );
     if (homeCritical.length > 0) {
       throw new Error(`Critical axe-core accessibility violations on /: ${homeCritical.map((v) => v.id).join(", ")}`);
     }
@@ -69,7 +71,9 @@ async function main() {
     }
     const docsAxe = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).analyze();
     const docsCritical = docsAxe.violations.filter((v) => v.impact === "critical");
-    console.log(`AXE_DOCS_VIOLATIONS: total=${docsAxe.violations.length}, critical=${docsCritical.length}`);
+    console.log(
+      `AXE_DOCS_VIOLATIONS: total=${docsAxe.violations.length}, critical=${docsCritical.length}, rules=[${docsAxe.violations.map((v) => `${v.id}(${v.impact})`).join(", ")}]`
+    );
     if (docsCritical.length > 0) {
       throw new Error(`Critical axe-core accessibility violations on /docs: ${docsCritical.map((v) => v.id).join(", ")}`);
     }

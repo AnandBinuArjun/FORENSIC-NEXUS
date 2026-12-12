@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 interface DemoStep {
   step: number;
@@ -99,14 +99,35 @@ const DEMO_STEPS: DemoStep[] = [
 
 export function GuidedDemo() {
   const [index, setIndex] = useState(0);
+  const [zoom, setZoom] = useState(false);
   const current = DEMO_STEPS[index];
+
+  useEffect(() => {
+    if (!zoom) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setZoom(false);
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [zoom]);
+
+  function onTabKey(e: React.KeyboardEvent<HTMLDivElement>) {
+    if (e.key === "ArrowRight" || e.key === "ArrowLeft" || e.key === "Home" || e.key === "End") {
+      e.preventDefault();
+      const next =
+        e.key === "Home" ? 0 : e.key === "End" ? DEMO_STEPS.length - 1 : (index + (e.key === "ArrowRight" ? 1 : -1) + DEMO_STEPS.length) % DEMO_STEPS.length;
+      setIndex(next);
+      document.getElementById(`demo-tab-${next}`)?.focus();
+    }
+  }
 
   return (
     <div>
       <div className="callout callout-info" style={{ marginBottom: "1.5rem" }}>
-        <strong>Read-Only Guided Demonstration:</strong> This walkthrough displays genuine captures of NEXUS Evidence
-        Intelligence Studio running against non-sensitive Apache-2.0 synthetic laboratory fixtures. No backend mutation,
-        file upload, or live forensic execution occurs on this public website.
+        <strong>Read-only guided demonstration.</strong> Screenshots are genuine captures of the NEXUS Studio application
+        running against synthetic Apache-2.0 laboratory fixtures. This public website performs no forensic analysis,
+        accepts no uploads and simulates no backend transactions. The real, authenticated application is the desktop or
+        self-hosted web studio.
       </div>
 
       {/* Progress bar & step pills */}
@@ -125,13 +146,16 @@ export function GuidedDemo() {
             }}
           />
         </div>
-        <div style={{ display: "flex", flexWrap: "wrap", gap: "0.4rem", marginTop: "0.85rem" }} role="tablist" aria-label="Demo steps">
+        <div style={{ display: "flex", flexWrap: "wrap", gap: "0.4rem", marginTop: "0.85rem" }} role="tablist" aria-label="Demo steps" onKeyDown={onTabKey}>
           {DEMO_STEPS.map((s, i) => (
             <button
               key={s.step}
+              id={`demo-tab-${i}`}
               type="button"
               role="tab"
               aria-selected={i === index}
+              aria-controls="demo-panel"
+              tabIndex={i === index ? 0 : -1}
               onClick={() => setIndex(i)}
               className={i === index ? "btn btn-primary" : "btn btn-secondary"}
               style={{ padding: "0.35rem 0.65rem", fontSize: "0.78rem", minHeight: "34px" }}
@@ -143,7 +167,7 @@ export function GuidedDemo() {
       </div>
 
       {/* Active step panel */}
-      <div className="editorial-box" style={{ padding: "1.5rem" }}>
+      <div className="editorial-box" style={{ padding: "1.5rem" }} role="tabpanel" id="demo-panel" aria-labelledby={`demo-tab-${index}`}>
         <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "baseline", gap: "0.5rem", marginBottom: "0.65rem" }}>
           <h2 style={{ margin: 0, fontSize: "1.45rem" }}>{current.step}. {current.title}</h2>
           <Link href={current.docHref} style={{ fontSize: "0.88rem", fontWeight: 600 }}>
@@ -161,8 +185,19 @@ export function GuidedDemo() {
             <span>NEXUS Studio — Step {current.step}: {current.title}</span>
             <span>Synthetic Lab Capture</span>
           </div>
-          <img src={current.screenshot} alt={current.alt} width={1440} height={900} />
+          <img src={current.screenshot} alt={current.alt} width={1440} height={900} loading="lazy" style={{ cursor: "zoom-in" }} onClick={() => setZoom(true)} />
         </figure>
+        <button type="button" className="btn btn-secondary" style={{ marginBottom: "1rem" }} onClick={() => setZoom(true)}>
+          View full size
+        </button>
+        {zoom && (
+          <div role="dialog" aria-modal="true" aria-label={`Full-size capture: ${current.title}`} onClick={() => setZoom(false)} style={{ position: "fixed", inset: 0, zIndex: 300, background: "rgba(16,24,40,0.85)", display: "flex", alignItems: "center", justifyContent: "center", padding: "1rem" }}>
+            <button type="button" className="btn btn-primary" autoFocus onClick={() => setZoom(false)} style={{ position: "absolute", top: 16, right: 16 }}>
+              Close (Esc)
+            </button>
+            <img src={current.screenshot} alt={current.alt} style={{ maxWidth: "100%", maxHeight: "100%", borderRadius: 8 }} />
+          </div>
+        )}
 
         <div style={{ display: "flex", justifyContent: "space-between", flexWrap: "wrap", gap: "0.75rem" }}>
           <div style={{ display: "flex", gap: "0.5rem" }}>
