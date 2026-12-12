@@ -24,7 +24,7 @@ async function main() {
     const homeAxe = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).analyze();
     const homeCritical = homeAxe.violations.filter((v) => v.impact === "critical");
     console.log(
-      `AXE_HOME_VIOLATIONS: total=${homeAxe.violations.length}, critical=${homeCritical.length}, rules=[${homeAxe.violations.map((v) => `${v.id}(${v.impact})`).join(", ")}]`
+      `AXE_HOME_VIOLATIONS: total=${homeAxe.violations.length}, critical=${homeCritical.length}, rules=[${homeAxe.violations.map((v) => `${v.id}(${v.impact}:${v.nodes.map((n) => n.target.join(" ")).join("|")})`).join(", ")}]`
     );
     if (homeCritical.length > 0) {
       throw new Error(`Critical axe-core accessibility violations on /: ${homeCritical.map((v) => v.id).join(", ")}`);
@@ -72,7 +72,7 @@ async function main() {
     const docsAxe = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).analyze();
     const docsCritical = docsAxe.violations.filter((v) => v.impact === "critical");
     console.log(
-      `AXE_DOCS_VIOLATIONS: total=${docsAxe.violations.length}, critical=${docsCritical.length}, rules=[${docsAxe.violations.map((v) => `${v.id}(${v.impact})`).join(", ")}]`
+      `AXE_DOCS_VIOLATIONS: total=${docsAxe.violations.length}, critical=${docsCritical.length}, rules=[${docsAxe.violations.map((v) => `${v.id}(${v.impact}:${v.nodes.map((n) => n.target.join(" ")).join("|")})`).join(", ")}]`
     );
     if (docsCritical.length > 0) {
       throw new Error(`Critical axe-core accessibility violations on /docs: ${docsCritical.map((v) => v.id).join(", ")}`);

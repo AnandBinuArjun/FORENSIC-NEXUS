@@ -986,6 +986,8 @@ table.editorial-table th {
 
 .footer-bottom a {
   color: var(--evidence-mint);
+  text-decoration: underline;
+  text-underline-offset: 2px;
 }
 
 /* Compatibility aliases for secondary subpages using shared editorial tokens */
