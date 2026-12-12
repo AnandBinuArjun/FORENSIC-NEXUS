@@ -319,3 +319,28 @@ def test_desktop_workstation_data_dir_persists_across_restarts(tmp_path: Path) -
     assert marker.read_text(encoding="utf-8") == "persisted-case-state"
     for sub in ("db", "vault", "checkpoints", "logs", "reports"):
         assert (second / sub).is_dir()
+
+
+def test_desktop_ui_wires_real_openapi_investigation_workflow() -> None:
+    """Sprint 1 regression test: Desktop UI uses real OpenAPI /events & /audit routes and wires end-to-end POST actions."""
+    main_ts = (ROOT / "apps" / "desktop" / "src" / "main.ts").read_text(encoding="utf-8")
+    index_html = (ROOT / "apps" / "desktop" / "index.html").read_text(encoding="utf-8")
+
+    # Verify stale non-OpenAPI subpaths were replaced with real OpenAPI routes
+    assert 'loadCaseTable("events"' in main_ts
+    assert 'loadCaseTable("audit"' in main_ts
+    assert 'loadCaseTable("timeline"' not in main_ts
+    assert 'loadCaseTable("custody"' not in main_ts
+
+    # Verify real investigator POST actions are wired through Rust desktop_api_request proxy
+    for btn_id in ("btn-register-evidence", "btn-create-finding", "btn-generate-report", "btn-launch-run"):
+        assert f'id="{btn_id}"' in index_html, f"Missing button {btn_id} in desktop index.html"
+        assert btn_id in main_ts, f"Missing handler for {btn_id} in desktop main.ts"
+
+    for suffix in ("/evidence", "/findings", "/reports", "/runs"):
+        assert suffix in main_ts
+
+    # Security invariants preserved
+    assert "innerHTML" not in main_ts
+    assert "localStorage" not in main_ts
+    assert "window.__TAURI__" not in main_ts

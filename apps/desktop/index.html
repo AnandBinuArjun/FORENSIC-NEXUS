@@ -136,10 +136,12 @@
               <h2>Native Evidence SHA-256 &amp; Evidence DNA (Dialog-Authorised Only)</h2>
               <div class="btn-row">
                 <button id="btn-hash-evidence" class="btn btn-primary" type="button">Select Local File (SHA-256)…</button>
+                <button id="btn-register-evidence" class="btn btn-secondary" type="button">Register Hashed Evidence to Case</button>
                 <button id="btn-load-evidence" class="btn btn-secondary" type="button">Load Case Evidence</button>
               </div>
             </div>
             <div id="evidence-dna-card" class="dna-banner">Evidence DNA: Select a local evidence file via OS dialog to compute its streaming 64 KiB SHA-256 fingerprint without modifying original bytes.</div>
+            <p id="evidence-feedback" class="feedback" role="status"></p>
             <pre id="hash-output" class="code-box">No file hashed in this session yet.</pre>
             <div id="case-evidence-table" class="data-table-wrap"><div class="empty-state">Select an active case in Case Explorer and click Load Case Evidence.</div></div>
           </div>
@@ -152,7 +154,7 @@
               <h2>Temporal Intelligence (UTC Timeline)</h2>
               <button id="btn-load-timeline" class="btn btn-secondary" type="button">Load Case Timeline</button>
             </div>
-            <div id="timeline-table" class="data-table-wrap"><div class="empty-state">Select an active case to query chronological UTC events from /api/v1/cases/{id}/timeline.</div></div>
+            <div id="timeline-table" class="data-table-wrap"><div class="empty-state">Select an active case to query chronological UTC events from /api/v1/cases/{id}/events.</div></div>
           </div>
         </section>
 
@@ -163,6 +165,17 @@
               <h2>Findings Studio &amp; Evidence-Backed Entities</h2>
               <button id="btn-load-findings" class="btn btn-secondary" type="button">Load Case Findings</button>
             </div>
+            <div class="form-row">
+              <input id="new-finding-title" class="input" type="text" placeholder="Finding title (evidence-backed observation)" />
+              <select id="new-finding-severity" class="input" aria-label="Finding severity">
+                <option value="low">low</option>
+                <option value="medium" selected>medium</option>
+                <option value="high">high</option>
+                <option value="critical">critical</option>
+              </select>
+              <button id="btn-create-finding" class="btn btn-primary" type="button">Record Finding</button>
+            </div>
+            <p id="findings-feedback" class="feedback" role="status"></p>
             <div id="findings-table" class="data-table-wrap"><div class="empty-state">Select an active case to inspect investigator-reviewed findings from /api/v1/cases/{id}/findings.</div></div>
           </div>
         </section>
@@ -174,7 +187,7 @@
               <h2>Cryptographic Chain-of-Custody Ledger</h2>
               <button id="btn-load-custody" class="btn btn-secondary" type="button">Load Custody Ledger</button>
             </div>
-            <div id="custody-table" class="data-table-wrap"><div class="empty-state">Select an active case to inspect append-only Ed25519 custody records from /api/v1/cases/{id}/custody.</div></div>
+            <div id="custody-table" class="data-table-wrap"><div class="empty-state">Select an active case to inspect append-only Ed25519 custody &amp; audit records from /api/v1/cases/{id}/audit.</div></div>
           </div>
         </section>
 
@@ -185,6 +198,17 @@
               <h2>Signed Report Studio (PDF · DOCX · JSON · HTML · Markdown)</h2>
               <button id="btn-load-reports" class="btn btn-secondary" type="button">Load Case Reports</button>
             </div>
+            <div class="form-row">
+              <select id="report-format" class="input" aria-label="Signed report export format">
+                <option value="json">JSON (Signed Manifest)</option>
+                <option value="markdown">Markdown</option>
+                <option value="html">HTML</option>
+                <option value="pdf">PDF</option>
+                <option value="docx">DOCX</option>
+              </select>
+              <button id="btn-generate-report" class="btn btn-primary" type="button">Generate Signed Report</button>
+            </div>
+            <p id="reports-feedback" class="feedback" role="status"></p>
             <p class="notice-warn"><strong>Verification Notice:</strong> Digital signatures verify report integrity and provenance after export; they do not by themselves establish automatic legal admissibility.</p>
             <div id="reports-table" class="data-table-wrap"><div class="empty-state">Select an active case to inspect exported reports from /api/v1/cases/{id}/reports.</div></div>
           </div>
@@ -197,6 +221,11 @@
               <h2>Forensic Engine Registry &amp; Method Readiness</h2>
               <button id="btn-load-engines" class="btn btn-secondary" type="button">Detect Local Engines</button>
             </div>
+            <div class="form-row">
+              <input id="run-method-id" class="input" type="text" placeholder="Supported method ID (e.g. triage.hash_verify)" />
+              <button id="btn-launch-run" class="btn btn-primary" type="button">Launch Analysis Run</button>
+            </div>
+            <p id="studios-feedback" class="feedback" role="status"></p>
             <div id="engines-table" class="data-table-wrap"><div class="empty-state">Click Detect Local Engines to inspect installed forensic adapters and availability states.</div></div>
           </div>
         </section>

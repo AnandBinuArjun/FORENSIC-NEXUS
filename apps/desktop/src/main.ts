@@ -44,6 +44,7 @@ const VIEW_TITLES: Record<string, string> = {
 };
 
 let activeCaseId: string | null = null;
+let lastHashedEvidence: FileHashResult | null = null;
 
 const badge = document.getElementById("runtime-badge") as HTMLSpanElement;
 const viewTitle = document.getElementById("view-title") as HTMLSpanElement;
@@ -69,10 +70,18 @@ const enterpriseFeedback = document.getElementById("enterprise-feedback") as HTM
 const localFeedback = document.getElementById("local-feedback") as HTMLParagraphElement;
 const labFeedback = document.getElementById("lab-feedback") as HTMLParagraphElement;
 const casesFeedback = document.getElementById("cases-feedback") as HTMLParagraphElement;
+const evidenceFeedback = document.getElementById("evidence-feedback") as HTMLParagraphElement;
+const findingsFeedback = document.getElementById("findings-feedback") as HTMLParagraphElement;
+const reportsFeedback = document.getElementById("reports-feedback") as HTMLParagraphElement;
+const studiosFeedback = document.getElementById("studios-feedback") as HTMLParagraphElement;
 const casesList = document.getElementById("cases-list") as HTMLDivElement;
 
 const newCaseTitle = document.getElementById("new-case-title") as HTMLInputElement;
 const newCaseDesc = document.getElementById("new-case-desc") as HTMLInputElement;
+const newFindingTitle = document.getElementById("new-finding-title") as HTMLInputElement;
+const newFindingSeverity = document.getElementById("new-finding-severity") as HTMLSelectElement;
+const reportFormatSelect = document.getElementById("report-format") as HTMLSelectElement;
+const runMethodInput = document.getElementById("run-method-id") as HTMLInputElement;
 
 const cmdPalette = document.getElementById("cmd-palette") as HTMLDivElement;
 const cmdInput = document.getElementById("cmd-input") as HTMLInputElement;
@@ -369,11 +378,47 @@ document.querySelectorAll(".nav-item").forEach((btn) => {
       hashBox.textContent = "Selection cancelled.";
       return;
     }
+    lastHashedEvidence = res;
     const dnaSegments = res.sha256.match(/.{1,8}/g)?.slice(0, 4).join("-") ?? res.sha256;
     dnaCard.textContent = `EVIDENCE DNA [${dnaSegments}] · ${res.size_bytes} bytes · SHA-256: ${res.sha256}`;
     hashBox.textContent = JSON.stringify(res, null, 2);
+    evidenceFeedback.textContent = "File hashed locally (read-only). Click Register Hashed Evidence to Case to create custody metadata.";
   } catch (err) {
     hashBox.textContent = `Evidence hashing rejected: ${String(err)}`;
+  }
+});
+
+(document.getElementById("btn-register-evidence") as HTMLButtonElement).addEventListener("click", async () => {
+  if (!activeCaseId) {
+    evidenceFeedback.textContent = "Select an active case in Case Explorer before registering evidence.";
+    return;
+  }
+  if (!lastHashedEvidence) {
+    evidenceFeedback.textContent = "Hash a local file via the OS dialog first.";
+    return;
+  }
+  const filename = lastHashedEvidence.canonical_path.split(/[\\/]/).pop() || "evidence.bin";
+  evidenceFeedback.textContent = `Registering ${filename} via POST /api/v1/cases/${activeCaseId}/evidence...`;
+  try {
+    const res = await apiProxy("POST", `/api/v1/cases/${encodeURIComponent(activeCaseId)}/evidence`, {
+      filename,
+      size_bytes: lastHashedEvidence.size_bytes,
+      sha256_expected: lastHashedEvidence.sha256,
+      source: "desktop-local-dialog",
+    });
+    evidenceFeedback.textContent = res.ok
+      ? `Registered evidence metadata (HTTP ${res.status}): ${JSON.stringify(res.body)}`
+      : `HTTP ${res.status}: ${JSON.stringify(res.body)}`;
+    if (res.ok) {
+      await loadCaseTable("evidence", caseEvidenceTable, [
+        { label: "Filename", key: "filename" },
+        { label: "Size (Bytes)", key: "size_bytes" },
+        { label: "SHA-256", key: "sha256" },
+        { label: "Status", key: "status" },
+      ]);
+    }
+  } catch (err) {
+    evidenceFeedback.textContent = `Evidence registration error: ${String(err)}`;
   }
 });
 
@@ -386,7 +431,7 @@ document.querySelectorAll(".nav-item").forEach((btn) => {
   ]);
 });
 (document.getElementById("btn-load-timeline") as HTMLButtonElement).addEventListener("click", () => {
-  void loadCaseTable("timeline", timelineTable, [
+  void loadCaseTable("events", timelineTable, [
     { label: "Timestamp (UTC)", key: "timestamp" },
     { label: "Event Type", key: "event_type" },
     { label: "Source", key: "source" },
@@ -401,8 +446,41 @@ document.querySelectorAll(".nav-item").forEach((btn) => {
     { label: "Evidence ID", key: "evidence_id" },
   ]);
 });
+(document.getElementById("btn-create-finding") as HTMLButtonElement).addEventListener("click", async () => {
+  if (!activeCaseId) {
+    findingsFeedback.textContent = "Select an active case in Case Explorer first.";
+    return;
+  }
+  const title = newFindingTitle.value.trim();
+  if (!title) {
+    findingsFeedback.textContent = "Enter a finding title first.";
+    return;
+  }
+  findingsFeedback.textContent = `Submitting finding via POST /api/v1/cases/${activeCaseId}/findings...`;
+  try {
+    const res = await apiProxy("POST", `/api/v1/cases/${encodeURIComponent(activeCaseId)}/findings`, {
+      title,
+      severity: newFindingSeverity.value,
+      summary: title,
+    });
+    findingsFeedback.textContent = res.ok
+      ? `Finding recorded (HTTP ${res.status}).`
+      : `HTTP ${res.status}: ${JSON.stringify(res.body)}`;
+    if (res.ok) {
+      newFindingTitle.value = "";
+      await loadCaseTable("findings", findingsTable, [
+        { label: "Title", key: "title" },
+        { label: "Severity", key: "severity" },
+        { label: "Review State", key: "status" },
+        { label: "Evidence ID", key: "evidence_id" },
+      ]);
+    }
+  } catch (err) {
+    findingsFeedback.textContent = `Create finding error: ${String(err)}`;
+  }
+});
 (document.getElementById("btn-load-custody") as HTMLButtonElement).addEventListener("click", () => {
-  void loadCaseTable("custody", custodyTable, [
+  void loadCaseTable("audit", custodyTable, [
     { label: "UTC Time", key: "timestamp" },
     { label: "Action", key: "action" },
     { label: "Actor", key: "actor" },
@@ -416,6 +494,46 @@ document.querySelectorAll(".nav-item").forEach((btn) => {
     { label: "Status", key: "status" },
     { label: "SHA-256", key: "sha256" },
   ]);
+});
+(document.getElementById("btn-generate-report") as HTMLButtonElement).addEventListener("click", async () => {
+  if (!activeCaseId) {
+    reportsFeedback.textContent = "Select an active case in Case Explorer first.";
+    return;
+  }
+  const fmt = reportFormatSelect.value;
+  reportsFeedback.textContent = `Generating signed ${fmt.toUpperCase()} report via POST /api/v1/cases/${activeCaseId}/reports...`;
+  try {
+    const res = await apiProxy("POST", `/api/v1/cases/${encodeURIComponent(activeCaseId)}/reports`, {
+      format: fmt,
+    });
+    reportsFeedback.textContent = res.ok
+      ? `Signed report generated (HTTP ${res.status}): ${JSON.stringify(res.body)}`
+      : `HTTP ${res.status}: ${JSON.stringify(res.body)}`;
+  } catch (err) {
+    reportsFeedback.textContent = `Report generation error: ${String(err)}`;
+  }
+});
+(document.getElementById("btn-launch-run") as HTMLButtonElement).addEventListener("click", async () => {
+  if (!activeCaseId) {
+    studiosFeedback.textContent = "Select an active case in Case Explorer first.";
+    return;
+  }
+  const methodId = runMethodInput.value.trim();
+  if (!methodId) {
+    studiosFeedback.textContent = "Enter a supported forensic method ID first.";
+    return;
+  }
+  studiosFeedback.textContent = `Starting analysis run (${methodId}) via POST /api/v1/cases/${activeCaseId}/runs...`;
+  try {
+    const res = await apiProxy("POST", `/api/v1/cases/${encodeURIComponent(activeCaseId)}/runs`, {
+      method_id: methodId,
+    });
+    studiosFeedback.textContent = res.ok
+      ? `Analysis run queued (HTTP ${res.status}): ${JSON.stringify(res.body)}`
+      : `HTTP ${res.status}: ${JSON.stringify(res.body)}`;
+  } catch (err) {
+    studiosFeedback.textContent = `Analysis run error: ${String(err)}`;
+  }
 });
 
 (document.getElementById("btn-load-engines") as HTMLButtonElement).addEventListener("click", async () => {
