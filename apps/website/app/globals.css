@@ -115,6 +115,24 @@ a:hover {
   text-decoration: underline;
 }
 
+/* WCAG 2.2 AA link-in-text-block: distinguish inline prose links without relying on colour alone */
+p a:not(.btn):not(.badge),
+li a:not(.btn):not(.badge):not(.brand-link),
+td a:not(.btn):not(.badge),
+blockquote a:not(.btn):not(.badge) {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  text-decoration-thickness: 1px;
+}
+
+.site-footer li a {
+  text-decoration: none;
+}
+
+.site-footer li a:hover {
+  text-decoration: underline;
+}
+
 :focus-visible {
   outline: 2px solid var(--focus-ring);
   outline-offset: 2px;

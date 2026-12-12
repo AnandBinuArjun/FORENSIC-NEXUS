@@ -112,6 +112,16 @@ async function main() {
     if (!testH1 || !testH1.includes("Alpha Tester Centre")) {
       throw new Error(`Unexpected Alpha Tester Centre heading: ${testH1}`);
     }
+    await page.goto(`${BASE}/trust`, { waitUntil: "networkidle" });
+    const trustBody = await page.textContent("main");
+    if (!trustBody || !trustBody.includes("G-09") || !trustBody.includes("REQ-DSK-01")) {
+      throw new Error("Trust Centre missing generated validation snapshot controls");
+    }
+    await page.goto(`${BASE}/knowledge-base/evidence-integrity-in-forensicnexus`, { waitUntil: "networkidle" });
+    const kbH1 = await page.locator("h1").textContent();
+    if (!kbH1 || !kbH1.includes("Evidence Integrity")) {
+      throw new Error(`Unexpected Knowledge Base article heading: ${kbH1}`);
+    }
 
     // 7. Mobile viewport check (390x844)
     await page.setViewportSize({ width: 390, height: 844 });

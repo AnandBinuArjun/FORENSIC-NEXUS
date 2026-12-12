@@ -1,7 +1,16 @@
 import type { MetadataRoute } from "next";
 import { getAllCompareSlugs } from "@/lib/comparison/queries";
 import { getAllDocSlugs } from "@/lib/documentation/registry";
+import { getAllKbSlugs } from "@/lib/knowledge-base/articles";
 import { SITE } from "@/lib/site";
+
+const KB_STATIC_ROUTES: Array<{ path: string; lastModified: string; changeFrequency: "weekly" | "monthly"; priority: number }> =
+  getAllKbSlugs().map((slug) => ({
+    path: `/knowledge-base/${slug}`,
+    lastModified: "2026-12-12",
+    changeFrequency: "monthly" as const,
+    priority: 0.8,
+  }));
 
 const DOCS_STATIC_ROUTES: Array<{ path: string; lastModified: string; changeFrequency: "weekly" | "monthly"; priority: number }> = [
   { path: "/demo", lastModified: "2026-12-12", changeFrequency: "monthly", priority: 0.9 },
@@ -38,6 +47,7 @@ const COMPARE_STATIC_ROUTES: Array<{ path: string; lastModified: string; changeF
 ];
 
 const ROUTE_ENTRIES: Array<{ path: string; lastModified: string; changeFrequency: "weekly" | "monthly"; priority: number }> = [
+  ...KB_STATIC_ROUTES,
   ...DOCS_STATIC_ROUTES,
   ...COMPARE_STATIC_ROUTES,
   { path: "", lastModified: "2026-12-11", changeFrequency: "weekly", priority: 1.0 },

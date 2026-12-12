@@ -7,6 +7,7 @@ import { Fragment, useEffect, useId, useMemo, useRef, useState } from "react";
 import products from "@/content/comparisons/products.json";
 import validation from "@/content/validation-snapshot.json";
 import { getPublishedDocs, OPENAPI_SUMMARY } from "@/lib/documentation/registry";
+import { KB_ARTICLES } from "@/lib/knowledge-base/articles";
 
 interface SearchResult {
   title: string;
@@ -91,7 +92,13 @@ export function GlobalSearchDialog({ open, onClose }: { open: boolean; onClose: 
       category: "Trust Centre",
       desc: `Status: ${c.display_status.replaceAll("_", " ").toLowerCase()}`,
     }));
-    return [...STATIC_PAGES, ...docs, ...apis, ...compare, ...trust];
+    const kb = KB_ARTICLES.map((a) => ({
+      title: a.title,
+      href: `/knowledge-base/${a.slug}`,
+      category: `Knowledge Base · ${a.category}`,
+      desc: a.summary,
+    }));
+    return [...STATIC_PAGES, ...kb, ...docs, ...apis, ...compare, ...trust];
   }, []);
 
   const q = query.trim();
