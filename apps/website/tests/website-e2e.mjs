@@ -93,6 +93,21 @@ async function main() {
     if (!contribH1 || !contribH1.includes("open-source digital forensics")) {
       throw new Error(`Unexpected Contribution Centre heading: ${contribH1}`);
     }
+    await page.goto(`${BASE}/demo`, { waitUntil: "networkidle" });
+    const demoH1 = await page.locator("h1").textContent();
+    if (!demoH1 || !demoH1.includes("Guided Product Demo")) {
+      throw new Error(`Unexpected Guided Demo heading: ${demoH1}`);
+    }
+    await page.goto(`${BASE}/changelog`, { waitUntil: "networkidle" });
+    const clH1 = await page.locator("h1").textContent();
+    if (!clH1 || !clH1.includes("Release Changelog")) {
+      throw new Error(`Unexpected Changelog heading: ${clH1}`);
+    }
+    await page.goto(`${BASE}/contribute/testing`, { waitUntil: "networkidle" });
+    const testH1 = await page.locator("h1").textContent();
+    if (!testH1 || !testH1.includes("Alpha Tester Centre")) {
+      throw new Error(`Unexpected Alpha Tester Centre heading: ${testH1}`);
+    }
 
     // 7. Mobile viewport check (390x844)
     await page.setViewportSize({ width: 390, height: 844 });

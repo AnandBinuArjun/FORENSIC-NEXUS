@@ -4,8 +4,11 @@ import { getAllDocSlugs } from "@/lib/documentation/registry";
 import { SITE } from "@/lib/site";
 
 const DOCS_STATIC_ROUTES: Array<{ path: string; lastModified: string; changeFrequency: "weekly" | "monthly"; priority: number }> = [
+  { path: "/demo", lastModified: "2026-12-12", changeFrequency: "monthly", priority: 0.9 },
+  { path: "/changelog", lastModified: "2026-12-12", changeFrequency: "weekly", priority: 0.85 },
   { path: "/docs/api", lastModified: "2026-12-11", changeFrequency: "weekly", priority: 0.9 },
   { path: "/contribute", lastModified: "2026-12-11", changeFrequency: "monthly", priority: 0.85 },
+  { path: "/contribute/testing", lastModified: "2026-12-12", changeFrequency: "monthly", priority: 0.85 },
   { path: "/learn", lastModified: "2026-12-11", changeFrequency: "monthly", priority: 0.85 },
   { path: "/help", lastModified: "2026-12-11", changeFrequency: "monthly", priority: 0.85 },
   ...getAllDocSlugs().map((slug) => ({

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ChecksumCopy } from "@/components/ChecksumCopy";
+import { ChecksumVerifier } from "@/components/ChecksumVerifier";
 import { Breadcrumbs } from "@/components/EditorialPrimitives";
 import { JsonLd } from "@/components/JsonLd";
 import { getLatestRelease } from "@/lib/releases";
@@ -113,9 +114,13 @@ gh attestation verify .\\${checksumFile} --repo AnandBinuArjun/FORENSIC-NEXUS`}
             </div>
           </div>
 
-          <Link href="/download" className="btn btn-secondary">
-            ← Back to Download Centre
-          </Link>
+          <ChecksumVerifier />
+
+          <div style={{ marginTop: "1.75rem" }}>
+            <Link href="/download" className="btn btn-secondary">
+              ← Back to Download Centre
+            </Link>
+          </div>
         </div>
       </section>
     </>

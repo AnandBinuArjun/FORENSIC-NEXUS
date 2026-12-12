@@ -26,10 +26,13 @@
 - ForensicNexus does not claim forensic accreditation or automatic legal admissibility.
 
 ## Key Website Routes
-- / — Product Overview & NEXUS Studio Showcase
+- / — Product Overview & NEXUS Studio Showcase (White Editorial 2.0)
+- /demo — Guided 8-Step Read-Only Product Demo (Synthetic Lab Fixtures)
+- /changelog — Verified Release History & Known Limitations
 - /docs — Searchable Documentation Centre (21 Published Guides across Getting Started, User Guide, Desktop, AI, Deployment, Security, Developers, Contributing & Glossary)
 - /docs/api — Interactive OpenAPI Reference (27 Verified FastAPI Endpoints from contracts/openapi.json)
 - /contribute — Contribution Centre (Apache-2.0 Engineering, Forensic Research, Security Disclosure & Testing Pathways)
+- /contribute/testing — Alpha Tester Centre (Windows, Linux, Forensic, AI & Accessibility Testing Tracks)
 - /learn — ForensicNexus Learning Academy (5 Progressive DFIR Pathways & Synthetic Lab Cases 01–05)
 - /help — Help & Troubleshooting Centre (SmartScreen, Runtime Integrity, SHA-256, Ollama & PostgreSQL RLS)
 - /compare — Competitor Comparison & Market Intelligence Centre (20 Researched Tools, Matrix, TCO, Benchmarks & Interop)

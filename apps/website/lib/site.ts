@@ -1,7 +1,7 @@
 export const SITE = {
   name: "ForensicNexus",
   identity: "NEXUS — Evidence Intelligence Studio",
-  designSystem: "NEXUS — Evidence Editorial",
+  designSystem: "NEXUS — Evidence Editorial 2.0",
   tagline: "Acquire. Preserve. Analyse. Reconstruct. Prove.",
   philosophy: "Evidence Before Intelligence. Verification Before Conclusion.",
   description:
@@ -27,6 +27,7 @@ export const SITE = {
 
 export const PRODUCT_MENU = [
   { href: "/features", title: "Platform Overview", desc: "Evidence-first architecture and verified DFIR capabilities." },
+  { href: "/demo", title: "Guided Product Demo", desc: "8-step read-only investigation walkthrough on synthetic lab fixtures." },
   { href: "/desktop", title: "Desktop Application", desc: "Tauri 2 + Rust shell with hash-verified local Python runtime." },
   { href: "/screenshots", title: "Web Application", desc: "NEXUS Evidence Intelligence Studio in genuine product captures." },
   { href: "/enterprise", title: "Enterprise Deployment", desc: "Self-hosted PostgreSQL RLS, OIDC, and S3 Object Lock WORM." },
@@ -55,17 +56,23 @@ export const COMPARE_MENU = [
   { href: "/compare/forensicnexus-vs-autopsy", title: "Featured: ForensicNexus vs Autopsy", desc: "Side-by-side Apache-2.0 open-source DFIR comparison." },
 ] as const;
 
+export const OPEN_SOURCE_MENU = [
+  { href: "/contribute", title: "Contribution Centre", desc: "Apache-2.0 pathways, AGENTS.md guardrails, and PR workflow." },
+  { href: "/contribute/testing", title: "Alpha Tester Centre", desc: "Structured Windows, Linux, DFIR, and accessibility testing tracks." },
+  { href: "/roadmap", title: "Engineering Roadmap", desc: "Open release gates before Beta and production classification." },
+  { href: "/trust", title: "Trust Centre", desc: "Live validation register, security controls, and honest limitations." },
+  { href: "/security", title: "Security Architecture", desc: "PostgreSQL FORCE RLS, worker sandboxing, and disclosure policy." },
+  { href: "/license", title: "Apache-2.0 Licence", desc: "Permissive open-source licensing and third-party notices." },
+] as const;
+
 export const RESOURCES_MENU = [
   { href: "/docs", title: "Documentation Centre", desc: "Searchable installation, user, desktop, security, and deployment guides." },
   { href: "/docs/api", title: "OpenAPI Reference", desc: "All 27 FastAPI endpoints generated from contracts/openapi.json." },
   { href: "/learn", title: "Learning Academy", desc: "Structured DFIR pathways and Apache-2.0 synthetic lab exercises." },
-  { href: "/contribute", title: "Contribution Centre", desc: "Apache-2.0 pathways, AGENTS.md guardrails, and PR workflow." },
   { href: "/help", title: "Help & Troubleshooting", desc: "Verified diagnostics for installers, runtime, SHA-256, and RLS." },
-  { href: "/docs/glossary", title: "Technical Glossary", desc: "Definitions for chain of custody, Ed25519, WORM, RLS, and SBOMs." },
   { href: "/knowledge-base", title: "Knowledge Base & Blog", desc: "Technical articles on custody cryptography, RLS, and AI grounding." },
   { href: "/case-studies", title: "Laboratory Case Studies", desc: "Reproducible synthetic DFIR investigations (Cases 01–05)." },
-  { href: "/trust", title: "Trust Centre", desc: "Validation register, security controls, and honest limitations." },
-  { href: "/roadmap", title: "Roadmap & Blockers", desc: "Open release gates before production classification." },
+  { href: "/changelog", title: "Release Changelog", desc: "Verified version history, security fixes, and known limitations." },
   { href: "/faq", title: "FAQ", desc: "Direct answers on licensing, AI boundaries, and downloads." },
 ] as const;
 

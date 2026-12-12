@@ -60,7 +60,10 @@ export default function HomePage() {
 
           <div className="cta-row" style={{ marginBottom: "1.5rem" }}>
             <Link href="/download" className="btn btn-primary">
-              Get ForensicNexus
+              Download ForensicNexus
+            </Link>
+            <Link href="/demo" className="btn btn-secondary">
+              Try Guided Demo
             </Link>
             <a
               href={SITE.repoUrl}
@@ -73,7 +76,7 @@ export default function HomePage() {
           </div>
 
           <p className="mono" style={{ fontSize: "0.82rem", color: "var(--text-muted)", margin: "0 0 3rem 0" }}>
-            Free &amp; Open-Source · Apache-2.0 · {SITE.version} (Pre-Release Alpha) · Windows 11, Linux &amp; macOS
+            Free &amp; Open-Source · Apache-2.0 · {SITE.version} (Pre-Release Alpha — Not Production-Ready) · Windows x64 Installer &amp; Linux/macOS Source
           </p>
 
           <figure className="screenshot-showcase" style={{ margin: 0, textAlign: "left" }}>
@@ -114,11 +117,11 @@ export default function HomePage() {
             </div>
             <div className="cred-item">
               <span className="cred-label">Automated Tests</span>
-              <span className="cred-value">85+ Passing · 5 CI Suites</span>
+              <span className="cred-value">108 Passing · 5 CI Suites</span>
             </div>
             <div className="cred-item">
-              <span className="cred-label">AI Default Policy</span>
-              <span className="cred-value">Local-First (Cloud Off)</span>
+              <span className="cred-label">Release Supply Chain</span>
+              <span className="cred-value">SHA-256 · Sigstore · SLSA</span>
             </div>
           </div>
         </div>

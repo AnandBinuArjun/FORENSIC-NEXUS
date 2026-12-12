@@ -10,36 +10,27 @@ export function SiteFooter() {
             <Link
               href="/"
               className="brand-link"
-              style={{ color: "var(--text-on-dark)", marginBottom: "0.85rem" }}
+              style={{ color: "var(--text-primary)", marginBottom: "0.85rem" }}
             >
-              <img
-                src="/branding/forensicnexus-logo.svg"
-                alt=""
-                width={26}
-                height={26}
-                aria-hidden="true"
-              />
+              <img src="/branding/forensicnexus-logo.svg" alt="" width={26} height={26} aria-hidden="true" />
               <span>{SITE.name}</span>
             </Link>
-            <p style={{ margin: "0 0 1rem 0", lineHeight: 1.6 }}>
-              Open-source, evidence-first Digital Forensics &amp; Incident Response platform.{" "}
-              {SITE.tagline}
+            <p style={{ margin: "0 0 1rem 0", lineHeight: 1.6, color: "var(--text-secondary)" }}>
+              Open-source, evidence-first Digital Forensics &amp; Incident Response platform. {SITE.tagline}
             </p>
-            <span className="badge" style={{ background: "#11161e", borderColor: "#2a3441", color: "#76e6cf" }}>
-              Apache-2.0 · v0.1.0-alpha
-            </span>
+            <span className="badge badge-verified">Apache-2.0 · v0.1.0-alpha</span>
           </div>
 
           <div className="footer-col">
             <h4>Product</h4>
             <ul>
-              <li><Link href="/features">Overview</Link></li>
-              <li><Link href="/features/evidence-management">Evidence Management</Link></li>
-              <li><Link href="/desktop">Desktop</Link></li>
-              <li><Link href="/enterprise">Enterprise</Link></li>
+              <li><Link href="/features">Platform Overview</Link></li>
+              <li><Link href="/demo">Guided Product Demo</Link></li>
+              <li><Link href="/desktop">Desktop Application</Link></li>
+              <li><Link href="/enterprise">Enterprise Deployment</Link></li>
               <li><Link href="/download">Download</Link></li>
+              <li><Link href="/changelog">Changelog</Link></li>
               <li><Link href="/compare">Compare Platforms</Link></li>
-              <li><Link href="/roadmap">Roadmap</Link></li>
             </ul>
           </div>
 
@@ -49,7 +40,6 @@ export function SiteFooter() {
               <li><Link href="/docs">Documentation Centre</Link></li>
               <li><Link href="/learn">Learning Academy</Link></li>
               <li><Link href="/help">Help &amp; Troubleshooting</Link></li>
-              <li><Link href="/docs/glossary">Technical Glossary</Link></li>
               <li><Link href="/knowledge-base">Knowledge Base &amp; Blog</Link></li>
               <li><Link href="/case-studies">Case Studies</Link></li>
               <li><Link href="/screenshots">Screenshots</Link></li>
@@ -62,8 +52,8 @@ export function SiteFooter() {
             <ul>
               <li><Link href="/docs/api">Interactive API Reference</Link></li>
               <li><Link href="/contribute">Contribution Centre</Link></li>
+              <li><Link href="/contribute/testing">Alpha Tester Centre</Link></li>
               <li><a href={SITE.repoUrl} target="_blank" rel="noopener noreferrer">GitHub Repository</a></li>
-              <li><a href={`${SITE.repoUrl}/blob/main/ARCHITECTURE.md`} target="_blank" rel="noopener noreferrer">Architecture</a></li>
               <li><a href={SITE.issuesUrl} target="_blank" rel="noopener noreferrer">Issue Tracker</a></li>
             </ul>
           </div>
@@ -71,7 +61,7 @@ export function SiteFooter() {
           <div className="footer-col">
             <h4>Trust</h4>
             <ul>
-              <li><Link href="/trust">Trust Centre</Link></li>
+              <li><Link href="/trust">Trust Centre 2.0</Link></li>
               <li><Link href="/security">Security Architecture</Link></li>
               <li><Link href="/download/verify">Release Verification</Link></li>
               <li><a href={`${SITE.repoUrl}/blob/main/AI_GOVERNANCE.md`} target="_blank" rel="noopener noreferrer">AI Governance</a></li>
@@ -84,9 +74,9 @@ export function SiteFooter() {
             <h4>Project</h4>
             <ul>
               <li><Link href="/about">About ForensicNexus</Link></li>
-              <li><a href={SITE.author.website} target="_blank" rel="noopener noreferrer">Developer ({SITE.author.name})</a></li>
-              <li><a href={SITE.wikiUrl} target="_blank" rel="noopener noreferrer">GitHub Wiki</a></li>
-              <li><a href={`mailto:${SITE.author.email}`}>Contact Maintainer</a></li>
+              <li><Link href="/roadmap">Roadmap</Link></li>
+              <li><a href={SITE.author.website} target="_blank" rel="noopener noreferrer">Maintainer ({SITE.author.name})</a></li>
+              <li><a href={`mailto:${SITE.author.email}`}>Contact</a></li>
               <li><a href="/llms.txt">llms.txt</a></li>
             </ul>
           </div>
@@ -99,7 +89,7 @@ export function SiteFooter() {
               {SITE.author.name}
             </a>{" "}
             (<a href={`mailto:${SITE.author.email}`}>{SITE.author.email}</a>) · Licensed under{" "}
-            <Link href="/license">Apache-2.0</Link>.
+            <Link href="/license">Apache-2.0</Link> · Pre-Release Alpha (Not Production-Ready).
           </div>
           <div>{SITE.philosophy}</div>
         </div>

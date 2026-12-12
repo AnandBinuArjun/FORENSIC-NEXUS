@@ -1,56 +1,73 @@
 :root {
-  /* NEXUS — Evidence Editorial Palette (Warm Light + Dark Technical) */
-  --bg-canvas: #fafaf7;
+  /* NEXUS — Evidence Editorial 2.0 (Pure White / Light Enterprise Theme) */
+  --background: #ffffff;
+  --background-secondary: #f8fafc;
+  --background-subtle: #f9fafb;
+  --background-brand: #ecfdf5;
+
+  --bg-canvas: #ffffff;
   --bg-surface: #ffffff;
-  --bg-elevated: #f3f6f4;
-  --bg-sage: #e8f3ed;
-  --bg-dark: #090b10;
-  --bg-dark-surface: #11161e;
-  --bg-dark-elevated: #1b2430;
+  --surface: #ffffff;
+  --surface-soft: #f8fafc;
+  --surface-hover: #f3f6f4;
+  --bg-elevated: #f8fafc;
+  --bg-sage: #ecfdf5;
 
-  --text-primary: #14251f;
-  --text-secondary: #43534d; /* Darkened slightly from #52615B for >7:1 AAA/AA on #FAFAF7 & #E8F3ED */
-  --text-muted: #52615b; /* >5.9:1 AA on #FAFAF7 and #FFFFFF */
-  --text-on-dark: #f2f4f8;
-  --text-on-dark-secondary: #b4c0cf;
-  --text-on-dark-muted: #8b99ab;
+  /* Light technical bands replace legacy dark sections across all routes */
+  --bg-dark: #f8fafc;
+  --bg-dark-surface: #ffffff;
+  --bg-dark-elevated: #f3f6f4;
 
-  --brand: #087f65; /* >4.8:1 AA on #FFFFFF and #FAFAF7 */
-  --brand-hover: #066651;
-  --brand-soft: #e8f3ed;
-  --evidence-mint: #76e6cf;
+  --text-primary: #101828;
+  --text-secondary: #475467;
+  --text-muted: #596375; /* Darkened slightly from #667085 for >=5.8:1 WCAG AA on #FFFFFF & #F8FAFC */
+  --text-on-dark: #101828;
+  --text-on-dark-secondary: #475467;
+  --text-on-dark-muted: #596375;
 
-  --border: #e0e5e2;
-  --border-strong: #c6d0cb;
-  --border-dark: #2a3441;
+  --brand: #087f65; /* >=4.85:1 WCAG AA on #FFFFFF */
+  --brand-primary: #087f65;
+  --brand-hover: #065f46;
+  --brand-light: #d1fae5;
+  --brand-soft: #ecfdf5;
+  --evidence-mint: #087f65;
+
+  --border: #e4e7ec;
+  --border-strong: #d0d5dd;
+  --border-dark: #e4e7ec;
 
   --focus-ring: #087f65;
-  --focus-ring-dark: #76e6cf;
+  --focus-ring-dark: #087f65;
 
   /* Semantic Status Tokens (WCAG 2.2 AA validated) */
-  --status-success-bg: #e4f5ee;
+  --success: #067647;
+  --warning: #b54708;
+  --error: #b42318;
+  --information: #175cd3;
+
+  --status-success-bg: #ecfdf5;
   --status-success-text: #065f46;
-  --status-success-border: #a7dfca;
+  --status-success-border: #a7f3d0;
 
-  --status-warning-bg: #fef4e2;
-  --status-warning-text: #854d0e;
-  --status-warning-border: #f3d299;
+  --status-warning-bg: #fffaeb;
+  --status-warning-text: #9a3412;
+  --status-warning-border: #fedf89;
 
-  --status-error-bg: #fdecec;
-  --status-error-text: #991b1b;
-  --status-error-border: #f5bcbc;
+  --status-error-bg: #fef3f2;
+  --status-error-text: #b42318;
+  --status-error-border: #fecdca;
 
-  --status-info-bg: #e9f0fe;
-  --status-info-text: #1e40af;
-  --status-info-border: #bfd4fc;
+  --status-info-bg: #eff8ff;
+  --status-info-text: #175cd3;
+  --status-info-border: #b2ddff;
 
   /* Layout & Spacing */
-  --max-width: 1320px;
-  --radius-sm: 4px;
-  --radius-md: 8px;
-  --radius-lg: 12px;
-  --section-py: clamp(3rem, 7vw, 7.5rem);
-  --section-py-compact: clamp(2rem, 4.5vw, 4rem);
+  --max-width: 1280px;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --section-py: clamp(3rem, 6.5vw, 6rem);
+  --section-py-compact: clamp(2rem, 4vw, 3.5rem);
   --transition-fast: 180ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
@@ -136,12 +153,12 @@ a:hover {
   font-family: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 }
 
-/* Announcement Bar */
+/* Announcement Bar (Restrained Pale Emerald White Theme) */
 .announcement-bar {
-  background: var(--text-primary);
-  color: var(--text-on-dark);
+  background: var(--background-brand);
+  color: var(--text-primary);
   font-size: 0.84rem;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  border-bottom: 1px solid var(--brand-light);
 }
 
 .announcement-inner {
@@ -155,7 +172,7 @@ a:hover {
 }
 
 .announcement-bar a {
-  color: var(--evidence-mint);
+  color: var(--brand-hover);
   font-weight: 600;
   text-decoration: underline;
   text-underline-offset: 3px;
@@ -884,11 +901,12 @@ table.editorial-table th {
   color: var(--status-info-text);
 }
 
-/* Multi-Column Footer */
+/* Multi-Column White / Neutral Footer */
 .site-footer {
-  background: var(--bg-dark);
-  color: var(--text-on-dark-secondary);
-  padding: 4.5rem 0 2.5rem 0;
+  background: var(--background-secondary);
+  color: var(--text-secondary);
+  border-top: 1px solid var(--border);
+  padding: 4rem 0 2.25rem 0;
   font-size: 0.9rem;
 }
 
